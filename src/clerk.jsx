@@ -1,13 +1,14 @@
 import { ClerkFailed, ClerkLoaded, ClerkLoading, ClerkProvider, SignIn, SignUp, useAuth } from '@clerk/react';
 import { useMemo } from 'react';
-import { resumePath, signInLink } from './auth.jsx';
+import { authDestinations } from './auth-paths.js';
 import { clearSupportAttempts } from './catalog.jsx';
 import { ApiContext, api } from './http.js';
 
 const appearance = { variables: { colorPrimary: '#234533' } };
 
 function ClerkAccountPage({ register, user }) {
-  const next = resumePath();
+  const destinations = authDestinations(window.location.search);
+  const next = register ? destinations.signUp : destinations.signIn;
   if (user) {
     return (
       <div className="auth-layout container">
@@ -21,8 +22,8 @@ function ClerkAccountPage({ register, user }) {
   return (
     <div className="auth-layout clerk-auth container">
       {register
-        ? <SignUp routing="hash" forceRedirectUrl={next} signInUrl={signInLink(next)} signInForceRedirectUrl={next} />
-        : <SignIn routing="hash" forceRedirectUrl={next} signUpUrl={`/sign-up?next=${encodeURIComponent(next)}`} signUpForceRedirectUrl={next} />}
+        ? <SignUp routing="hash" forceRedirectUrl={next} signInUrl={destinations.signInUrl} signInForceRedirectUrl={destinations.signIn} />
+        : <SignIn routing="hash" forceRedirectUrl={next} signUpUrl={destinations.signUpUrl} signUpForceRedirectUrl={destinations.signUp} />}
     </div>
   );
 }

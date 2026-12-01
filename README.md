@@ -68,15 +68,39 @@ Clerk manages sign-in and account recovery. Public Horses keeps projects, garden
 
 For hosting, set the exact HTTPS origin. Rehearse with development keys and use matching live keys for a public launch. Keep the secret on the server. Serve the built app behind an HTTPS proxy that preserves the host. See [Clerk’s React setup](https://clerk.com/docs/react/getting-started/quickstart) and [Express session setup](https://clerk.com/docs/reference/express/clerk-middleware). The demo uses separate local accounts.
 
+## Get started
+
+Use **Get started** to find ways to help or set up as an organizer. You can browse and respond to organizers as a guest.
+
+Volunteers can save private preferences for how and where to help. **My profile** shows those preferences and opens the board with them applied. Record completed service from its listing to earn a seed for **My garden**.
+
+Use **Organizer setup** in **My projects** to choose an existing profile or create one. The guide opens the draft form with that profile selected. Approval makes the reviewed listing and profile public.
+
 ## How the marketplace works
 
 1. **Post.** Create an individual or organization profile in the workspace. State the task, where and when to help, and what counts as complete. Use **Who might enjoy this?** to describe what helps and whether beginners are welcome. Provide an end date, official support links, and a private source for review.
 2. **Review.** A separate reviewer checks the listing, profile, and any image. Approval makes that version public. Later profile edits stay private until a reviewer approves a listing that uses them. Expired and closed listings leave the directory.
 3. **Serve.** Browse by list, swipe, or map. Swipe left to pass or right to save, or use the **Pass** and **Save** buttons. Each choice brings up the next match. Passed opportunities move to the bottom of List, where you can undo the pass. Saved opportunities stay in a shortlist in your browser. Use the organizer response link when you are ready. The organizer can mark the opportunity fulfilled once the help meets the need.
-4. **Record.** Sign in to record service you already gave and choose an intention. Use the direct link to record past service after the opportunity closes.
+4. **Record.** Sign in to record service you already gave and choose an intention. Use the direct link to record past service after the opportunity closes. Choose **Ask organizer to confirm** to share a separate note with the listing owner. The organizer can confirm your work from **Service confirmations** in their workspace.
 5. **Reflect.** Each recorded act gives you a private seed. Remember emptiness and rejoice in the good you and others did before watering it. You can water it once a day and harvest after three waterings. Use the journal to record what you notice later.
+6. **Share feedback.** Use **Feedback and concerns** on an opportunity after helping or agreeing to help. You and the organizer can each send one private note. Organizers can also send a note to a volunteer who requested confirmation. The **Private feedback** section in **My projects** shows these exchanges.
+7. **Grow the organization’s garden.** Open **Garden plots** on a published or closed organization listing. Record a completed event, its outcome, and how many distinct volunteers took part. The public profile shows the plot and an optional link to the next opportunity.
 
 [Kiva’s discovery and support flow](https://www.kiva.org/about/how) and [partner review](https://www.kiva.org/about/due-diligence/lending-partners) informed this structure. Public Horses records self-reported support and sends givers to the organizer.
+
+For a recurring listing, record one plot per completed session. Include its start time if you held multiple sessions on the same date. Use **Edit plot** to correct a result or hide a plot. Volunteer counts come from the organizer’s event report. Personal gardens and feedback are private.
+
+### Private concern reports
+
+Either participant can report a concern from the opportunity page. Reports can describe work that fell through. They go to an independent Public Horses steward. The person who reports it can read the steward’s reply on that page.
+
+For a rehearsal, create a separate steward account and run the command below. Omit `--demo` for a regular local store. For Clerk, pass `--clerk` and the steward’s Clerk user ID. Add `--revoke` to remove steward access.
+
+```sh
+npm run reviewer -- --demo --steward steward@example.org
+```
+
+The steward opens **Service concerns** from **My projects**. Assign a steward and agree who checks the queue before using this flow in a live pilot.
 
 ## Project map
 

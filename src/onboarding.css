@@ -1,0 +1,49 @@
+.setup-guide {
+  max-width: 850px;
+  padding-block: clamp(26px, 5vw, 64px) clamp(40px, 6vw, 78px);
+  overflow-wrap: anywhere;
+}
+.setup-guide h1 { font-size: clamp(38px, 6vw, 66px); letter-spacing: -.055em; margin-block: var(--space-3) var(--space-4); }
+.setup-guide h1:focus { outline: none; }
+.setup-guide h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.025em; }
+.setup-intro { color: var(--muted); max-width: 59ch; margin-block-end: var(--space-6); }
+.setup-steps, .setup-profiles { list-style: none; padding: 0; }
+.setup-steps { margin: var(--space-6) 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.setup-steps li { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--text-control); }
+.setup-steps li span {
+  display: grid; place-items: center; width: 24px; height: 24px; flex: 0 0 auto;
+  border-radius: 50%; background: var(--paper); border: 1px solid var(--line);
+}
+.setup-steps li[aria-current='step'] { font-weight: 700; color: var(--forest-dark); }
+.setup-steps li[aria-current='step'] span { background: var(--forest); color: var(--on-forest); border-color: var(--forest); }
+.setup-choices, .setup-destinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-block: var(--space-6); }
+.setup-choice, .setup-destinations > section, .setup-summary, .setup-form, .setup-profiles li {
+  min-width: 0; background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius-panel); padding: clamp(14px, 3vw, 24px);
+}
+.setup-choice { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: var(--space-3); }
+.setup-choice:hover { border-color: var(--control-border); background: var(--sage); }
+.setup-choice svg, .setup-destinations svg { color: var(--forest); }
+.setup-choice strong { display: block; font: 400 clamp(22px, 3vw, 28px)/1.12 var(--font-display); margin-block: 0 var(--space-2); }
+.setup-choice strong + span, .setup-destinations p, .setup-profiles li span { color: var(--muted); font-size: var(--text-control); }
+.setup-destinations > section > * + * { margin-block-start: var(--space-3); }
+.setup-checks { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.setup-form legend { font-size: var(--text-control); font-weight: 650; margin-block-end: var(--space-2); }
+.setup-summary p { margin-block-start: var(--space-2); }
+.setup-summary-heading, .setup-profiles li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.setup-summary dl { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-3) 0 0; }
+.setup-summary dt { font-size: var(--text-control); color: var(--muted); }
+.setup-summary dd { margin: 0; }
+.setup-profiles { display: grid; gap: var(--space-2); margin: var(--space-3) 0 var(--space-6); }
+.setup-profiles li span { display: block; }
+.setup-list { padding-inline-start: var(--space-4); color: var(--muted); font-size: var(--text-control); }
+.setup-list li + li { margin-block-start: var(--space-2); }
+.setup-guide .profile-editor { padding: clamp(14px, 3vw, 24px); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-panel); }
+.catalog-preferences {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2);
+  margin-block-end: var(--space-4); padding: var(--space-3); border: 1px solid var(--line);
+  border-radius: var(--radius-panel); background: var(--sage);
+}
+@media (max-width: 600px) {
+  .setup-choices, .setup-destinations { grid-template-columns: minmax(0, 1fr); }
+}

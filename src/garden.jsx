@@ -4,6 +4,8 @@ import { fields } from '../shared/catalog.js';
 import { useApi } from './http.js';
 import { Button, Field } from './components/controls.jsx';
 import { ErrorNotice, kindName } from './ui.jsx';
+import { ServiceConfirmation } from './service-confirmation.jsx';
+import { SeedPhotoEditor, WateringPhotos } from './garden-photos.jsx';
 import GardenWorld from './garden-world.jsx';
 import { gardenPlots } from './garden-world-layout.js';
 import './garden.css';
@@ -21,6 +23,11 @@ function dayKey(value) {
 
 function stageOf(seed) {
   return Math.min(3, Math.max(0, seed.waters ?? 0));
+}
+
+function confirmationFields(current, updated) {
+  const confirmation = current.confirmation?.decidedAt ? current.confirmation : updated.confirmation ?? current.confirmation;
+  return { confirmation, canRequestConfirmation: updated.canRequestConfirmation && !confirmation };
 }
 
 function Plant({ seed }) {
@@ -118,6 +125,7 @@ function WateringPractice({ seed, busy, onClose, onWater, onWatered }) {
       <div className="garden-watering__act">
         <strong>{seed.projectTitle}</strong>
         {seed.note && <p>{seed.note}</p>}
+        <WateringPhotos seedId={seed.id} />
       </div>
       {rejoice ? (
         <>
@@ -158,6 +166,7 @@ function PlantDetails({ seed, busy, headingRef, onWater, onWatered, onHarvest })
       </div>
       <p className="garden-plant-details__project">{seed.projectTitle}</p>
       <span className="garden-intention">{fieldLabel(seed.intention)}</span>
+      {seed.confirmation?.status === 'confirmed' && <p className="garden-help">Organizer confirmed</p>}
       {seed.note && <p className="garden-reflection">{seed.note}</p>}
       <div className="garden-growth">
         <div><strong>{stages[stage]}</strong><span>{stage} of 3 waterings</span></div>
@@ -182,6 +191,7 @@ function PlantDetails({ seed, busy, headingRef, onWater, onWatered, onHarvest })
       )}
       {practicing && <WateringPractice seed={seed} busy={busy} onClose={() => setPracticing(false)}
         onWater={onWater} onWatered={onWatered} />}
+      <SeedPhotoEditor seedId={seed.id} />
     </section>
   );
 }
@@ -210,7 +220,10 @@ function SeedPouch({ seeds, selectedId, full, busy, headingRef, onPick }) {
                   onClick={() => onPick(seed.id)}
                 >
                   <span className="garden-seed__mark" aria-hidden="true"><Sprout size={17} strokeWidth={1.7} /></span>
-                  <span className="garden-seed__label"><strong>{seed.projectTitle}</strong><small>{fieldLabel(seed.intention)}</small></span>
+                  <span className="garden-seed__label">
+                    <strong>{seed.projectTitle}</strong>
+                    <small>{fieldLabel(seed.intention)}{seed.confirmation?.status === 'confirmed' && ' · Organizer confirmed'}</small>
+                  </span>
                   <ArrowRight size={16} className="garden-seed__arrow" aria-hidden="true" />
                 </button>
               </li>
@@ -222,7 +235,7 @@ function SeedPouch({ seeds, selectedId, full, busy, headingRef, onPick }) {
   );
 }
 
-function JournalEntry({ seed, onSave }) {
+function JournalEntry({ seed, onSave, onConfirmation }) {
   const [draft, setDraft] = useState(seed.reflection ?? '');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
@@ -270,6 +283,8 @@ function JournalEntry({ seed, onSave }) {
       {seed.harvestedAt && <p className="garden-journal__harvest">
         Harvested <time dateTime={seed.harvestedAt}>{dateFormat.format(new Date(seed.harvestedAt))}</time>
       </p>}
+      <ServiceConfirmation seed={seed} onUpdate={onConfirmation} />
+      <SeedPhotoEditor seedId={seed.id} />
       <details className="garden-observation">
         <summary ref={summary}>{seed.reflection ? 'Edit observation' : 'Add observation'}</summary>
         <form className="stack-form" onSubmit={(event) => { event.preventDefault(); save(draft); }}>
@@ -287,7 +302,7 @@ function JournalEntry({ seed, onSave }) {
   );
 }
 
-function ServiceJournal({ seeds, onSave }) {
+function ServiceJournal({ seeds, onSave, onConfirmation }) {
   const journal = useRef(null);
 
   useEffect(() => {
@@ -302,7 +317,7 @@ function ServiceJournal({ seeds, onSave }) {
       </div>
       <p className="garden-help">Return to an act of service and reflect on what you notice over time.</p>
       {seeds.length === 0 ? <p className="garden-help">Record an act of service to start your journal.</p> : <ul className="garden-journal__entries">
-        {seeds.map((seed) => <JournalEntry key={seed.id} seed={seed} onSave={onSave} />)}
+        {seeds.map((seed) => <JournalEntry key={seed.id} seed={seed} onSave={onSave} onConfirmation={onConfirmation} />)}
       </ul>}
     </section>
   );
@@ -380,8 +395,14 @@ function MemberGarden({ boardHref }) {
 
   async function saveObservation(seedId, reflection) {
     const { seed } = await api(`/garden/${encodeURIComponent(seedId)}/reflection`, { method: 'PATCH', body: { reflection } });
-    setSeeds((previous) => previous.map((current) => current.id === seed.id ? { ...current, reflection: seed.reflection } : current));
+    setSeeds((previous) => previous.map((current) => current.id === seed.id
+      ? { ...current, reflection: seed.reflection, ...confirmationFields(current, seed) } : current));
     return seed.reflection;
+  }
+
+  function updateConfirmation(seed) {
+    setSeeds((previous) => previous.map((current) => current.id === seed.id
+      ? { ...current, ...confirmationFields(current, seed) } : current));
   }
 
   async function updateSeed(seedId, action, body, message) {
@@ -392,7 +413,8 @@ function MemberGarden({ boardHref }) {
     setStatus('');
     try {
       const { seed } = await api(`/garden/${encodeURIComponent(seedId)}/${action}`, { method: 'POST', body });
-      setSeeds((previous) => previous.map((current) => current.id === seed.id ? { ...seed, reflection: current.reflection } : current));
+      setSeeds((previous) => previous.map((current) => current.id === seed.id
+        ? { ...seed, reflection: current.reflection, ...confirmationFields(current, seed) } : current));
       setStatus(message);
       return seed;
     } catch (error) {
@@ -505,6 +527,7 @@ function MemberGarden({ boardHref }) {
         </section>
         <aside className="garden-sidebar" aria-label="Garden tools">
           {inspected && <PlantDetails
+            key={inspected.id}
             seed={inspected}
             busy={busy}
             headingRef={plantHeading}
@@ -522,7 +545,7 @@ function MemberGarden({ boardHref }) {
           />
         </aside>
       </div>
-      <ServiceJournal seeds={seeds} onSave={saveObservation} />
+      <ServiceJournal seeds={seeds} onSave={saveObservation} onConfirmation={updateConfirmation} />
     </>
   );
 }

@@ -7,6 +7,8 @@ import { AccountPage } from './auth.jsx';
 import { HomePage, ProjectPage, clearSupportAttempts } from './catalog.jsx';
 import { Button } from './components/controls.jsx';
 import { ProfilePage } from './profiles.jsx';
+import { ConcernDesk } from './service-feedback.jsx';
+import { Onboarding } from './onboarding.jsx';
 import { Review, Workspace } from './workspace.jsx';
 import { ErrorNotice, LoadState, useLoad } from './ui.jsx';
 import './tokens.css';
@@ -63,13 +65,17 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
             <a href="/#projects" aria-current={current('/')}>Projects</a>
             <a href="/about" aria-current={current('/about')}>About</a>
             <a href="/garden" aria-current={current('/garden')}>My garden</a>
+            {user && <a href="/onboarding?path=help" aria-current={path === '/onboarding' && new URLSearchParams(window.location.search).get('path') === 'help' ? 'page' : undefined}>
+              My profile
+            </a>}
             {user && <a href="/workspace" aria-current={current('/workspace')}>My projects</a>}
             {user?.reviewer && <a href="/review" aria-current={current('/review')}>Review</a>}
           </div>
           <div className="nav-account">
+            <Button href="/?give=1#projects" variant="outline">Donate</Button>
             {signedIn ? <Button variant="plain" disabled={signingOut} onClick={signOut}>Sign out</Button>
               : <Button href="/sign-in" variant="plain">Sign in</Button>}
-            {!user && <Button href="/workspace">Post an opportunity</Button>}
+            {!user && <Button href="/onboarding">Get started</Button>}
           </div>
         </nav>
       </div>
@@ -112,7 +118,7 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   const memberUnavailable = clerkSignedIn && sessionReady && !user;
   const loadingMember = !sessionReady && (path === '/garden' || isAuthPage && clerkSignedIn);
   let page;
-  if (path === '/') page = <HomePage />;
+  if (path === '/') page = <HomePage user={user} sessionReady={sessionReady} />;
   else if (path === '/about') page = <AboutPage />;
   else if (path === '/design-system') page = (
     <Suspense fallback={<p className="loading container" role="status">Loading the UI library…</p>}>
@@ -123,7 +129,9 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   else if (profilePath) page = <ProfilePage slug={profilePath[1]} />;
   else if (path === '/garden') page = <Garden user={user} />;
   else if (path === '/workspace') page = <Workspace user={user} sessionReady={sessionReady} />;
+  else if (path === '/onboarding') page = <Onboarding user={user} sessionReady={sessionReady} />;
   else if (path === '/review') page = <Review user={user} sessionReady={sessionReady} />;
+  else if (path === '/concerns') page = <ConcernDesk user={user} sessionReady={sessionReady} />;
   else if (isAuthPage) page = <AuthPage user={user} register={path === '/sign-up'} />;
   else page = <NotFound />;
 

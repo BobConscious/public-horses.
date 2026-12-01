@@ -8,6 +8,9 @@ import { Button, Checkbox, Field, Notice, StatusChip } from './components/contro
 import { PlacePicker } from './components/place-picker.jsx';
 import { ProfileEditor, ProfileList } from './profile-editor.jsx';
 import { ListingImageEditor, ReviewListingImage, useListingImage, usePrivateListingImage } from './listing-image-editor.jsx';
+import { OrganizerConfirmations } from './service-confirmation.jsx';
+import { OrganizerFeedback } from './service-feedback.jsx';
+import { ManageGardenPlots } from './organization-garden.jsx';
 
 const editable = new Set(['draft', 'changes_requested']);
 const listingLabel = (type) => listingTypes.find(({ id }) => id === type)?.label ?? 'Project';
@@ -17,12 +20,22 @@ const workspaceMessages = {
   fulfill: 'Opportunity marked fulfilled.',
 };
 
-function SignedOut({ path, title, children }) {
+function clearSetupDraftLink() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has('new')) return;
+  url.searchParams.delete('new');
+  window.history.replaceState(window.history.state, '', url);
+}
+
+function SignedOut({ path, title, setupPath, children }) {
   return (
     <section className="page-panel container">
       <h1>{title}</h1>
       <p>{children}</p>
-      <Button href={signInLink(path)}>Sign in <ArrowRight size={17} aria-hidden="true" /></Button>
+      <div className="form-actions">
+        {setupPath && <Button href={setupPath}>Set up as an organizer</Button>}
+        <Button href={signInLink(path)} variant={setupPath ? 'outline' : 'primary'}>Sign in <ArrowRight size={17} aria-hidden="true" /></Button>
+      </div>
     </section>
   );
 }
@@ -121,7 +134,9 @@ function ProjectEditor({ project, profiles, preferredProfile, onSaved, onCancel 
                   <div className="need-editor-fields">
                     <Field label={`${label} request`} as="textarea" required rows={2} maxLength={360} value={current.detail}
                       onChange={(event) => setNeed(id, 'detail', event.target.value)} />
-                    <Field label={`Official link for ${label.toLowerCase()}`} required type="url" placeholder="https://"
+                    <Field label={id === 'funding' ? 'Donation page link' : `Official link for ${label.toLowerCase()}`}
+                      hint={id === 'funding' ? 'Paste the HTTPS link to the page where you want to receive donations.' : undefined}
+                      required type="url" placeholder="https://"
                       value={current.url} onChange={(event) => setNeed(id, 'url', event.target.value)} />
                   </div>
                 )}
@@ -141,7 +156,7 @@ function ProjectEditor({ project, profiles, preferredProfile, onSaved, onCancel 
   );
 }
 
-function WorkspaceProjects() {
+function WorkspaceProjects({ canReviewConcerns }) {
   const api = useApi();
   const list = useLoad('/mine/projects');
   const profileList = useLoad('/mine/profiles');
@@ -150,6 +165,15 @@ function WorkspaceProjects() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState(null);
   const profiles = profileList.data?.profiles ?? [];
+  const setupProfile = useRef(new URLSearchParams(window.location.search).get('new'));
+
+  useEffect(() => {
+    if (!setupProfile.current || !profileList.data) return;
+    const profile = profileList.data.profiles.find(({ id }) => id === setupProfile.current);
+    setupProfile.current = null;
+    if (profile) setEditor({ type: 'project', preferredProfile: profile.id });
+    else clearSetupDraftLink();
+  }, [profileList.data]);
 
   function startProject() {
     setEditor(profiles.length ? { type: 'project' } : { type: 'profile', startProject: true });
@@ -157,6 +181,7 @@ function WorkspaceProjects() {
 
   function closeEditor() {
     setEditor(null);
+    clearSetupDraftLink();
   }
 
   function profileSaved(profile) {
@@ -190,10 +215,19 @@ function WorkspaceProjects() {
   return (
     <div className="workspace-page container">
       <div className="workspace-title"><div><h1>Your service opportunities</h1><p>A reviewer checks each request before it appears on the service board.</p></div>
-        {!editor && <Button disabled={Boolean(busy) || !profileList.data} onClick={startProject}><Plus size={19} aria-hidden="true" /> Post a service opportunity</Button>}
+        {!editor && <div className="form-actions">
+          {canReviewConcerns && <Button href="/concerns" variant="outline">Service concerns</Button>}
+          <Button href="/onboarding?path=organize" variant="plain">Organizer setup</Button>
+          <Button disabled={Boolean(busy) || !profileList.data} onClick={startProject}><Plus size={19} aria-hidden="true" /> Post a service opportunity</Button>
+        </div>}
       </div>
       {message && <Notice>{message}</Notice>}
       <ErrorNotice error={error} />
+      {!editor && list.data?.projects.some(({ status }) => status === 'published' || status === 'closed')
+        && <>
+          <OrganizerConfirmations />
+          <OrganizerFeedback />
+        </>}
       <ProfileList state={profileList} busy={Boolean(editor) || Boolean(busy)}
         onAdd={() => setEditor({ type: 'profile' })}
         onEdit={(profile) => setEditor({ type: 'profile', record: profile })}>
@@ -230,6 +264,8 @@ function WorkspaceProjects() {
                   <Button variant="plain" disabled={Boolean(busy) || Boolean(editor)} onClick={() => change(project, 'close')}>Close opportunity</Button>
                 </>}
               </div>
+              {!editor && project.profile?.kind === 'organization' && ['published', 'closed'].includes(project.status)
+                && <ManageGardenPlots project={project} projects={list.data.projects} />}
             </article>
           ))}
         </div>
@@ -240,8 +276,10 @@ function WorkspaceProjects() {
 
 export function Workspace({ user, sessionReady }) {
   if (!sessionReady) return <p className="loading container" role="status">Checking your session…</p>;
-  if (!user) return <SignedOut path="/workspace" title="Post a service opportunity">Sign in to draft a request for time, skills, supplies, or money.</SignedOut>;
-  return <WorkspaceProjects />;
+  if (!user) return <SignedOut path="/workspace" title="Post a service opportunity" setupPath="/onboarding?path=organize">
+    Sign in to draft a request for time, skills, supplies, or money.
+  </SignedOut>;
+  return <WorkspaceProjects key={user.id} canReviewConcerns={user.concernSteward} />;
 }
 
 function ReviewCard({ project, onDecision }) {

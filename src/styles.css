@@ -187,8 +187,7 @@ p { line-height: 1.62; }
   .nav-account { gap: 6px; }
 }
 
-@media (max-width: 770px) {
-  .container { width: calc(100% - 36px); }
+@media (max-width: 850px) {
   .header-inner { min-height: 65px; justify-content: space-between; }
   .mobile-menu { display: grid; place-items: center; width: 42px; height: 42px; padding: 8px; border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius-control); }
   .site-navigation { display: none; }
@@ -196,6 +195,10 @@ p { line-height: 1.62; }
   .nav-pages { display: grid; gap: 9px; }
   .nav-pages a { padding: 4px 0; }
   .nav-account .button-plain { border-color: var(--line); }
+}
+
+@media (max-width: 770px) {
+  .container { width: calc(100% - 36px); }
   .garden-entrance { min-height: 0; }
   .garden-entrance-art { right: 0; width: 100%; height: clamp(168px, 28vw, 220px); object-position: 50% 65%; mask-image: linear-gradient(to bottom, #000 74%, transparent); }
   .garden-entrance-copy { padding-block: clamp(155px, 24vw, 194px) 30px; }

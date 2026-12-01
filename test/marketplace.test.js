@@ -70,6 +70,17 @@ async function signup(client, name, email = name.toLowerCase() + '@example.org')
   return email;
 }
 
+async function publishListing(owner, reviewer) {
+  const { data: { project: draft } } = await owner('/projects', { method: 'POST', body: request, expect: 201 });
+  const { data: { project: submitted } } = await owner('/mine/projects/' + draft.id + '/submit', {
+    method: 'POST', body: { version: draft.version },
+  });
+  const { data: { project } } = await reviewer('/review/' + draft.id, {
+    method: 'POST', body: { version: submitted.version, decision: 'publish' },
+  });
+  return project;
+}
+
 test('an organizer submits, gets feedback, and a different reviewer publishes the current version', async (t) => {
   const { client, store } = await running(t);
   const guest = client();
@@ -187,6 +198,329 @@ test('only the organizer can confirm fulfillment and a supporter can record help
   const replay = await supporter('/support', { method: 'POST', body: service, expect: 201 });
   assert.equal(replay.data.seed.id, seed.id);
   assert.deepEqual((await supporter('/garden')).data.seeds.map(({ id }) => id), [seed.id]);
+});
+
+test('the listing owner can verify a shared act of service on the volunteer’s existing seed', async (t) => {
+  const { client, store, nextDay } = await running(t);
+  const guest = client();
+  const owner = client();
+  const reviewer = client();
+  const volunteer = client();
+  await signup(owner, 'Organizer');
+  store.setReviewer(await signup(reviewer, 'Reviewer'));
+  await signup(volunteer, 'Volunteer');
+
+  const { data: { project: draft } } = await owner('/projects', { method: 'POST', body: request, expect: 201 });
+  const mine = '/mine/projects/' + draft.id;
+  const { data: { project: submitted } } = await owner(mine + '/submit', {
+    method: 'POST', body: { version: draft.version },
+  });
+  const { data: { project: published } } = await reviewer('/review/' + draft.id, {
+    method: 'POST', body: { version: submitted.version, decision: 'publish' },
+  });
+  const service = {
+    projectId: draft.id, type: 'time', intention: 'nourishment', note: 'My private service note', requestId: randomUUID(),
+  };
+  const { data: { seed } } = await volunteer('/support', { method: 'POST', body: service, expect: 201 });
+  const gardenSeed = '/garden/' + seed.id;
+  const requestPath = gardenSeed + '/confirmation';
+  const queuePath = '/mine/service-confirmations';
+  const decisionPath = queuePath + '/' + seed.id;
+  const share = { note: 'I sorted boxes on Saturday.' };
+  const observation = 'My private observation';
+
+  assert.equal(seed.canRequestConfirmation, true);
+  assert.equal(seed.confirmation, null);
+  await guest(queuePath, { expect: 401 });
+  assert.deepEqual((await owner(queuePath)).data.requests, []);
+  await volunteer(gardenSeed + '/plant', { method: 'POST', body: { plot: 1 } });
+  await volunteer(gardenSeed + '/water', { method: 'POST', body: {} });
+  await volunteer(gardenSeed + '/reflection', { method: 'PATCH', body: { reflection: observation } });
+
+  await guest(requestPath, { method: 'POST', body: share, expect: 401 });
+  await owner(requestPath, { method: 'POST', body: share, expect: 404 });
+  await volunteer(requestPath, { method: 'POST', body: { note: 'x'.repeat(301) }, expect: 400 });
+  const { data: { seed: pending } } = await volunteer(requestPath, { method: 'POST', body: share });
+  assert.equal(pending.confirmation.status, 'pending');
+  assert.equal(pending.canRequestConfirmation, false);
+  assert.deepEqual((await volunteer(requestPath, { method: 'POST', body: share })).data.seed, pending);
+  await volunteer(requestPath, { method: 'POST', body: { note: 'Changed note' }, expect: 409 });
+  assert.deepEqual((await owner(queuePath)).data.requests, [{
+    id: seed.id, note: share.note, requestedAt: pending.confirmation.requestedAt,
+    projectTitle: draft.title, type: 'time', volunteerName: 'Volunteer',
+  }]);
+  assert.deepEqual((await reviewer(queuePath)).data.requests, []);
+  assert.deepEqual((await volunteer(queuePath)).data.requests, []);
+  assert.deepEqual((await owner('/garden')).data.seeds, []);
+
+  const decision = { status: 'confirmed', note: 'Your help let us prepare ten deliveries.' };
+  await guest(decisionPath, { method: 'POST', body: decision, expect: 401 });
+  await reviewer(decisionPath, { method: 'POST', body: decision, expect: 404 });
+  await volunteer(decisionPath, { method: 'POST', body: decision, expect: 404 });
+  await owner(decisionPath, { method: 'POST', body: { status: 'pending' }, expect: 400 });
+  await owner(mine + '/close', { method: 'POST', body: { version: published.version } });
+  nextDay();
+  const { data: { confirmation } } = await owner(decisionPath, { method: 'POST', body: decision });
+  assert.deepEqual(confirmation, { id: seed.id, status: 'confirmed' });
+  assert.deepEqual((await owner(decisionPath, { method: 'POST', body: decision })).data.confirmation, confirmation);
+  await owner(decisionPath, { method: 'POST', body: { status: 'unable' }, expect: 409 });
+  assert.deepEqual((await owner(queuePath)).data.requests, []);
+  const { data: { seeds } } = await volunteer('/garden');
+  assert.deepEqual(seeds, [{
+    ...pending,
+    confirmation: {
+      ...pending.confirmation, status: 'confirmed', decidedAt: '2027-01-08T12:00:00.000Z', organizerNote: decision.note,
+    },
+  }]);
+  assert.equal(seeds[0].note, service.note);
+  assert.equal(seeds[0].intention, service.intention);
+  assert.equal(seeds[0].reflection, observation);
+  assert.equal(seeds[0].plot, 1);
+  assert.equal(seeds[0].waters, 1);
+
+  const { data: { seed: ownSeed } } = await owner('/support', { method: 'POST', body: service, expect: 201 });
+  assert.equal(ownSeed.canRequestConfirmation, false);
+  await owner('/garden/' + ownSeed.id + '/confirmation', { method: 'POST', body: share, expect: 403 });
+
+  const { data: { seed: another } } = await volunteer('/support', {
+    method: 'POST', body: { ...service, requestId: randomUUID() }, expect: 201,
+  });
+  await volunteer('/garden/' + another.id + '/confirmation', { method: 'POST', body: share });
+  await owner(queuePath + '/' + another.id, { method: 'POST', body: { status: 'unable' } });
+  const unavailable = (await volunteer('/garden')).data.seeds.find(({ id }) => id === another.id);
+  assert.equal(unavailable.confirmation.status, 'unable');
+  assert.equal(unavailable.confirmation.organizerNote, '');
+  assert.deepEqual((await owner(queuePath)).data.requests, []);
+});
+
+test('seed photos stay with the volunteer and the exact confirmed service', async (t) => {
+  const { client, store } = await running(t);
+  const owner = client();
+  const reviewer = client();
+  const volunteer = client();
+  const guest = client();
+  await signup(owner, 'Organizer');
+  store.setReviewer(await signup(reviewer, 'Reviewer'));
+  await signup(volunteer, 'Volunteer');
+  const project = await publishListing(owner, reviewer);
+  const service = { projectId: project.id, type: 'time', intention: 'happiness', note: 'Private memory' };
+  const { data: { seed } } = await volunteer('/support', {
+    method: 'POST', body: { ...service, requestId: randomUUID() }, expect: 201,
+  });
+  const { data: { seed: other } } = await volunteer('/support', {
+    method: 'POST', body: { ...service, requestId: randomUUID() }, expect: 201,
+  });
+  const garden = '/garden/' + seed.id;
+  const photos = garden + '/photos';
+  const organizer = '/mine/service-confirmations/' + seed.id;
+  const shares = organizer + '/photos';
+  const jpeg = await sharp({ create: { width: 1450, height: 1100, channels: 3, background: '#ad9371' } })
+    .withMetadata({ density: 140 }).jpeg().toBuffer();
+  const data = jpeg.toString('base64');
+  const add = (alt, expect = 201) => ({ method: 'POST', body: { image: { alt, data } }, expect });
+
+  await guest(photos, { expect: 401 });
+  await reviewer(photos, add('Wrong member', 404));
+  await owner(photos, { expect: 404 });
+  await owner(shares, add('Before the request', 404));
+  await volunteer(photos, { method: 'POST', body: { image: { alt: 'Missing file' } }, expect: 400 });
+  const { data: { photos: [own] } } = await volunteer(photos, add('A photo I took'));
+  assert.equal(own.source, 'volunteer');
+  assert.deepEqual((await volunteer(photos, add(own.alt))).data.photos, [own]);
+  await volunteer(garden + '/confirmation', { method: 'POST', body: { note: 'I helped on Saturday.' } });
+  await owner(shares, add('Before confirmation', 404));
+  await owner(organizer, { method: 'POST', body: { status: 'confirmed' } });
+  assert.equal((await owner('/mine/service-confirmations')).data.confirmed[0].id, seed.id);
+  await owner('/mine/service-confirmations/' + other.id + '/photos', add('Other seed', 404));
+  await reviewer(shares, add('Wrong organizer', 404));
+  const { data: { photos: [shared] } } = await owner(shares, add('A photo from the organizer'));
+  assert.equal(shared.source, 'organizer');
+  assert.deepEqual((await owner(shares)).data.photos, [shared]);
+  assert.deepEqual(new Set((await volunteer(photos)).data.photos), new Set([own, shared]));
+  await owner(shares + '/' + own.id, { expect: 404 });
+  await guest(photos + '/' + shared.id, { expect: 401 });
+  await reviewer(photos + '/' + shared.id, { expect: 404 });
+  await volunteer('/garden/' + other.id + '/photos/' + shared.id, { expect: 404 });
+
+  const { data: image, response } = await volunteer(photos + '/' + shared.id);
+  assert.match(image.dataUrl, /^data:image\/webp;base64,/);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  const meta = await sharp(Buffer.from(image.dataUrl.split(',')[1], 'base64')).metadata();
+  assert.equal(meta.format, 'webp');
+  assert.equal(meta.width, 1280);
+  assert.equal(meta.exif, undefined);
+  assert.ok(!JSON.stringify((await guest('/projects/' + project.slug)).data).includes(shared.alt));
+  assert.ok(!JSON.stringify((await guest('/profiles/' + project.profile.slug)).data).includes(shared.alt));
+
+  await owner(shares + '/' + own.id, { method: 'DELETE' });
+  assert.equal((await volunteer(photos + '/' + own.id)).data.dataUrl, image.dataUrl);
+  await volunteer(photos + '/' + shared.id, { method: 'DELETE' });
+  assert.deepEqual((await owner(shares)).data.photos, []);
+  await volunteer(photos, add('Second photo'));
+  await volunteer(photos, add('Third photo'));
+  await volunteer(photos, add('Fourth photo', 409));
+  assert.equal((await volunteer(photos, add(own.alt))).data.photos.length, 3);
+  await owner(shares, add('The organizer can still share'));
+  assert.equal((await volunteer(photos)).data.photos.length, 4);
+});
+
+test('volunteers and listing owners share private feedback independently of service confirmation', async (t) => {
+  const { client, store } = await running(t);
+  const owner = client();
+  const reviewer = client();
+  const volunteer = client();
+  const otherVolunteer = client();
+  const steward = client();
+  const guest = client();
+  await signup(owner, 'Organizer');
+  store.setReviewer(await signup(reviewer, 'Reviewer'));
+  await signup(volunteer, 'Volunteer');
+  await signup(otherVolunteer, 'Returning Volunteer', 'returning@example.org');
+  store.setReviewer(await signup(steward, 'Steward'), { steward: true });
+  const project = await publishListing(owner, reviewer);
+  const listing = '/projects/' + project.slug;
+  const feedback = listing + '/feedback';
+  const inbox = '/mine/service-feedback';
+  const planned = { experience: 'planned', note: 'I arrived on time. The shift had been canceled.' };
+  const reply = 'We should have sent a message before you traveled.';
+
+  await owner('/mine/projects/' + project.id + '/close', { method: 'POST', body: { version: project.version } });
+  await guest(feedback, { expect: 401 });
+  await guest(feedback, { method: 'POST', body: planned, expect: 401 });
+  assert.equal((await owner(feedback)).data.canLeaveFeedback, false);
+  await owner(feedback, { method: 'POST', body: planned, expect: 403 });
+  await volunteer(feedback, { method: 'POST', body: { ...planned, experience: 'unknown' }, expect: 400 });
+  const shared = (await volunteer(feedback, { method: 'POST', body: planned })).data.feedback;
+  assert.deepEqual(shared, {
+    volunteer: { ...planned, sentAt: '2027-01-07T12:00:00.000Z' }, organizer: null,
+  });
+  assert.deepEqual((await volunteer(feedback, { method: 'POST', body: planned })).data.feedback, shared);
+  await volunteer(feedback, { method: 'POST', body: { ...planned, note: 'Changed note' }, expect: 409 });
+  assert.deepEqual((await volunteer('/garden')).data.seeds, []);
+  assert.deepEqual((await owner('/mine/service-confirmations')).data.requests, []);
+
+  const [exchange] = (await owner(inbox)).data.exchanges;
+  assert.deepEqual(exchange, {
+    id: exchange.id, projectTitle: project.title, projectSlug: project.slug, volunteerName: 'Volunteer', ...shared,
+  });
+  for (const unrelated of [reviewer, otherVolunteer, steward, volunteer]) {
+    assert.deepEqual((await unrelated(inbox)).data.exchanges, []);
+    await unrelated(inbox + '/' + exchange.id, { method: 'POST', body: { note: reply }, expect: 404 });
+  }
+  await owner(inbox + '/' + exchange.id, { method: 'POST', body: { note: reply } });
+  assert.equal((await volunteer(feedback)).data.feedback.organizer.note, reply);
+  assert.equal((await steward(feedback)).data.feedback, null);
+
+  const { data: { seed } } = await otherVolunteer('/support', {
+    method: 'POST', expect: 201, body: {
+      projectId: project.id, type: 'time', intention: 'happiness', note: 'A private garden note', requestId: randomUUID(),
+    },
+  });
+  assert.equal((await owner(inbox)).data.exchanges.length, 1);
+  await otherVolunteer('/garden/' + seed.id + '/confirmation', {
+    method: 'POST', body: { note: 'I helped at a previous shift.' },
+  });
+  const [known] = (await owner(inbox)).data.exchanges;
+  assert.deepEqual(known, {
+    id: known.id, projectTitle: project.title, projectSlug: project.slug, volunteerName: 'Returning Volunteer',
+    volunteer: null, organizer: null,
+  });
+  await owner(inbox + '/' + known.id, { method: 'POST', body: { note: 'The labels you made will help at the next shift.' } });
+  const [pending] = (await otherVolunteer('/garden')).data.seeds;
+  assert.equal(pending.id, seed.id);
+  assert.equal(pending.note, seed.note);
+  assert.equal(pending.confirmation.status, 'pending');
+  assert.equal((await otherVolunteer(feedback)).data.feedback.volunteer, null);
+  assert.match((await otherVolunteer(feedback)).data.feedback.organizer.note, /^The labels/u);
+  await owner('/mine/service-confirmations/' + seed.id, { method: 'POST', body: { status: 'confirmed' } });
+  assert.equal((await otherVolunteer('/garden')).data.seeds[0].confirmation.status, 'confirmed');
+  assert.equal((await owner(inbox)).data.exchanges.length, 2);
+
+  const publicData = [
+    (await guest(listing)).data,
+    (await guest('/profiles/' + project.profile.slug)).data,
+  ];
+  for (const entry of publicData) {
+    assert.equal(JSON.stringify(entry).includes(planned.note), false);
+    assert.equal(JSON.stringify(entry).includes(reply), false);
+  }
+});
+
+test('concerns reach only independent stewards and their replies reach only the reporter', async (t) => {
+  const { client, store } = await running(t);
+  const owner = client();
+  const reviewer = client();
+  const participant = client();
+  const volunteer = client();
+  const steward = client();
+  const guest = client();
+  const ownerEmail = await signup(owner, 'Organizer');
+  const reporterEmail = await signup(volunteer, 'Volunteer');
+  const participantEmail = await signup(participant, 'Participant');
+  const stewardEmail = await signup(steward, 'Steward');
+  store.setReviewer(await signup(reviewer, 'Reviewer'));
+  store.setReviewer(ownerEmail, { steward: true });
+  const project = await publishListing(owner, reviewer);
+  const feedback = '/projects/' + project.slug + '/feedback';
+  const submit = '/projects/' + project.slug + '/concerns';
+  const report = { note: 'I arrived for the agreed shift, but the organizer turned me away.', requestId: randomUUID() };
+  const ownerReport = { note: 'Please help me respond to an issue from the shift.', requestId: randomUUID() };
+
+  assert.deepEqual((await volunteer(feedback)).data, { canLeaveFeedback: true, feedback: null, concerns: [] });
+  await guest(submit, { method: 'POST', body: report, expect: 401 });
+  await guest('/concerns', { expect: 401 });
+  await volunteer(submit, { method: 'POST', body: { note: report.note }, expect: 400 });
+  const saved = (await volunteer(submit, { method: 'POST', body: report })).data.concern;
+  assert.deepEqual(saved, { id: saved.id, note: report.note, sentAt: '2027-01-07T12:00:00.000Z', reviewedAt: null, reply: '' });
+  assert.deepEqual((await volunteer(submit, { method: 'POST', body: report })).data.concern, saved);
+  await volunteer(submit, { method: 'POST', body: { ...report, note: 'Changed report' }, expect: 409 });
+  assert.deepEqual((await volunteer('/garden')).data.seeds, []);
+  assert.deepEqual((await owner('/mine/service-feedback')).data.exchanges, []);
+  assert.deepEqual((await owner(feedback)).data.concerns, []);
+  assert.deepEqual((await owner('/concerns')).data.concerns, []);
+  assert.deepEqual((await volunteer(feedback)).data.concerns, [saved]);
+  await reviewer('/concerns', { expect: 403 });
+  await reviewer('/concerns/' + saved.id + '/review', { method: 'POST', body: {}, expect: 403 });
+
+  store.setReviewer(reporterEmail, { steward: true });
+  assert.deepEqual((await volunteer('/concerns')).data.concerns, []);
+  store.setReviewer(participantEmail, { steward: true });
+  assert.equal((await participant('/concerns')).data.concerns.length, 1);
+  await participant('/support', {
+    method: 'POST', expect: 201, body: {
+      projectId: project.id, type: 'time', intention: 'health', note: 'My private service record', requestId: randomUUID(),
+    },
+  });
+  assert.deepEqual((await participant('/concerns')).data.concerns, []);
+  assert.deepEqual((await owner('/mine/service-feedback')).data.exchanges, []);
+  await participant('/concerns/' + saved.id + '/review', { method: 'POST', body: {}, expect: 404 });
+  store.setReviewer(reporterEmail, { steward: true, enabled: false });
+  store.setReviewer(stewardEmail, { steward: true });
+  const session = (await steward('/session')).data.user;
+  assert.equal(session.concernSteward, true);
+  assert.equal(session.reviewer, false);
+  await steward('/review', { expect: 403 });
+  await owner(submit, { method: 'POST', body: ownerReport });
+  const reports = (await steward('/concerns')).data.concerns;
+  assert.equal(reports.length, 2);
+  assert.deepEqual(reports.find(({ id }) => id === saved.id), { ...saved, projectTitle: project.title, reporterName: 'Volunteer' });
+  assert.deepEqual((await owner(feedback)).data.concerns.map(({ note }) => note), [ownerReport.note]);
+
+  const decisionPath = '/concerns/' + saved.id + '/review';
+  const reply = { reply: 'We contacted the coordinator to check how the shift change was shared.' };
+  await owner(decisionPath, { method: 'POST', body: reply, expect: 404 });
+  const reviewed = (await steward(decisionPath, { method: 'POST', body: reply })).data.concern;
+  assert.ok(reviewed.reviewedAt);
+  assert.deepEqual((await steward(decisionPath, { method: 'POST', body: reply })).data.concern, reviewed);
+  await steward(decisionPath, { method: 'POST', body: { reply: 'Different reply' }, expect: 409 });
+  assert.deepEqual((await volunteer(feedback)).data.concerns, [{ ...saved, ...reply, reviewedAt: reviewed.reviewedAt }]);
+  assert.deepEqual((await participant(feedback)).data.concerns, []);
+  await steward(feedback, { method: 'POST', body: { experience: 'planned', note: 'The class was full when I arrived.' } });
+  assert.deepEqual((await steward('/concerns')).data.concerns, []);
+  await steward(decisionPath, { method: 'POST', body: reply, expect: 404 });
+  store.setReviewer(stewardEmail, { steward: true, enabled: false });
+  await steward('/concerns', { expect: 403 });
+  await steward(decisionPath, { method: 'POST', body: reply, expect: 403 });
 });
 
 test('expired requests allow past service without confirming fulfillment or exposing help links', async (t) => {
@@ -317,6 +651,7 @@ test('support retries add one private seed, and plants grow across separate days
   const body = { projectId: project.id, type: project.needs[0].type, intention: 'partnership', note: 'My private reflection', requestId: randomUUID() };
   await guest('/support', { method: 'POST', body, expect: 401 });
   const { data: { seed } } = await supporter('/support', { method: 'POST', body, expect: 0 });
+  assert.equal(seed.canRequestConfirmation, false);
   const replay = await supporter('/support', { method: 'POST', body, expect: 0 });
   assert.equal(replay.data.seed.id, seed.id);
   await supporter('/support', { method: 'POST', body: { ...body, note: 'Changed' }, expect: 409 });
@@ -417,7 +752,11 @@ test('opening a previous database keeps closed listings and original private ser
 
     const previous = new DatabaseSync(database);
     try {
-      previous.exec(`ALTER TABLE projects DROP COLUMN volunteer_fit;
+      previous.exec(`DROP TABLE service_feedback;
+        DROP TABLE service_concerns;
+        ALTER TABLE members DROP COLUMN concern_steward;
+        DROP TABLE service_confirmations;
+        ALTER TABLE projects DROP COLUMN volunteer_fit;
         ALTER TABLE projects DROP COLUMN completion;
         ALTER TABLE projects DROP COLUMN fulfilled_at;
         ALTER TABLE seeds DROP COLUMN reflection;`);
@@ -435,9 +774,29 @@ test('opening a previous database keeps closed listings and original private ser
         assert.equal(closed.completion, '');
         assert.equal(closed.fulfilledAt, null);
         assert.deepEqual(migrated.listSeeds(reviewer), [seed]);
+        assert.deepEqual(migrated.serviceFeedback.forOrganizer(owner), []);
+        if (iteration === 1) migrated.requestServiceConfirmation(reviewer, seed.id, 'I helped before the listing closed.');
       } finally {
         migrated.close();
       }
+    }
+
+    const beforeFeedback = new DatabaseSync(database);
+    try {
+      beforeFeedback.exec('DROP TABLE service_feedback;');
+    } finally {
+      beforeFeedback.close();
+    }
+    const reopened = createStore(database, { clock });
+    try {
+      const [exchange] = reopened.serviceFeedback.forOrganizer(owner);
+      assert.deepEqual(reopened.serviceFeedback.forOrganizer(owner), [{
+        id: exchange.id, projectTitle: draft.title, projectSlug: draft.slug, volunteerName: 'Reviewer',
+        volunteer: null, organizer: null,
+      }]);
+      assert.equal(reopened.listSeeds(reviewer)[0].confirmation.status, 'pending');
+    } finally {
+      reopened.close();
     }
   } finally {
     for (const name of ['marketplace.sqlite', 'marketplace.sqlite-wal', 'marketplace.sqlite-shm']) {

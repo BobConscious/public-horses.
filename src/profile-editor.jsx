@@ -34,10 +34,11 @@ export function ProfileList({ state, busy, onAdd, onEdit, children }) {
   );
 }
 
-export function ProfileEditor({ profile, hasPerson, startProject, onSaved, onCancel, onReload }) {
+export function ProfileEditor({ profile, kind, hasPerson, startProject, onSaved, onCancel, onReload }) {
   const api = useApi();
   const heading = useRef(null);
   const saving = useRef(false);
+  const requestId = useRef(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
 
@@ -51,9 +52,11 @@ export function ProfileEditor({ profile, hasPerson, startProject, onSaved, onCan
     setPending(true);
     setError(null);
     try {
+      const body = profile ? { ...input, version: profile.version }
+        : { ...input, ...(kind && { kind }), requestId: requestId.current ??= crypto.randomUUID() };
       const { profile: saved } = await api(profile ? `/mine/profiles/${encodeURIComponent(profile.id)}` : '/mine/profiles', {
         method: profile ? 'PATCH' : 'POST',
-        body: profile ? { ...input, version: profile.version } : input,
+        body,
       });
       onSaved(saved);
     } catch (failure) {
@@ -71,13 +74,14 @@ export function ProfileEditor({ profile, hasPerson, startProject, onSaved, onCan
         : 'Your profile appears online after a project using it passes review.'}</p>
       <form className="stack-form" onSubmit={save}>
         <fieldset disabled={pending}>
-          {!profile && (
+          {!profile && !kind && (
             <Field label="Profile type" as="select" name="kind" required defaultValue={hasPerson ? 'organization' : ''}>
               <option value="" disabled>Choose a type</option>
               {profileKinds.map(({ id, label }) => <option key={id} value={id} disabled={hasPerson && id === 'person'}>{label}</option>)}
             </Field>
           )}
-          <Field label="Public name" name="name" maxLength={96} required defaultValue={profile?.name} />
+          <Field label={kind === 'organization' ? 'Public organization name' : 'Public name'} name="name"
+            maxLength={96} required defaultValue={profile?.name} />
           <div className="form-columns">
             <Field label="Location" optional name="location" maxLength={96} defaultValue={profile?.location} />
             <Field label="Website" optional name="websiteUrl" type="url" maxLength={1000} placeholder="https://"

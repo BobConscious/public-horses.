@@ -5,7 +5,7 @@ import { dateLabel, fieldName, kindName, listingTypeName } from '../ui.jsx';
 import { Button } from './controls.jsx';
 import './listings.css';
 
-const fieldOptions = [{ id: 'all', label: 'All fields' }, ...fields];
+const fieldOptions = [{ id: 'all', label: 'All flowers' }, ...fields];
 export const initialListingFilters = Object.freeze({ query: '', type: 'all', field: 'all' });
 
 export function filterListings(projects, { query, type, field }) {
@@ -58,7 +58,7 @@ export function ListingFilters({ filters, onChange, children, compact = false })
         </label>
         {children}
         <fieldset className="field-filters">
-          <legend>Filter by field</legend>
+          <legend>Filter by flower</legend>
           <div className="field-options">
             {fieldOptions.map(({ id, label }) => (
               <button key={id} type="button" aria-pressed={filters.field === id}

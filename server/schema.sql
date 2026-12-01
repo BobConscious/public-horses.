@@ -3,7 +3,8 @@ CREATE TABLE IF NOT EXISTS members (
   name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
-  reviewer INTEGER NOT NULL DEFAULT 0 CHECK (reviewer IN (0, 1))
+  reviewer INTEGER NOT NULL DEFAULT 0 CHECK (reviewer IN (0, 1)),
+  concern_steward INTEGER NOT NULL DEFAULT 0 CHECK (concern_steward IN (0, 1))
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS member_identities (
@@ -11,6 +12,11 @@ CREATE TABLE IF NOT EXISTS member_identities (
   subject TEXT NOT NULL,
   member_id TEXT NOT NULL UNIQUE REFERENCES members(id) ON DELETE CASCADE,
   PRIMARY KEY (issuer, subject)
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS volunteer_profiles (
+  member_id TEXT PRIMARY KEY NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  preferences TEXT NOT NULL CHECK (json_valid(preferences))
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -60,6 +66,14 @@ CREATE TABLE IF NOT EXISTS profiles (
 CREATE INDEX IF NOT EXISTS profiles_by_owner ON profiles(owner_id);
 CREATE UNIQUE INDEX IF NOT EXISTS person_profile_per_owner ON profiles(owner_id) WHERE kind = 'person';
 
+CREATE TABLE IF NOT EXISTS profile_creation_requests (
+  owner_id TEXT NOT NULL,
+  request_id TEXT NOT NULL,
+  profile_id TEXT NOT NULL,
+  PRIMARY KEY (owner_id, request_id),
+  FOREIGN KEY (profile_id, owner_id) REFERENCES profiles(id, owner_id) ON DELETE CASCADE
+) STRICT;
+
 CREATE TABLE IF NOT EXISTS profile_revisions (
   profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   version INTEGER NOT NULL CHECK (version >= 1),
@@ -82,6 +96,19 @@ CREATE TABLE IF NOT EXISTS project_profiles (
   FOREIGN KEY (profile_id, profile_version) REFERENCES profile_revisions(profile_id, version)
 ) STRICT;
 CREATE INDEX IF NOT EXISTS projects_by_profile ON project_profiles(profile_id, profile_version);
+
+CREATE TABLE IF NOT EXISTS organization_garden_plots (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  event_date TEXT NOT NULL,
+  start_time TEXT NOT NULL DEFAULT '',
+  outcome TEXT NOT NULL CHECK (length(outcome) BETWEEN 1 AND 360),
+  volunteer_count INTEGER NOT NULL CHECK (volunteer_count BETWEEN 0 AND 9007199254740991),
+  next_project_id TEXT REFERENCES projects(id) ON DELETE SET NULL,
+  visible INTEGER NOT NULL DEFAULT 1 CHECK (visible IN (0, 1)),
+  version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+  UNIQUE (project_id, event_date, start_time)
+) STRICT;
 
 CREATE TABLE IF NOT EXISTS project_places (
   project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
@@ -136,3 +163,57 @@ CREATE TABLE IF NOT EXISTS seeds (
 ) STRICT;
 CREATE UNIQUE INDEX IF NOT EXISTS seed_plot ON seeds(member_id, plot) WHERE plot IS NOT NULL;
 CREATE INDEX IF NOT EXISTS member_garden ON seeds(member_id, created_at);
+CREATE INDEX IF NOT EXISTS project_seeds ON seeds(project_id);
+
+CREATE TABLE IF NOT EXISTS seed_photos (
+  id TEXT PRIMARY KEY,
+  seed_id TEXT NOT NULL REFERENCES seeds(id) ON DELETE CASCADE,
+  source TEXT NOT NULL CHECK (source IN ('volunteer', 'organizer')),
+  alt TEXT NOT NULL CHECK (length(alt) BETWEEN 1 AND 200),
+  bytes BLOB NOT NULL CHECK (length(bytes) > 0),
+  created_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX IF NOT EXISTS seed_photo_source ON seed_photos(seed_id, source);
+
+CREATE TABLE IF NOT EXISTS service_confirmations (
+  seed_id TEXT PRIMARY KEY REFERENCES seeds(id) ON DELETE CASCADE,
+  request_note TEXT NOT NULL,
+  requested_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'unable')),
+  organizer_note TEXT NOT NULL DEFAULT '',
+  decided_by TEXT REFERENCES members(id),
+  decided_at TEXT,
+  CHECK ((status = 'pending') = (decided_at IS NULL)),
+  CHECK ((decided_at IS NULL) = (decided_by IS NULL)),
+  CHECK (status <> 'pending' OR organizer_note = '')
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS service_feedback (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  volunteer_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  experience TEXT CHECK (experience IN ('helped', 'planned')),
+  volunteer_note TEXT NOT NULL DEFAULT '',
+  volunteer_sent_at TEXT,
+  organizer_note TEXT NOT NULL DEFAULT '',
+  organizer_sent_at TEXT,
+  UNIQUE (project_id, volunteer_id),
+  CHECK ((volunteer_sent_at IS NULL) = (experience IS NULL)),
+  CHECK ((volunteer_sent_at IS NULL) = (volunteer_note = '')),
+  CHECK ((organizer_sent_at IS NULL) = (organizer_note = ''))
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS service_concerns (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  reporter_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  request_id TEXT NOT NULL,
+  note TEXT NOT NULL,
+  sent_at TEXT NOT NULL,
+  reply TEXT NOT NULL DEFAULT '',
+  reviewed_by TEXT REFERENCES members(id),
+  reviewed_at TEXT,
+  UNIQUE (reporter_id, request_id),
+  CHECK ((reviewed_at IS NULL) = (reviewed_by IS NULL)),
+  CHECK (reviewed_at IS NOT NULL OR reply = '')
+) STRICT;

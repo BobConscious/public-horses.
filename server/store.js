@@ -2,8 +2,11 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { createGardenPhotos } from './garden-photos.js';
+import { createOrganizationGarden } from './organization-garden.js';
 import { findPlace } from './places.js';
-import { emailAddress, expectVersion, profileInput, projectInput, requireThat, supportInput, text } from './validation.js';
+import { createServiceFeedback } from './service-feedback.js';
+import { emailAddress, expectVersion, profileInput, projectInput, requireThat, supportInput, text, volunteerPreferencesInput } from './validation.js';
 
 const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
 const demoOrganizer = 'demo-organizer';
@@ -11,9 +14,16 @@ const demoReviewer = 'demo-reviewer';
 const fieldArt = { nourishment: 'pantry', livelihood: 'tools', happiness: 'reading' };
 const profileDetails = `SELECT p.id, p.slug, p.kind, p.demo, v.version, v.name, v.bio, v.location, v.website_url
   FROM profiles p JOIN profile_revisions v ON v.profile_id = p.id`;
+const seedDetails = `SELECT s.*, c.status AS confirmation_status, c.request_note, c.requested_at, c.organizer_note, c.decided_at,
+  (p.demo = 0 AND p.owner_id <> s.member_id) AS confirmation_eligible
+  FROM seeds s JOIN projects p ON p.id = s.project_id
+  LEFT JOIN service_confirmations c ON c.seed_id = s.id`;
 
 function userView(row) {
-  return row ? { id: row.id, name: row.name, email: row.email, reviewer: Boolean(row.reviewer) } : null;
+  return row ? {
+    id: row.id, name: row.name, email: row.email, reviewer: Boolean(row.reviewer),
+    concernSteward: Boolean(row.concern_steward),
+  } : null;
 }
 
 function checkClerkIdentity(issuer, subject) {
@@ -29,6 +39,11 @@ function seedView(row) {
     reflection: row.reflection,
     createdAt: row.created_at, plantedAt: row.planted_at, wateredAt: row.watered_at,
     waters: row.waters, plot: row.plot, harvestedAt: row.harvested_at,
+    canRequestConfirmation: Boolean(row.confirmation_eligible) && !row.confirmation_status,
+    confirmation: row.confirmation_status ? {
+      status: row.confirmation_status, requestedAt: row.requested_at, decidedAt: row.decided_at,
+      organizerNote: row.organizer_note,
+    } : null,
   };
 }
 
@@ -37,6 +52,10 @@ function profileView(row) {
     id: row.id, slug: row.slug, kind: row.kind, name: row.name, bio: row.bio, location: row.location,
     websiteUrl: row.website_url, version: row.version, demo: Boolean(row.demo),
   };
+}
+
+function volunteerProfileView({ mode = '', types = [], fields = [], placeId }) {
+  return { mode, types, fields, place: findPlace(placeId) };
 }
 
 function resourceSlug(title, id, fallback) {
@@ -56,9 +75,13 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
   const now = () => new Date(clock()).toISOString();
   const today = () => now().slice(0, 10);
   const byId = (id) => get('SELECT * FROM projects WHERE id = ?', id);
+  const volunteerPreferences = (member) => {
+    const row = get('SELECT preferences FROM volunteer_profiles WHERE member_id = ?', member);
+    return row ? JSON.parse(row.preferences) : null;
+  };
   const projectLink = (id) => get(`SELECT p.*, l.place_id FROM project_profiles p
     LEFT JOIN project_places l ON l.project_id = p.project_id WHERE p.project_id = ?`, id);
-  const seedById = (id) => get('SELECT * FROM seeds WHERE id = ?', id);
+  const seedById = (id) => get(`${seedDetails} WHERE s.id = ?`, id);
   const isOpen = (row, on) => row.status === 'published' && row.ends_at >= on;
   const isPublic = (row, includeDemo) => row && (row.status === 'published' || row.status === 'closed')
     && (includeDemo || row.demo === 0);
@@ -186,6 +209,16 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
     return row;
   }
 
+  const serviceFeedback = createServiceFeedback({ get, all, run, now, transaction, publicProject });
+  const gardenPhotos = createGardenPhotos({ get, all, run, now, transaction });
+  const organizationGarden = createOrganizationGarden({ get, all, run, transaction, today });
+
+  function updateReviewerAccess(member, steward, enabled) {
+    const column = steward ? 'concern_steward' : 'reviewer';
+    run(`UPDATE members SET ${column} = ? WHERE id = ?`, enabled ? 1 : 0, member);
+    return userView(get('SELECT * FROM members WHERE id = ?', member));
+  }
+
   function setProjectImage(id, image) {
     if (image === undefined) return;
     if (image === null) {
@@ -236,7 +269,7 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
   }
 
   function ownedSeed(id, member) {
-    const seed = get('SELECT * FROM seeds WHERE id = ? AND member_id = ?', id, member);
+    const seed = get(`${seedDetails} WHERE s.id = ? AND s.member_id = ?`, id, member);
     requireThat(seed, 404, 'Seed not found.');
     return seed;
   }
@@ -251,7 +284,12 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
 
   try {
     transaction(() => {
+      const hadFeedback = get("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'service_feedback'");
       db.exec(schema);
+      if (!all('PRAGMA table_info(members)').some(({ name }) => name === 'concern_steward')) {
+        db.exec('ALTER TABLE members ADD COLUMN concern_steward INTEGER NOT NULL DEFAULT 0 CHECK (concern_steward IN (0, 1))');
+      }
+      if (!hadFeedback) serviceFeedback.importConfirmationParticipants();
       const projectColumns = all('PRAGMA table_info(projects)').map(({ name }) => name);
       if (!projectColumns.includes('volunteer_fit')) db.exec("ALTER TABLE projects ADD COLUMN volunteer_fit TEXT NOT NULL DEFAULT ''");
       if (!projectColumns.includes('completion')) db.exec("ALTER TABLE projects ADD COLUMN completion TEXT NOT NULL DEFAULT ''");
@@ -274,6 +312,9 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
 
   return {
     close() { db.close(); },
+    serviceFeedback,
+    organizationGarden,
+    gardenPhotos,
     accountCredentials(email) {
       return get('SELECT * FROM members WHERE email = ?', email);
     },
@@ -305,21 +346,19 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
         return userView(get('SELECT * FROM members WHERE id = ?', id));
       });
     },
-    setReviewer(address) {
+    setReviewer(address, { steward = false, enabled = true } = {}) {
       const email = emailAddress(address);
       const member = get('SELECT id FROM members WHERE email = ?', email);
       requireThat(member, 404, 'Create the account before assigning review access.');
       requireThat(!get('SELECT 1 FROM member_identities WHERE member_id = ?', member.id), 409,
         'Assign Clerk review access using the Clerk user ID.');
-      run('UPDATE members SET reviewer = 1 WHERE id = ?', member.id);
-      return userView(get('SELECT * FROM members WHERE email = ?', email));
+      return updateReviewerAccess(member.id, steward, enabled);
     },
-    setClerkReviewer(issuer, subject) {
+    setClerkReviewer(issuer, subject, { steward = false, enabled = true } = {}) {
       checkClerkIdentity(issuer, subject);
       const member = clerkMemberRow(issuer, subject);
       requireThat(member, 404, 'Sign in with Clerk before assigning review access.');
-      run('UPDATE members SET reviewer = 1 WHERE id = ?', member.id);
-      return userView(clerkMemberRow(issuer, subject));
+      return updateReviewerAccess(member.id, steward, enabled);
     },
     startSession(member, tokenHash, lifetime) {
       const stamp = new Date(clock()).valueOf();
@@ -343,7 +382,37 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
     },
     createProfile(owner, input) {
       const data = profileInput(input);
-      return transaction(() => profileView(insertProfile(owner, data)));
+      const { requestId } = input;
+      requireThat(requestId === undefined || typeof requestId === 'string' && /^[a-z\d_-]{8,128}$/iu.test(requestId),
+        400, 'Refresh the page and try saving your profile again.');
+      return transaction(() => {
+        if (requestId) {
+          const prior = get('SELECT profile_id FROM profile_creation_requests WHERE owner_id = ? AND request_id = ?', owner, requestId);
+          if (prior) {
+            const original = profileView(get(`${profileDetails} WHERE p.id = ? AND v.version = 1`, prior.profile_id));
+            requireThat(Object.keys(data).every((key) => data[key] === original[key]), 409,
+              'A profile was already saved. Return to your profiles to review it.');
+            return profileView(ownedProfile(prior.profile_id, owner));
+          }
+        }
+        const saved = insertProfile(owner, data);
+        if (requestId) run('INSERT INTO profile_creation_requests(owner_id, request_id, profile_id) VALUES(?, ?, ?)',
+          owner, requestId, saved.id);
+        return profileView(saved);
+      });
+    },
+    volunteerProfile(member) {
+      const preferences = volunteerPreferences(member);
+      return preferences ? volunteerProfileView(preferences) : null;
+    },
+    saveVolunteerProfile(member, input) {
+      const data = volunteerPreferencesInput(input);
+      return transaction(() => {
+        const preferences = { ...volunteerPreferences(member), ...data };
+        run(`INSERT INTO volunteer_profiles(member_id, preferences) VALUES(?, ?)
+          ON CONFLICT(member_id) DO UPDATE SET preferences = excluded.preferences`, member, JSON.stringify(preferences));
+        return volunteerProfileView(preferences);
+      });
     },
     updateProfile(owner, id, input) {
       return transaction(() => {
@@ -366,7 +435,11 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
       const projects = all(`SELECT j.* FROM projects j JOIN project_profiles l ON l.project_id = j.id
         WHERE l.profile_id = ? AND j.status = 'published' AND j.ends_at >= ?
           AND (j.demo = 0 OR ? = 1) ORDER BY j.demo, j.updated_at DESC, j.title, j.id`, row.id, on, demo);
-      return { profile: profileView(row), projects: projects.map((project) => projectView(project, on)) };
+      return {
+        profile: profileView(row),
+        projects: projects.map((project) => projectView(project, on)),
+        ...(row.kind === 'organization' && { garden: organizationGarden.forOrganization(row.id, projects) }),
+      };
     },
     listPublic(includeDemo = false) {
       const on = today();
@@ -479,7 +552,7 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
     recordSupport(member, input, includeDemo = false) {
       const data = supportInput(input);
       return transaction(() => {
-        const prior = get('SELECT * FROM seeds WHERE member_id = ? AND request_id = ?', member, data.requestId);
+        const prior = get(`${seedDetails} WHERE s.member_id = ? AND s.request_id = ?`, member, data.requestId);
         if (prior) {
           requireThat(prior.project_id === data.projectId && prior.type === data.type
             && prior.intention === data.intention && prior.note === data.note, 409,
@@ -498,7 +571,53 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
       });
     },
     listSeeds(member) {
-      return all('SELECT * FROM seeds WHERE member_id = ? ORDER BY created_at DESC, id', member).map(seedView);
+      return all(`${seedDetails} WHERE s.member_id = ? ORDER BY s.created_at DESC, s.id`, member).map(seedView);
+    },
+    requestServiceConfirmation(member, id, value) {
+      const note = text(value, 'a note for the organizer', 300);
+      return changeSeed(member, id, (seed) => {
+        requireThat(seed.confirmation_eligible, 403, 'Ask for confirmation on another member’s opportunity.');
+        if (seed.confirmation_status) {
+          requireThat(seed.request_note === note, 409, 'You already asked the organizer to confirm this service.');
+          return;
+        }
+        run('INSERT INTO service_confirmations(seed_id, request_note, requested_at) VALUES(?, ?, ?)', id, note, now());
+        serviceFeedback.recordParticipant(seed.project_id, member);
+      });
+    },
+    listServiceConfirmations(owner) {
+      return all(`SELECT c.seed_id AS id, c.request_note AS note, c.requested_at AS requestedAt,
+        s.project_title AS projectTitle, s.type, m.name AS volunteerName
+        FROM projects p JOIN seeds s ON s.project_id = p.id JOIN service_confirmations c ON c.seed_id = s.id
+        JOIN members m ON m.id = s.member_id
+        WHERE p.owner_id = ? AND p.demo = 0 AND s.member_id <> p.owner_id AND c.status = 'pending'
+        ORDER BY c.requested_at, c.seed_id`, owner).map((row) => ({ ...row }));
+    },
+    listConfirmedService(owner) {
+      return all(`SELECT c.seed_id AS id, c.request_note AS note, c.requested_at AS requestedAt,
+        s.project_title AS projectTitle, s.type, m.name AS volunteerName
+        FROM projects p JOIN seeds s ON s.project_id = p.id JOIN service_confirmations c ON c.seed_id = s.id
+        JOIN members m ON m.id = s.member_id
+        WHERE p.owner_id = ? AND p.demo = 0 AND s.member_id <> p.owner_id
+          AND c.status = 'confirmed' AND c.decided_by = p.owner_id
+        ORDER BY c.decided_at DESC, c.seed_id`, owner).map((row) => ({ ...row }));
+    },
+    decideServiceConfirmation(owner, id, status, value) {
+      requireThat(status === 'confirmed' || status === 'unable', 400, 'Choose a confirmation decision.');
+      const note = text(value, 'the note for the volunteer', 300, { optional: true });
+      return transaction(() => {
+        const current = get(`SELECT c.status, c.organizer_note FROM service_confirmations c
+          JOIN seeds s ON s.id = c.seed_id JOIN projects p ON p.id = s.project_id
+          WHERE c.seed_id = ? AND p.owner_id = ? AND p.demo = 0 AND s.member_id <> p.owner_id`, id, owner);
+        requireThat(current, 404, 'Service confirmation request not found.');
+        if (current.status === 'pending') {
+          run(`UPDATE service_confirmations SET status = ?, organizer_note = ?, decided_by = ?, decided_at = ?
+            WHERE seed_id = ?`, status, note, owner, now(), id);
+        } else {
+          requireThat(current.status === status && current.organizer_note === note, 409, 'You already answered this request.');
+        }
+        return { id, status };
+      });
     },
     updateSeedReflection(member, id, value) {
       requireThat(value !== undefined, 400, 'Enter a later reflection or use empty text to clear it.');

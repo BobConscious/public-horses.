@@ -1,4 +1,5 @@
 import { fields as fieldCatalog, listingTypes as listingCatalog, profileKinds as profileCatalog, supportKinds } from '../shared/catalog.js';
+import { serviceModes } from '../shared/volunteer-preferences.js';
 import { findPlace } from './places.js';
 
 export class HttpError extends Error {
@@ -62,6 +63,24 @@ export function profileInput(input, kind = input.kind) {
     bio: text(input.bio, 'About', 2000, { optional: true }),
     location: text(input.location, 'Location', 96, { optional: true }),
     websiteUrl: website ? httpsUrl(website, 'the profile website', false) : '',
+  };
+}
+
+function savedChoices(values, allowed, label) {
+  requireThat(Array.isArray(values) && values.length <= allowed.size && values.every((value) => allowed.has(value)),
+    400, 'Choose valid ' + label + '.');
+  return [...new Set(values)];
+}
+
+export function volunteerPreferencesInput(input) {
+  const { types = [], fields: interests = [], mode = '' } = input;
+  requireThat(mode === '' || serviceModes.some(({ id }) => id === mode), 400, 'Choose where you can help.');
+  const placeId = mode === 'local' ? projectPlaceId(input.placeId) : null;
+  requireThat(mode !== 'local' || placeId, 400, 'Choose a city for in-person service.');
+  return {
+    mode, placeId,
+    types: savedChoices(types, needTypes, 'ways to help'),
+    fields: savedChoices(interests, fields, 'interests'),
   };
 }
 

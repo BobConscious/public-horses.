@@ -1,0 +1,17 @@
+.service-confirmation {
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+.service-confirmation summary { cursor: pointer; font-weight: 700; color: var(--forest-dark); }
+.service-confirmation[open] summary { margin-bottom: var(--space-3); }
+.service-confirmation-status { font-weight: 700; }
+.service-confirmation-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.service-confirmations-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
+.service-confirmations-heading h2:focus { outline: none; }
+.service-confirmation-requests { display: grid; gap: var(--space-4); list-style: none; padding: 0; margin: var(--space-2) 0 0; }
+.service-confirmation-request { padding-block-start: var(--space-3); border-block-start: 1px solid var(--line); overflow-wrap: anywhere; }
+.service-confirmation-request h3 { margin-bottom: var(--space-1); font-size: 1.25rem; }
+.service-confirmation-request p { margin-bottom: var(--space-2); }
+.service-confirmation-date { color: var(--muted); font-size: var(--text-control); }
+.service-confirmed { margin-top: var(--space-4); }
+.service-confirmed > summary { cursor: pointer; font-weight: 700; color: var(--forest-dark); }
