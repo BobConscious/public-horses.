@@ -187,7 +187,7 @@ function waterSoil(ctx, x, y, progress) {
   ctx.restore();
 }
 
-function drawPlant(ctx, x, y, planted) {
+export function drawPlant(ctx, x, y, planted) {
   const stage = Math.min(3, planted.waters ?? 0);
   if (stage === 0) {
     ellipse(ctx, x, y, 4, 2.5, '#d0a56e', '#70543c', -.48);

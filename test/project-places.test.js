@@ -81,6 +81,7 @@ test('edits preserve, move, or clear a city without accepting new coordinates', 
   assert.deepEqual(edit({ location: 'Richmond, Virginia', placeId: richmond.id }), richmond);
   assert.equal(edit({ placeId: null }), null);
   assert.deepEqual(edit({ placeId: york.id }), york);
+  assert.equal(edit({ serviceMode: 'online', location: 'Online', placeId: york.id }), null);
   assert.equal(edit({ placeId: '' }), null);
 }));
 

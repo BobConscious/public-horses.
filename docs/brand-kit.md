@@ -5,14 +5,15 @@ Public Horses is the Buddhist volunteer platform. Where service is a practice.
 Individuals and organizations post specific ways to help. Supporters fulfill opportunities through the organizer.
 
 - **Name.** Use **Public Horses** in public copy. The shared village horse gives us an example of lifelong service.
-- **Short description.** Find a way to serve or post a service opportunity.
+- **Slogan.** Where service is a practice.
+- **Short description.** Find a volunteer opportunity or post one for your community.
 - **Supporter path.** Find an opportunity. Help through the organizer. Record what you did and reflect on it.
 - **Organizer path.** Make a specific request. Submit it for review. Mark it fulfilled when the help meets the need.
 - **Private garden.** Each recorded act gives the supporter a seed. The journal lets them reflect on what they want to cultivate and what they notice later.
 
 ## Voice
 
-Use plain verbs and specific needs. Lead with the work, who is doing it, and how to help.
+Pair the slogan with a concrete invitation to serve or post an opportunity. Use plain verbs and specific needs. On listings, lead with the work, who is doing it, and how to help.
 
 | Situation | Example |
 | --- | --- |

@@ -1,20 +1,13 @@
 import { useRef, useState } from 'react';
 import { api } from './http.js';
 import { ErrorNotice } from './ui.jsx';
+import { authDestinations } from './auth-paths.js';
 
-const allowedResumePath = /^\/(?:garden|workspace|review|projects\/[a-z0-9-]+)?$/;
-
-export function signInLink(path) {
-  return `/sign-in?next=${encodeURIComponent(path)}`;
-}
-
-export function resumePath(search = window.location.search) {
-  const requested = new URLSearchParams(search).get('next');
-  return requested && allowedResumePath.test(requested) ? requested : '/';
-}
+export { signInLink } from './auth-paths.js';
 
 export function AccountPage({ register, user }) {
-  const next = resumePath();
+  const destinations = authDestinations(window.location.search);
+  const next = register ? destinations.signUp : destinations.signIn;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
   const submitting = useRef(false);
@@ -60,7 +53,7 @@ export function AccountPage({ register, user }) {
             </form>
             <p className="auth-switch">
               {register && 'Already have an account? '}
-              <a href={`${register ? '/sign-in' : '/sign-up'}?next=${encodeURIComponent(next)}`}>{register ? 'Sign in' : 'Create an account'}</a>
+              <a href={register ? destinations.signInUrl : destinations.signUpUrl}>{register ? 'Sign in' : 'Create an account'}</a>
             </p>
           </>
         )}

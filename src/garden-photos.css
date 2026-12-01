@@ -1,0 +1,23 @@
+.seed-photo-editor { margin-top: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--line); }
+.seed-photo-editor summary { cursor: pointer; color: var(--forest-dark); font-weight: 700; }
+.seed-photo-manager { display: grid; gap: var(--space-2); padding-top: var(--space-3); }
+.seed-photo-manager input[type='file'] { min-width: 0; max-width: 100%; }
+.seed-photo-manager p:empty { margin: 0; }
+.seed-photo-gallery { min-width: 0; }
+.seed-photo { margin: 0; }
+.seed-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 17rem;
+  object-fit: contain;
+  background: #e9ecdf;
+  border-radius: var(--radius-control);
+}
+.seed-photo figcaption { color: var(--muted); font-size: var(--text-control); margin-top: var(--space-1); }
+.seed-photo-actions, .seed-photo-pages { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); }
+.seed-photo-actions { justify-content: space-between; }
+.seed-photo-actions .button { padding-inline: var(--space-2); }
+.seed-photo-pages span { color: var(--muted); font-size: var(--text-control); }
+.garden-watering .seed-photo-gallery { margin-top: var(--space-3); }
+.garden-watering .seed-photo img { max-height: min(28dvh, 14rem); }

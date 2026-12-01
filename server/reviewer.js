@@ -4,12 +4,17 @@ import { databasePath } from './index.js';
 import { createStore } from './store.js';
 
 const args = process.argv.slice(2);
-const member = args.find((arg) => !arg.startsWith('--'));
-const demo = args.includes('--demo');
-const clerk = args.includes('--clerk');
+const [member, extraMember] = args.filter((arg) => !arg.startsWith('--'));
+const flags = new Set(args.filter((arg) => arg.startsWith('--')));
+const demo = flags.has('--demo');
+const clerk = flags.has('--clerk');
+const steward = flags.has('--steward');
+const enabled = !flags.has('--revoke');
 try {
-  if (!member || (demo && clerk) || args.length !== (demo || clerk ? 2 : 1)) {
-    throw new Error('Use npm run reviewer -- [--demo] member@example.org or npm run reviewer -- --clerk user_ID.');
+  const knownFlags = ['--demo', '--clerk', '--steward', '--revoke'];
+  if (!member || extraMember || (demo && clerk) || (!enabled && !steward)
+    || args.length !== flags.size + 1 || [...flags].some((flag) => !knownFlags.includes(flag))) {
+    throw new Error('Use npm run reviewer -- [--demo] [--steward [--revoke]] member@example.org. For Clerk, use --clerk and a Clerk user ID.');
   }
   const clerkConfig = loadClerkConfig(process.env, { demo });
   if (Boolean(clerkConfig) !== clerk) {
@@ -19,8 +24,9 @@ try {
   if (!existsSync(path)) throw new Error('Start the app and create the account first.');
   const store = createStore(path);
   try {
-    const user = clerk ? store.setClerkReviewer(clerkConfig.issuer, member) : store.setReviewer(member);
-    console.log(`Reviewer access granted for ${user.email}.`);
+    const options = { steward, enabled };
+    const user = clerk ? store.setClerkReviewer(clerkConfig.issuer, member, options) : store.setReviewer(member, options);
+    console.log(`${steward ? 'Concern steward' : 'Reviewer'} access ${enabled ? 'granted' : 'removed'} for ${user.email}.`);
   } finally {
     store.close();
   }

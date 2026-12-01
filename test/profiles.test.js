@@ -99,6 +99,56 @@ test('only the owner can edit a profile or use it on a project', async (t) => {
   assert.equal(saved.profile.kind, 'person');
 });
 
+test('the account alone can save and replace its volunteer preferences', async (t) => {
+  const { account, guest } = await running(t);
+  const volunteer = account('Volunteer');
+  const another = account('Another');
+  await guest('/mine/volunteer', { status: 401 });
+  await guest('/mine/volunteer', { method: 'PUT', body: {}, status: 401 });
+  assert.equal((await volunteer('/mine/volunteer')).profile, null);
+  await volunteer('/mine/volunteer', { method: 'PUT', body: { mode: 'local' }, status: 400 });
+  await volunteer('/mine/volunteer', { method: 'PUT', body: { types: ['unknown'] }, status: 400 });
+  const input = { mode: 'local', types: ['time'], fields: ['health'], placeId: 'ne-1159150487' };
+  const { profile } = await volunteer('/mine/volunteer', { method: 'PUT', body: input });
+  assert.equal(profile.place.id, input.placeId);
+  assert.deepEqual((await volunteer('/mine/volunteer')).profile, profile);
+  assert.equal((await another('/mine/volunteer')).profile, null);
+  const updated = await volunteer('/mine/volunteer', {
+    method: 'PUT', body: { mode: 'online', types: ['skills', 'supplies'], placeId: input.placeId },
+  });
+  assert.deepEqual(updated.profile, {
+    mode: 'online', types: ['skills', 'supplies'], fields: [], placeId: null, place: null,
+    maxMinutes: null, availability: '', skills: '',
+  });
+  assert.deepEqual((await volunteer('/mine/volunteer')).profile, updated.profile);
+  const expanded = await volunteer('/mine/volunteer', { method: 'PUT', body: {
+    mode: 'online', types: ['skills', 'supplies'], maxMinutes: 45, availability: 'Saturday mornings', skills: 'Editing',
+  } });
+  assert.equal(expanded.profile.maxMinutes, 45);
+  const fromGuide = await volunteer('/mine/volunteer', { method: 'PUT', body: {
+    mode: '', types: ['funding', 'time'], fields: ['health'],
+  } });
+  assert.deepEqual(fromGuide.profile, {
+    mode: '', types: ['funding', 'time'], fields: ['health'], placeId: null, place: null,
+    maxMinutes: 45, availability: 'Saturday mornings', skills: 'Editing',
+  });
+  assert.deepEqual((await volunteer('/mine/volunteer')).offers, []);
+});
+
+test('retrying a guided profile save returns the existing profile for that account', async (t) => {
+  const { account } = await running(t);
+  const owner = account('Organizer');
+  const other = account('Another');
+  const body = { kind: 'organization', name: 'Example Organization', requestId: randomUUID() };
+  const { profile } = await owner('/mine/profiles', { method: 'POST', body, status: 201 });
+  const replay = await owner('/mine/profiles', { method: 'POST', body, status: 201 });
+  assert.equal(replay.profile.id, profile.id);
+  assert.deepEqual((await owner('/mine/profiles')).profiles.map(({ id }) => id), [profile.id]);
+  await owner('/mine/profiles', { method: 'POST', body: { ...body, name: 'Different name' }, status: 409 });
+  const second = await other('/mine/profiles', { method: 'POST', body, status: 201 });
+  assert.notEqual(second.profile.id, profile.id);
+});
+
 test('publication exposes the profile revision reviewed with each project', async (t) => {
   const { account, guest } = await running(t);
   const owner = account('Organizer');
@@ -154,6 +204,111 @@ test('publication exposes the profile revision reviewed with each project', asyn
   const { project: closed } = await guest(`/projects/${draft.slug}`);
   assert.deepEqual(closed.profile, profile);
   assert.deepEqual((await guest(profilePath)).projects.map(({ id }) => id), [event.id]);
+});
+
+test('an organizer publishes a plot per completed session and exposes only the event report', async (t) => {
+  const { account, guest } = await running(t);
+  const owner = account('Organizer');
+  const reviewer = account('Reviewer', true);
+  const volunteer = account('Volunteer');
+  const { profile } = await owner('/mine/profiles', {
+    method: 'POST', status: 201, body: { kind: 'organization', name: 'Sample Yoga Circle' },
+  });
+  const { profile: unrelated } = await owner('/mine/profiles', {
+    method: 'POST', status: 201, body: { kind: 'organization', name: 'Another Organization' },
+  });
+  const { profile: person } = await owner('/mine/profiles', {
+    method: 'POST', status: 201, body: { kind: 'person', name: 'Sample Organizer' },
+  });
+
+  async function draftFor(profileId, title) {
+    const { project } = await owner('/projects', {
+      method: 'POST', status: 201, body: { ...request, profileId, title, listingType: 'event', schedule: 'Thursday evenings' },
+    });
+    return project;
+  }
+
+  async function publish(draft) {
+    const { project: submitted } = await owner('/mine/projects/' + draft.id + '/submit', {
+      method: 'POST', body: { version: draft.version },
+    });
+    const { project } = await reviewer('/review/' + draft.id, {
+      method: 'POST', body: { version: submitted.version, decision: 'publish' },
+    });
+    return project;
+  }
+
+  const event = await draftFor(profile.id, 'Help set out chairs for yoga');
+  const plots = '/mine/projects/' + event.id + '/garden-plots';
+  const profilePath = '/profiles/' + profile.slug;
+  const body = {
+    eventDate: '2027-01-06', startTime: '17:00', outcome: 'Twelve neighbors attended a free chair yoga class.',
+    volunteerCount: 4, nextProjectId: '', metGoal: true,
+  };
+  await guest(plots, { status: 401 });
+  await owner(plots, { method: 'POST', body, status: 404 });
+  const approved = await publish(event);
+  const next = await publish(await draftFor(profile.id, 'Help at the next chair yoga class'));
+  const otherListing = await publish(await draftFor(unrelated.id, 'Welcome guests at another event'));
+  const personalListing = await publish(await draftFor(person.id, 'A personal event'));
+  await owner('/mine/projects/' + personalListing.id + '/garden-plots', { method: 'POST', body, status: 404 });
+  assert.equal((await guest('/profiles/' + person.slug)).garden, undefined);
+  assert.deepEqual((await guest(profilePath)).garden, []);
+  await reviewer(plots, { status: 404 });
+  await volunteer(plots, { method: 'POST', body, status: 404 });
+  for (const invalid of [
+    { metGoal: false }, { eventDate: '2027-01-08' }, { eventDate: '2026-02-30' },
+    { startTime: '27:10' }, { volunteerCount: -1 }, { volunteerCount: 1.5 }, { nextProjectId: otherListing.id },
+  ]) await owner(plots, { method: 'POST', body: { ...body, ...invalid }, status: 400 });
+
+  const { seed } = await volunteer('/support', { method: 'POST', status: 201, body: {
+    projectId: event.id, requestId: randomUUID(), type: 'time', intention: 'health', note: 'Private journal example.',
+  } });
+  await volunteer('/garden/' + seed.id + '/confirmation', { method: 'POST', body: { note: 'Private confirmation request.' } });
+  await owner('/mine/service-confirmations/' + seed.id, { method: 'POST', body: { status: 'confirmed' } });
+  await volunteer('/projects/' + event.slug + '/feedback', {
+    method: 'POST', body: { experience: 'helped', note: 'Private feedback example.' },
+  });
+
+  const report = { ...body, nextProjectId: next.id };
+  const { plot } = await owner(plots, { method: 'POST', body: report, status: 201 });
+  const repeat = await owner(plots, { method: 'POST', body: report, status: 201 });
+  assert.deepEqual(repeat.plot, plot);
+  await owner(plots, { method: 'POST', body: { ...report, volunteerCount: 2 }, status: 409 });
+  const second = await owner(plots, {
+    method: 'POST', status: 201, body: { ...body, startTime: '19:00', volunteerCount: 2, outcome: 'The evening class also went ahead.' },
+  });
+  assert.notEqual(second.plot.id, plot.id);
+  assert.equal((await guest(profilePath)).garden.length, 2);
+
+  const page = await guest(profilePath);
+  assert.deepEqual(page.garden.find(({ id }) => id === plot.id), {
+    id: plot.id, title: event.title, field: event.field, eventDate: report.eventDate, startTime: report.startTime,
+    volunteerCount: 4, outcome: report.outcome, nextProjectSlug: next.slug,
+  });
+  assert.doesNotMatch(JSON.stringify(page), /Private (journal|confirmation|feedback)|@accounts\.example\.org/u);
+  assert.deepEqual((await guest('/profiles/' + unrelated.slug)).garden, []);
+
+  const path = plots + '/' + plot.id;
+  const edit = { ...report, version: plot.version, volunteerCount: 5, visible: true };
+  await volunteer(path, { method: 'PATCH', body: edit, status: 404 });
+  await owner('/mine/projects/' + next.id + '/garden-plots/' + plot.id, { method: 'PATCH', body: edit, status: 404 });
+  const { plot: changed } = await owner(path, { method: 'PATCH', body: edit });
+  assert.equal(changed.version, plot.version + 1);
+  assert.equal((await guest(profilePath)).garden.find(({ id }) => id === plot.id).volunteerCount, 5);
+  await owner(path, { method: 'PATCH', body: { ...edit, volunteerCount: 6 }, status: 409 });
+  await owner('/mine/projects/' + approved.id + '/close', { method: 'POST', body: { version: approved.version, fulfilled: true } });
+  await owner('/mine/projects/' + next.id + '/close', { method: 'POST', body: { version: next.version } });
+  assert.equal((await guest(profilePath)).garden.find(({ id }) => id === plot.id).nextProjectSlug, null);
+  const hide = { ...edit, version: changed.version, visible: false };
+  const { plot: hidden } = await owner(path, { method: 'PATCH', body: hide });
+  assert.equal((await owner(plots)).plots.find(({ id }) => id === plot.id).visible, false);
+  assert.deepEqual((await guest(profilePath)).garden.map(({ id }) => id), [second.plot.id]);
+  const retry = await owner(plots, { method: 'POST', status: 201, body: { ...report, volunteerCount: 5 } });
+  assert.deepEqual(retry.plot, hidden);
+  const { plot: restored } = await owner(path, { method: 'PATCH', body: { ...edit, version: hidden.version } });
+  assert.equal(restored.visible, true);
+  assert.equal((await guest(profilePath)).garden.length, 2);
 });
 
 test('demo profiles stay private outside demo mode and keep their URLs across instances', () => {

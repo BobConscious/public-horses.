@@ -7,7 +7,10 @@ import { AccountPage } from './auth.jsx';
 import { HomePage, ProjectPage, clearSupportAttempts } from './catalog.jsx';
 import { Button } from './components/controls.jsx';
 import { ProfilePage } from './profiles.jsx';
+import { ConcernDesk } from './service-feedback.jsx';
+import { Onboarding } from './onboarding.jsx';
 import { Review, Workspace } from './workspace.jsx';
+import { VolunteerPage } from './volunteering.jsx';
 import { ErrorNotice, LoadState, useLoad } from './ui.jsx';
 import './tokens.css';
 import './styles.css';
@@ -54,24 +57,31 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
       <a href="#main" className="skip-link">Skip to content</a>
       <div className="header-inner container">
         <Wordmark />
-        <button type="button" className="mobile-menu" aria-controls="site-navigation" aria-expanded={expanded}
-          aria-label={expanded ? 'Close menu' : 'Open menu'} onClick={() => setExpanded(!expanded)}>
-          {expanded ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-        </button>
         <nav className="site-navigation" id="site-navigation" data-expanded={expanded} aria-label="Main navigation">
           <div className="nav-pages">
             <a href="/#projects" aria-current={current('/')}>Projects</a>
+            {user && <a href="/volunteer" aria-current={current('/volunteer')}>Matches</a>}
             <a href="/about" aria-current={current('/about')}>About</a>
             <a href="/garden" aria-current={current('/garden')}>My garden</a>
+            {user && <a href="/onboarding?path=help" aria-current={path === '/onboarding' && new URLSearchParams(window.location.search).get('path') === 'help' ? 'page' : undefined}>
+              My profile
+            </a>}
             {user && <a href="/workspace" aria-current={current('/workspace')}>My projects</a>}
             {user?.reviewer && <a href="/review" aria-current={current('/review')}>Review</a>}
           </div>
-          <div className="nav-account">
-            {signedIn ? <Button variant="plain" disabled={signingOut} onClick={signOut}>Sign out</Button>
-              : <Button href="/sign-in" variant="plain">Sign in</Button>}
-            {!user && <Button href="/workspace">Post an opportunity</Button>}
+          <div className="nav-actions">
+            <Button href="/?give=1#projects" variant="outline">Donate</Button>
+            {!user && <Button href="/onboarding">Get started</Button>}
           </div>
         </nav>
+        <div className="header-account">
+          <button type="button" className="mobile-menu" aria-controls="site-navigation" aria-expanded={expanded}
+            aria-label={expanded ? 'Close menu' : 'Open menu'} onClick={() => setExpanded(!expanded)}>
+            {expanded ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </button>
+          {signedIn ? <Button variant="outline" disabled={signingOut} onClick={signOut}>Sign out</Button>
+            : <Button href="/sign-in" variant="outline" aria-current={current('/sign-in')}>Sign in</Button>}
+        </div>
       </div>
       {error && <div className="container"><ErrorNotice error={error} /></div>}
     </header>
@@ -112,7 +122,7 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   const memberUnavailable = clerkSignedIn && sessionReady && !user;
   const loadingMember = !sessionReady && (path === '/garden' || isAuthPage && clerkSignedIn);
   let page;
-  if (path === '/') page = <HomePage />;
+  if (path === '/') page = <HomePage user={user} sessionReady={sessionReady} />;
   else if (path === '/about') page = <AboutPage />;
   else if (path === '/design-system') page = (
     <Suspense fallback={<p className="loading container" role="status">Loading the UI library…</p>}>
@@ -123,14 +133,17 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   else if (profilePath) page = <ProfilePage slug={profilePath[1]} />;
   else if (path === '/garden') page = <Garden user={user} />;
   else if (path === '/workspace') page = <Workspace user={user} sessionReady={sessionReady} />;
+  else if (path === '/onboarding') page = <Onboarding user={user} sessionReady={sessionReady} />;
+  else if (path === '/volunteer') page = <VolunteerPage user={user} sessionReady={sessionReady} />;
   else if (path === '/review') page = <Review user={user} sessionReady={sessionReady} />;
+  else if (path === '/concerns') page = <ConcernDesk user={user} sessionReady={sessionReady} />;
   else if (isAuthPage) page = <AuthPage user={user} register={path === '/sign-up'} />;
   else page = <NotFound />;
 
   return (
     <>
       <Header path={path} user={user} signedIn={clerkSignedIn || Boolean(user)} onSignOut={onSignOut} />
-      {session.data?.demo && <p className="demo-notice"><span className="container">Demo preview. Listings and profiles are examples.</span></p>}
+      {session.data?.demo && <p className="demo-notice"><span className="container">Demo preview. Listings and profiles are examples. <a href="/experience">Try the interactive demo</a></span></p>}
       {path === '/garden' && sessionReady && !memberUnavailable ? page : (
         <main id="main" className="site-main">
           {session.error ? <div className="container page-panel"><LoadState state={session} /></div>
@@ -145,8 +158,9 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
 
 const ClerkApp = lazy(() => import('./clerk.jsx'));
 const DesignSystem = lazy(() => import('./design-system.jsx'));
+const DemoExperience = lazy(() => import('./demo/DemoExperience.jsx'));
 
-function Root() {
+function LiveRoot() {
   const config = useLoad('/auth-config');
   if (config.data?.mode === 'local') return <App />;
   if (config.data?.mode === 'clerk' && typeof config.data.publishableKey === 'string' && config.data.publishableKey) {
@@ -158,6 +172,13 @@ function Root() {
   }
   const state = config.data ? { ...config, error: 'Authentication is unavailable.' } : config;
   return <main className="container page-panel"><LoadState state={state} /></main>;
+}
+
+function Root() {
+  if (window.location.pathname.replace(/\/$/, '') === '/experience') {
+    return <Suspense fallback={<p className="loading container" role="status">Opening the demo…</p>}><DemoExperience /></Suspense>;
+  }
+  return <LiveRoot />;
 }
 
 createRoot(document.getElementById('root')).render(<StrictMode><Root /></StrictMode>);

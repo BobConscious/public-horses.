@@ -34,12 +34,15 @@ export function ProfileList({ state, busy, onAdd, onEdit, children }) {
   );
 }
 
-export function ProfileEditor({ profile, hasPerson, startProject, onSaved, onCancel, onReload }) {
+export function ProfileEditor({ profile, kind: selectedKind, hasPerson, startProject, onSaved, onCancel, onReload }) {
   const api = useApi();
   const heading = useRef(null);
   const saving = useRef(false);
+  const requestId = useRef(null);
+  const [kind, setKind] = useState(profile?.kind ?? selectedKind ?? (hasPerson ? 'organization' : ''));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
+  const organization = kind === 'organization';
 
   useEffect(() => { heading.current?.focus(); }, []);
 
@@ -51,9 +54,11 @@ export function ProfileEditor({ profile, hasPerson, startProject, onSaved, onCan
     setPending(true);
     setError(null);
     try {
+      const body = profile ? { ...input, version: profile.version }
+        : { ...input, ...(kind && { kind }), requestId: requestId.current ??= crypto.randomUUID() };
       const { profile: saved } = await api(profile ? `/mine/profiles/${encodeURIComponent(profile.id)}` : '/mine/profiles', {
         method: profile ? 'PATCH' : 'POST',
-        body: profile ? { ...input, version: profile.version } : input,
+        body,
       });
       onSaved(saved);
     } catch (failure) {
@@ -71,19 +76,21 @@ export function ProfileEditor({ profile, hasPerson, startProject, onSaved, onCan
         : 'Your profile appears online after a project using it passes review.'}</p>
       <form className="stack-form" onSubmit={save}>
         <fieldset disabled={pending}>
-          {!profile && (
-            <Field label="Profile type" as="select" name="kind" required defaultValue={hasPerson ? 'organization' : ''}>
+          {!profile && !selectedKind && (
+            <Field label="Profile type" as="select" name="kind" required value={kind} onChange={(event) => setKind(event.target.value)}>
               <option value="" disabled>Choose a type</option>
               {profileKinds.map(({ id, label }) => <option key={id} value={id} disabled={hasPerson && id === 'person'}>{label}</option>)}
             </Field>
           )}
-          <Field label="Public name" name="name" maxLength={96} required defaultValue={profile?.name} />
+          <Field label={organization ? 'Public organization name' : 'Public name'} name="name"
+            maxLength={96} required defaultValue={profile?.name} />
           <div className="form-columns">
-            <Field label="Location" optional name="location" maxLength={96} defaultValue={profile?.location} />
-            <Field label="Website" optional name="websiteUrl" type="url" maxLength={1000} placeholder="https://"
+            <Field label={organization ? 'Area served' : 'Location'} optional name="location" maxLength={96} defaultValue={profile?.location} />
+            <Field label={organization ? 'Official website' : 'Website'} optional name="websiteUrl" type="url" maxLength={1000} placeholder="https://"
               defaultValue={profile?.websiteUrl} />
           </div>
-          <Field label="About this profile" optional as="textarea" name="bio" rows={4} maxLength={2000} defaultValue={profile?.bio} />
+          <Field label={organization ? 'Organization purpose' : 'About this profile'} optional as="textarea" name="bio" rows={4} maxLength={2000}
+            defaultValue={profile?.bio} hint={organization ? 'Describe what the organization does and who it serves.' : undefined} />
         </fieldset>
         <ErrorNotice error={error} />
         <div className="form-actions">
