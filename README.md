@@ -49,6 +49,8 @@ The reviewer command grants access to an existing account. Run `npm run dev` for
 
 Enable Vercel Authentication on the preview project before deploying. Open the deployment URL that Vercel generates. Use a test account to try the workspace and garden. Vercel can clear preview records when it restarts the function.
 
+For a demo at the stable project URL, select **All Deployments** under Vercel Authentication. Stage the build with `vercel deploy --prod --skip-domain --env PH_VERCEL_DEMO=1`. Check the staged build before promoting it. It uses the same temporary sample data as the preview.
+
 ## Connect Clerk
 
 Create a Clerk application and enable verified email addresses. Use one application origin for the UI and API. Copy the publishable and secret keys from that Clerk instance into an ignored `.env.clerk` file.
