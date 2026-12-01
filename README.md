@@ -10,6 +10,12 @@ Read the [mission and participant journey](docs/mission.md) for the project’s 
 
 Use the [pilot acceptance plan](docs/pilot-acceptance.md) to test the service path. Use the [pilot hosting guide](docs/pilot-hosting.md) to test sign-in, durable storage, and recovery.
 
+Use the [pilot plan v1.1](docs/plans/service-board-learning-v1.1.md) and [private request card](docs/operations/pilot-request-card-v1.0.md) for the next test. The [research](docs/research/service-platform-benchmark-v1.0.md) and [team debate](docs/decisions/service-board-pilot-debate-v1.0.md) give the basis for the plan.
+
+Use the [synthetic user avatars](docs/testing/synthetic-user-avatars-v1.0.md) to prepare fictional users and test the service journey.
+
+Use the [problem map](docs/plans/service-board-problem-map-v0.1.md) and [development scope](docs/plans/service-board-development-scope-v0.1.md) to trace the product decisions. The [organizer workspace](docs/testing/devon-organizer-workspace-v0.1.md) and [volunteer matching](docs/testing/volunteer-matching-and-organizations-v0.1.md) records describe the pilot workflows and synthetic cases.
+
 ## Brand and UI
 
 Read the [brand kit](docs/brand-kit.md) and [UI library guide](docs/ui-library.md). Open `/design-system` to use the live examples and download the logo files and CSS tokens.
@@ -24,6 +30,12 @@ npm run demo
 ```
 
 Open [the local demo](http://127.0.0.1:4173). It uses six example listings and its own database. The listings include help setting up a chair yoga class and a monthly meditation. Create two local accounts to rehearse organizer and reviewer roles.
+
+Open [the interactive demo](http://127.0.0.1:4173/experience) to try sample requests based on four Yogi Corps projects. The requests, replies, and results are practice records. Demo actions stay in the current browser tab. [Archived Yogi Corps profiles](https://web.archive.org/web/20240913061355/https://www.yogastudiesinstitute.org/YCS)
+
+In My garden, click or tap a plot to walk to it. You can also walk with the arrow keys or WASD and press E to interact. Use the garden plot list to reach the same controls directly. Before you water a seed, remember emptiness and rejoice in the act that planted it.
+
+See the [walkthrough](public/walkthrough/index.html) or [slide PDF](public/walkthrough/Public-Horses-Walkthrough.pdf) for the organization workspace, the service board, and the private garden.
 
 ```sh
 npm run reviewer -- --demo reviewer@example.org
@@ -72,7 +84,7 @@ For hosting, set the exact HTTPS origin. Rehearse with development keys and use 
 
 Use **Get started** to find ways to help or set up as an organizer. You can browse and respond to organizers as a guest.
 
-Volunteers can save private preferences for how and where to help. **My profile** shows those preferences and opens the board with them applied. Record completed service from its listing to earn a seed for **My garden**.
+Volunteers can save private preferences for how and where to help. **My profile** shows those preferences and opens the board with them applied. **Matches** also lets volunteers set a time limit and see offers they sent. Record completed service from the listing to earn a seed for **My garden**.
 
 Use **Organizer setup** in **My projects** to choose an existing profile or create one. The guide opens the draft form with that profile selected. Approval makes the reviewed listing and profile public.
 
@@ -80,15 +92,17 @@ Use **Organizer setup** in **My projects** to choose an existing profile or crea
 
 1. **Post.** Create an individual or organization profile in the workspace. State the task, where and when to help, and what counts as complete. Use **Who might enjoy this?** to describe what helps and whether beginners are welcome. Provide an end date, official support links, and a private source for review.
 2. **Review.** A separate reviewer checks the listing, profile, and any image. Approval makes that version public. Later profile edits stay private until a reviewer approves a listing that uses them. Expired and closed listings leave the directory.
-3. **Serve.** Browse by list, swipe, or map. Swipe left to pass or right to save, or use the **Pass** and **Save** buttons. Each choice brings up the next match. Passed opportunities move to the bottom of List, where you can undo the pass. Saved opportunities stay in a shortlist in your browser. Use the organizer response link when you are ready. The organizer can mark the opportunity fulfilled once the help meets the need.
+3. **Serve.** Browse by list, swipe, or map. Swipe left to pass or right to save, or use the **Pass** and **Save** buttons. Each choice brings up the next match. Passed opportunities move to the bottom of List, where you can undo the pass. Saved opportunities stay in a shortlist in your browser. Follow the organizer’s response link or send an offer if the organizer accepts them on Public Horses. The organizer can review offers in **My projects** and mark the opportunity fulfilled once the help meets the need.
 4. **Record.** Sign in to record service you already gave and choose an intention. Use the direct link to record past service after the opportunity closes. Choose **Ask organizer to confirm** to share a separate note with the listing owner. The organizer can confirm your work from **Service confirmations** in their workspace.
-5. **Reflect.** Each recorded act gives you a private seed. Remember emptiness and rejoice in the good you and others did before watering it. You can water it once a day and harvest after three waterings. Use the journal to record what you notice later.
+5. **Reflect.** Each recorded act gives you a private seed. Remember emptiness and rejoice in the good you and others did before watering it. You can water it once a day and harvest after three waterings. Add a private photo from the act of service. An organizer can share a photo on that seed after confirming your service. Use the journal to record what you notice later.
 6. **Share feedback.** Use **Feedback and concerns** on an opportunity after helping or agreeing to help. You and the organizer can each send one private note. Organizers can also send a note to a volunteer who requested confirmation. The **Private feedback** section in **My projects** shows these exchanges.
 7. **Grow the organization’s garden.** Open **Garden plots** on a published or closed organization listing. Record a completed event, its outcome, and how many distinct volunteers took part. The public profile shows the plot and an optional link to the next opportunity.
 
 [Kiva’s discovery and support flow](https://www.kiva.org/about/how) and [partner review](https://www.kiva.org/about/due-diligence/lending-partners) informed this structure. Public Horses records self-reported support and sends givers to the organizer.
 
 For a recurring listing, record one plot per completed session. Include its start time if you held multiple sessions on the same date. Use **Edit plot** to correct a result or hide a plot. Volunteer counts come from the organizer’s event report. Personal gardens and feedback are private.
+
+To accept donations, select **Funding** on the listing and provide the organization’s donation page link. After publication, visitors can use **Donate** to find that listing and give directly to the organizer.
 
 ### Private concern reports
 

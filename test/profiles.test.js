@@ -116,8 +116,23 @@ test('the account alone can save and replace its volunteer preferences', async (
   const updated = await volunteer('/mine/volunteer', {
     method: 'PUT', body: { mode: 'online', types: ['skills', 'supplies'], placeId: input.placeId },
   });
-  assert.deepEqual(updated.profile, { mode: 'online', types: ['skills', 'supplies'], fields: [], place: null });
+  assert.deepEqual(updated.profile, {
+    mode: 'online', types: ['skills', 'supplies'], fields: [], placeId: null, place: null,
+    maxMinutes: null, availability: '', skills: '',
+  });
   assert.deepEqual((await volunteer('/mine/volunteer')).profile, updated.profile);
+  const expanded = await volunteer('/mine/volunteer', { method: 'PUT', body: {
+    mode: 'online', types: ['skills', 'supplies'], maxMinutes: 45, availability: 'Saturday mornings', skills: 'Editing',
+  } });
+  assert.equal(expanded.profile.maxMinutes, 45);
+  const fromGuide = await volunteer('/mine/volunteer', { method: 'PUT', body: {
+    mode: '', types: ['funding', 'time'], fields: ['health'],
+  } });
+  assert.deepEqual(fromGuide.profile, {
+    mode: '', types: ['funding', 'time'], fields: ['health'], placeId: null, place: null,
+    maxMinutes: 45, availability: 'Saturday mornings', skills: 'Editing',
+  });
+  assert.deepEqual((await volunteer('/mine/volunteer')).offers, []);
 });
 
 test('retrying a guided profile save returns the existing profile for that account', async (t) => {

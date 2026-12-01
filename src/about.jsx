@@ -38,15 +38,15 @@ export function AboutPage() {
       <GardenScene id="about-give" image="garden-pond"
         alt="Irises and daylilies edge a garden pond beside the path.">
         <h2 id="about-give">Find a way to help</h2>
-        <p>Browse the list, swipe through cards, or look on the map. Save opportunities to your shortlist. When you’re ready, respond directly to the organizer.</p>
+        <p>Browse the list, swipe through cards, or look on the map. Use your volunteer profile to find matches. Save opportunities to your shortlist and respond when you’re ready.</p>
         <p>A person or organization can post a request for time, skills, supplies, or money. You can post opportunities and serve with the same account.</p>
         <Button variant="outline" href="/workspace">Post a service opportunity</Button>
       </GardenScene>
       <GardenScene id="about-garden" image="horse-meadow"
         alt="A bay horse and a gray horse graze beyond a garden fence.">
         <h2 id="about-garden">Tend what you plant</h2>
-        <p>Record an act of service to plant a karmic seed in your private garden. Choose what you want to cultivate.</p>
-        <p>To water the seed, first remember emptiness. Recall the people and conditions that made the act possible. Then rejoice in the good you and others did.</p>
+        <p>We become gardeners of our own minds. Record an act of service to plant a karmic seed in your private garden.</p>
+        <p>Choose what you want to cultivate. Before watering, remember emptiness. Recall the causes and conditions that made the act possible. Then rejoice in the good you and others did.</p>
         <p>Notice how the help you give relates to what you experience over time. Use what you learn to help create the world you want to live in.</p>
         <Button variant="outline" href="/garden">My garden</Button>
       </GardenScene>

@@ -37,6 +37,9 @@ CREATE TABLE IF NOT EXISTS projects (
   story TEXT NOT NULL,
   volunteer_fit TEXT NOT NULL DEFAULT '',
   completion TEXT NOT NULL DEFAULT '',
+  service_mode TEXT NOT NULL DEFAULT '' CHECK (service_mode IN ('', 'local', 'online')),
+  effort_minutes INTEGER CHECK (effort_minutes > 0),
+  accepts_offers INTEGER NOT NULL DEFAULT 0 CHECK (accepts_offers IN (0, 1)),
   field TEXT NOT NULL CHECK (field IN ('nourishment', 'health', 'relationships',
     'livelihood', 'happiness', 'partnership')),
   ends_at TEXT NOT NULL,
@@ -128,6 +131,20 @@ CREATE TABLE IF NOT EXISTS needs (
   url TEXT NOT NULL,
   PRIMARY KEY (project_id, type)
 ) STRICT;
+
+CREATE TABLE IF NOT EXISTS volunteer_offers (
+  id TEXT PRIMARY KEY NOT NULL,
+  member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  type TEXT NOT NULL CHECK (type IN ('time', 'skills')),
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  availability TEXT NOT NULL,
+  note TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (member_id, project_id, type)
+) STRICT;
+CREATE INDEX IF NOT EXISTS volunteer_offers_by_project ON volunteer_offers(project_id, created_at);
 
 CREATE TABLE IF NOT EXISTS reviews (
   project_id TEXT NOT NULL REFERENCES projects(id),

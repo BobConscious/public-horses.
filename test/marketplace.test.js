@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -6,10 +7,12 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { createApp } from '../server/index.js';
 import { seedDemo } from '../server/demo.js';
 import { createStore } from '../server/store.js';
+import { matchOpportunities } from '../shared/volunteering.js';
 
 const fullDay = 86_400_000;
 const password = 'synthetic-long-password';
@@ -135,8 +138,13 @@ test('an organizer submits, gets feedback, and a different reviewer publishes th
   const { data: { project: closed } } = await owner(mine + '/close', { method: 'POST', body: { version: published.version } });
   assert.equal(closed.status, 'closed');
   assert.equal(closed.fulfilledAt, null);
+  assert.equal(closed.closedAt, '2027-01-07T12:00:00.000Z');
+  const { data: { projects: owned } } = await owner('/mine/projects');
+  assert.equal(owned.find(({ id }) => id === draft.id).closedAt, closed.closedAt);
   assert.deepEqual((await guest('/projects')).data.projects, []);
-  assert.equal((await guest('/projects/' + draft.slug)).data.project.open, false);
+  const { data: { project: publicClosed } } = await guest('/projects/' + draft.slug);
+  assert.equal(publicClosed.open, false);
+  assert.equal('closedAt' in publicClosed, false);
 });
 
 test('only the organizer can confirm fulfillment and a supporter can record help afterward', async (t) => {
@@ -523,6 +531,69 @@ test('concerns reach only independent stewards and their replies reach only the 
   await steward(decisionPath, { method: 'POST', body: reply, expect: 403 });
 });
 
+test('volunteer options explain fit and a listing owner receives only the shared offer', async (t) => {
+  const { client, store } = await running(t);
+  const [organizer, volunteer, reviewer, other, guest] = Array.from({ length: 5 }, client);
+  await signup(organizer, 'Organizer');
+  await signup(volunteer, 'Volunteer');
+  await signup(other, 'Another');
+  store.setReviewer(await signup(reviewer, 'Reviewer'));
+
+  const listing = {
+    ...request, title: 'Edit the free yoga class guide', location: 'Online', serviceMode: 'online', effortMinutes: 45,
+    field: 'health', acceptsOffers: true, needs: [{ type: 'skills', detail: 'Edit a two-page guide.', url: 'https://example.org/guide' }],
+  };
+  const { data: { project: draft } } = await organizer('/projects', { method: 'POST', body: listing, expect: 201 });
+  const path = `/projects/${draft.slug}`;
+  const ownerPath = `/mine/projects/${draft.id}`;
+  const offerPath = `${path}/offers/skills`;
+  const reply = { name: 'Val', email: 'reply@example.org', availability: 'Thursday at 6 p.m. ET', note: 'I can edit the guide.' };
+  await volunteer(offerPath, { method: 'POST', body: reply, expect: 404 });
+  const { data: { project: submitted } } = await organizer(`${ownerPath}/submit`, { method: 'POST', body: { version: draft.version } });
+  const { data: { project: published } } = await reviewer('/review/' + draft.id, {
+    method: 'POST', body: { decision: 'publish', version: submitted.version },
+  });
+  await guest('/mine/volunteer', { expect: 401 });
+  await volunteer('/mine/volunteer', { method: 'PUT', body: { mode: 'local', types: ['skills'] }, expect: 400 });
+  const { data: { profile } } = await volunteer('/mine/volunteer', { method: 'PUT', body: {
+    mode: 'online', types: ['skills'], fields: ['health'], maxMinutes: 45, skills: 'Private draft skills', availability: 'Private notes for Tuesday',
+  } });
+  const { data: { projects } } = await guest('/projects');
+  const match = matchOpportunities(projects, profile);
+  assert.deepEqual(match.map(({ project, reasons }) => [project.id, reasons]), [[draft.id, ['Skills', 'Online', 'About 45 min', 'Health']]]);
+  assert.deepEqual(matchOpportunities([
+    { ...projects[0], open: false }, { ...projects[0], effortMinutes: 90 }, { ...projects[0], effortMinutes: null },
+    { ...projects[0], serviceMode: 'local' }, { ...projects[0], needs: [{ type: 'time' }] },
+  ], profile), []);
+
+  await guest(offerPath, { method: 'POST', body: reply, expect: 401 });
+  await organizer(offerPath, { method: 'POST', body: reply, expect: 409 });
+  await volunteer(`${path}/offers/time`, { method: 'POST', body: reply, expect: 409 });
+  const first = volunteer(offerPath, { method: 'POST', body: reply, expect: 201 });
+  const second = volunteer(offerPath, { method: 'POST', body: reply, expect: 201 });
+  const [sent, retried] = (await Promise.all([first, second])).map(({ data }) => data.offer);
+  assert.equal(sent.id, retried.id);
+  assert.deepEqual((await organizer(`${ownerPath}/offers`)).data.offers, [sent]);
+  assert.equal((await organizer('/mine/projects')).data.projects[0].offerCount, 1);
+  for (const key of Object.keys(reply)) assert.equal(sent[key], reply[key]);
+  assert.equal('skills' in sent, false);
+  assert.equal('fields' in sent, false);
+  await other(`${ownerPath}/offers`, { expect: 404 });
+  await reviewer(`${ownerPath}/offers`, { expect: 404 });
+  assert.deepEqual((await other('/mine/volunteer')).data, { profile: null, offers: [] });
+  const publicView = (await guest(path)).data.project;
+  assert.equal('offerCount' in publicView, false);
+  assert.equal(JSON.stringify(publicView).includes(reply.email), false);
+  assert.equal(publicView.fulfilledAt, null);
+
+  await organizer(`${ownerPath}/close`, { method: 'POST', body: { version: published.version } });
+  await other(offerPath, { method: 'POST', body: reply, expect: 409 });
+  await other(`/mine/volunteer/offers/${sent.id}`, { method: 'DELETE', expect: 404 });
+  await volunteer(`/mine/volunteer/offers/${sent.id}`, { method: 'DELETE' });
+  assert.deepEqual((await organizer(`${ownerPath}/offers`)).data.offers, []);
+  assert.deepEqual((await volunteer('/mine/volunteer')).data, { profile, offers: [] });
+});
+
 test('expired requests allow past service without confirming fulfillment or exposing help links', async (t) => {
   const { client, store, nextDay } = await running(t);
   seedDemo(store);
@@ -724,6 +795,56 @@ test('a file-backed store retains fixtures across restarts', () => {
   } finally {
     for (const name of ['marketplace.sqlite', 'marketplace.sqlite-wal', 'marketplace.sqlite-shm']) {
       rmSync(join(folder, name), { force: true });
+    }
+    rmdirSync(folder);
+  }
+});
+
+test('backup and restore keep a fulfilled request and private service records', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'public-horses-backup-'));
+  const database = join(folder, 'marketplace.sqlite');
+  const snapshot = join(folder, 'snapshot.sqlite');
+  const restoredFile = join(folder, 'restored.sqlite');
+  const backupScript = fileURLToPath(new URL('../scripts/backup-database.mjs', import.meta.url));
+  const fulfilledAt = '2027-01-07T12:00:00.000Z';
+  const clock = () => Date.parse(fulfilledAt);
+  const completion = 'Sort and label one cart of donations.';
+  const note = 'I sorted one cart.';
+  const reflection = 'The labels helped the next crew.';
+  let source, restored;
+  try {
+    source = createStore(database, { clock });
+    const owner = source.createAccount('Organizer', 'organizer@example.org', 'disabled').id;
+    const reviewer = source.createAccount('Reviewer', 'reviewer@example.org', 'disabled').id;
+    const supporter = source.createAccount('Supporter', 'supporter@example.org', 'disabled').id;
+    const draft = source.createProject(owner, { ...request, completion });
+    const submitted = source.submitProject(owner, draft.id, draft.version);
+    const published = source.reviewProject(reviewer, draft.id, { version: submitted.version, decision: 'publish' });
+    const fulfilled = source.closeProject(owner, draft.id, published.version, true);
+    const seed = source.recordSupport(supporter, {
+      projectId: fulfilled.id, type: 'time', intention: 'nourishment', note, requestId: randomUUID(),
+    });
+    source.updateSeedReflection(supporter, seed.id, reflection);
+
+    execFileSync(process.execPath, [backupScript, database, snapshot], { timeout: 20_000 });
+    execFileSync(process.execPath, [backupScript, snapshot, restoredFile], { timeout: 20_000 });
+
+    restored = createStore(restoredFile, { clock });
+    const [owned] = restored.listOwned(owner);
+    assert.equal(owned.status, 'closed');
+    const project = restored.getPublic(fulfilled.slug);
+    assert.equal(project.id, fulfilled.id);
+    assert.equal(project.fulfilledAt, fulfilledAt);
+    assert.equal(project.completion, completion);
+    assert.equal(project.open, false);
+    assert.deepEqual(project.needs, request.needs.map((need) => ({ ...need, url: null })));
+    assert.deepEqual(restored.listSeeds(supporter), [{ ...seed, note, reflection }]);
+    assert.deepEqual(restored.listSeeds(reviewer), []);
+  } finally {
+    restored?.close();
+    source?.close();
+    for (const path of [database, snapshot, restoredFile]) {
+      for (const suffix of ['', '-wal', '-shm']) rmSync(path + suffix, { force: true });
     }
     rmdirSync(folder);
   }

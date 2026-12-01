@@ -87,7 +87,7 @@ function Plot({ number, seed, selectedSeed, inspected, busy, onInspect, onPlant 
   );
 }
 
-function WateringPractice({ seed, busy, onClose, onWater, onWatered }) {
+function WateringPractice({ seed, busy, photosEnabled, onClose, onWater, onWatered }) {
   const [rejoice, setRejoice] = useState(false);
   const dialog = useRef(null);
   const heading = useRef(null);
@@ -125,7 +125,7 @@ function WateringPractice({ seed, busy, onClose, onWater, onWatered }) {
       <div className="garden-watering__act">
         <strong>{seed.projectTitle}</strong>
         {seed.note && <p>{seed.note}</p>}
-        <WateringPhotos seedId={seed.id} />
+        {photosEnabled && <WateringPhotos seedId={seed.id} />}
       </div>
       {rejoice ? (
         <>
@@ -148,7 +148,7 @@ function WateringPractice({ seed, busy, onClose, onWater, onWatered }) {
   );
 }
 
-function PlantDetails({ seed, busy, headingRef, onWater, onWatered, onHarvest }) {
+function PlantDetails({ seed, busy, photosEnabled, headingRef, onWater, onWatered, onHarvest }) {
   const [practicing, setPracticing] = useState(false);
   const [today, setToday] = useState(() => dayKey(Date.now()));
   useEffect(() => {
@@ -189,9 +189,9 @@ function PlantDetails({ seed, busy, headingRef, onWater, onWatered, onHarvest })
           {wateredToday && <p className="garden-help">Water again after midnight UTC.</p>}
         </>
       )}
-      {practicing && <WateringPractice seed={seed} busy={busy} onClose={() => setPracticing(false)}
+      {practicing && <WateringPractice seed={seed} busy={busy} photosEnabled={photosEnabled} onClose={() => setPracticing(false)}
         onWater={onWater} onWatered={onWatered} />}
-      <SeedPhotoEditor seedId={seed.id} />
+      {photosEnabled && <SeedPhotoEditor seedId={seed.id} />}
     </section>
   );
 }
@@ -235,7 +235,7 @@ function SeedPouch({ seeds, selectedId, full, busy, headingRef, onPick }) {
   );
 }
 
-function JournalEntry({ seed, onSave, onConfirmation }) {
+function JournalEntry({ seed, photosEnabled, onSave, onConfirmation }) {
   const [draft, setDraft] = useState(seed.reflection ?? '');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
@@ -284,7 +284,7 @@ function JournalEntry({ seed, onSave, onConfirmation }) {
         Harvested <time dateTime={seed.harvestedAt}>{dateFormat.format(new Date(seed.harvestedAt))}</time>
       </p>}
       <ServiceConfirmation seed={seed} onUpdate={onConfirmation} />
-      <SeedPhotoEditor seedId={seed.id} />
+      {photosEnabled && <SeedPhotoEditor seedId={seed.id} />}
       <details className="garden-observation">
         <summary ref={summary}>{seed.reflection ? 'Edit observation' : 'Add observation'}</summary>
         <form className="stack-form" onSubmit={(event) => { event.preventDefault(); save(draft); }}>
@@ -302,7 +302,7 @@ function JournalEntry({ seed, onSave, onConfirmation }) {
   );
 }
 
-function ServiceJournal({ seeds, onSave, onConfirmation }) {
+function ServiceJournal({ seeds, photosEnabled, onSave, onConfirmation }) {
   const journal = useRef(null);
 
   useEffect(() => {
@@ -317,13 +317,14 @@ function ServiceJournal({ seeds, onSave, onConfirmation }) {
       </div>
       <p className="garden-help">Return to an act of service and reflect on what you notice over time.</p>
       {seeds.length === 0 ? <p className="garden-help">Record an act of service to start your journal.</p> : <ul className="garden-journal__entries">
-        {seeds.map((seed) => <JournalEntry key={seed.id} seed={seed} onSave={onSave} onConfirmation={onConfirmation} />)}
+        {seeds.map((seed) => <JournalEntry key={seed.id} seed={seed} photosEnabled={photosEnabled}
+          onSave={onSave} onConfirmation={onConfirmation} />)}
       </ul>}
     </section>
   );
 }
 
-function MemberGarden({ boardHref }) {
+function MemberGarden({ boardHref, photosEnabled }) {
   const api = useApi();
   const [seeds, setSeeds] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -530,6 +531,7 @@ function MemberGarden({ boardHref }) {
             key={inspected.id}
             seed={inspected}
             busy={busy}
+            photosEnabled={photosEnabled}
             headingRef={plantHeading}
             onWater={() => updateSeed(inspected.id, 'water', {}, 'Seed watered.')}
             onWatered={showWatering}
@@ -545,12 +547,12 @@ function MemberGarden({ boardHref }) {
           />
         </aside>
       </div>
-      <ServiceJournal seeds={seeds} onSave={saveObservation} onConfirmation={updateConfirmation} />
+      <ServiceJournal seeds={seeds} photosEnabled={photosEnabled} onSave={saveObservation} onConfirmation={updateConfirmation} />
     </>
   );
 }
 
-export default function Garden({ user, boardHref = '/#projects' }) {
+export default function Garden({ user, boardHref = '/#projects', photosEnabled = true }) {
   return (
     <main className="garden-page" data-member={Boolean(user)} id="main" tabIndex={-1}>
       <header className="garden-header">
@@ -560,7 +562,7 @@ export default function Garden({ user, boardHref = '/#projects' }) {
         </div>
         <span className="garden-privacy"><LockKeyhole size={15} aria-hidden="true" /> Private</span>
       </header>
-      {user ? <MemberGarden key={user.id} boardHref={boardHref} /> : (
+      {user ? <MemberGarden key={user.id} boardHref={boardHref} photosEnabled={photosEnabled} /> : (
         <GardenNotice icon={Sprout} title="Sign in to see your garden">
           <a className="garden-button garden-button--solid" href="/sign-in?next=%2Fgarden">Sign in <ArrowRight size={16} aria-hidden="true" /></a>
         </GardenNotice>

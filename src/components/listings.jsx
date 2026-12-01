@@ -1,18 +1,22 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, Sprout, X } from 'lucide-react';
-import { fields, listingTypes } from '../../shared/catalog.js';
+import { fields, listingTypes, supportKinds } from '../../shared/catalog.js';
+import { opportunityMode } from '../../shared/volunteering.js';
 import { dateLabel, fieldName, kindName, listingTypeName } from '../ui.jsx';
 import { Button } from './controls.jsx';
 import './listings.css';
 
 const fieldOptions = [{ id: 'all', label: 'All flowers' }, ...fields];
-export const initialListingFilters = Object.freeze({ query: '', type: 'all', field: 'all' });
+export const initialListingFilters = Object.freeze({ query: '', type: 'all', field: 'all', help: 'all', mode: '', maxMinutes: '' });
 
-export function filterListings(projects, { query, type, field }) {
+export function filterListings(projects, { query, type, field, help = 'all', mode = '', maxMinutes = '' }) {
   const terms = query.trim().toLowerCase().split(/\s+/u).filter(Boolean);
   return projects.filter((project) => {
     if (field !== 'all' && project.field !== field) return false;
     if (type !== 'all' && (project.listingType ?? 'project') !== type) return false;
+    if (help !== 'all' && !project.needs.some((need) => need.type === help)) return false;
+    if (mode && opportunityMode(project) !== mode) return false;
+    if (maxMinutes && (!project.effortMinutes || project.effortMinutes > Number(maxMinutes))) return false;
     if (!terms.length) return true;
     const words = [
       project.title, project.profile?.name ?? project.organization, project.location,
@@ -49,11 +53,18 @@ export function ListingFilters({ filters, onChange, children, compact = false })
         Filters {expanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
       </Button>}
       <div id={moreId} className="catalog-filter-fields" data-expanded={expanded}>
-        <label className="catalog-type-label">
+        <label className="catalog-select-label">
           Listing type
           <select value={filters.type} onChange={(event) => onChange({ ...filters, type: event.target.value })}>
             <option value="all">All listings</option>
             {listingTypes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
+        <label className="catalog-select-label">
+          Ways to help
+          <select value={filters.help ?? 'all'} onChange={(event) => onChange({ ...filters, help: event.target.value })}>
+            <option value="all">All ways to help</option>
+            {supportKinds.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
         {children}
@@ -76,7 +87,7 @@ export function ProjectOrganizer({ project, links = true }) {
   return <a className="profile-link" href={`/profiles/${encodeURIComponent(project.profile.slug)}`}>{project.profile.name}</a>;
 }
 
-export function ProjectCard({ project, heading: Heading = 'h2', links = true, compact = false, helpAction = false, actions }) {
+export function ProjectCard({ project, heading: Heading = 'h2', links = true, compact = false, helpAction = false, actions, matchReasons }) {
   return (
     <article className="project-card">
       <div className="project-card-meta">
@@ -99,9 +110,11 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true, co
       <dl className="project-facts">
         {project.location && <div><dt>Where</dt><dd>{project.location}</dd></div>}
         {!compact && project.schedule && <div><dt>When</dt><dd>{project.schedule}</dd></div>}
+        {project.effortMinutes && <div><dt>Time needed</dt><dd>About {project.effortMinutes} min</dd></div>}
         <div><dt>Ways to help</dt><dd>{project.needs.map(({ type }) => kindName(type)).join(', ')}</dd></div>
         {!compact && project.endsAt && !project.demo && <div><dt>Listing closes</dt><dd><time dateTime={project.endsAt}>{dateLabel(project.endsAt)}</time></dd></div>}
       </dl>
+      {matchReasons?.length > 0 && <p className="match-reasons"><strong>Why it matches</strong>{matchReasons.join(' · ')}</p>}
       {actions && <div className="project-card-actions">{actions}</div>}
     </article>
   );
