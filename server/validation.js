@@ -1,4 +1,5 @@
 import { fields as fieldCatalog, listingTypes as listingCatalog, profileKinds as profileCatalog, supportKinds } from '../shared/catalog.js';
+import { serviceModes, volunteerKinds } from '../shared/volunteering.js';
 import { findPlace } from './places.js';
 
 export class HttpError extends Error {
@@ -44,12 +45,52 @@ const fields = new Set(fieldCatalog.map(({ id }) => id));
 const needTypes = new Set(supportKinds.map(({ id }) => id));
 const listingTypes = new Set(listingCatalog.map(({ id }) => id));
 const profileKinds = new Set(profileCatalog.map(({ id }) => id));
+const modes = new Set(['', ...serviceModes.map(({ id }) => id)]);
+const volunteerTypes = new Set(volunteerKinds.map(({ id }) => id));
 
 function projectPlaceId(value) {
   if (value == null) return value;
   const id = text(value, 'Map city', 128, { optional: true });
   requireThat(!id || findPlace(id), 400, 'Choose a city from the list.');
   return id || null;
+}
+
+function optionalMinutes(value) {
+  if (value == null || value === '') return null;
+  const minutes = typeof value === 'string' && /^\d+$/u.test(value) ? Number(value) : value;
+  requireThat(Number.isSafeInteger(minutes) && minutes >= 1, 400, 'Enter a positive whole number of minutes.');
+  return minutes;
+}
+
+function selectedOptions(values, choices, label, required = false) {
+  requireThat(Array.isArray(values) && (!required || values.length > 0) && values.length <= choices.size
+    && values.every((value) => choices.has(value)), 400, label);
+  return Array.from(new Set(values));
+}
+
+export function volunteerProfileInput(input) {
+  const mode = input.mode ?? '';
+  requireThat(modes.has(mode), 400, 'Choose where you can help.');
+  const placeId = mode === 'local' ? projectPlaceId(input.placeId) : null;
+  requireThat(mode !== 'local' || placeId, 400, 'Choose a city for in-person matches.');
+  return {
+    mode, placeId,
+    types: selectedOptions(input.types, volunteerTypes, 'Choose Time or Skills.', true),
+    fields: selectedOptions(input.fields ?? [], fields, 'Choose interests from the list.'),
+    maxMinutes: optionalMinutes(input.maxMinutes),
+    availability: text(input.availability, 'Availability', 200, { optional: true }),
+    skills: text(input.skills, 'Skills', 280, { optional: true }),
+  };
+}
+
+export function volunteerOfferInput(type, input) {
+  requireThat(volunteerTypes.has(type), 400, 'Choose a Time or Skills request.');
+  return {
+    name: text(input.name, 'Name for the organizer', 80),
+    email: emailAddress(input.email),
+    availability: text(input.availability, 'when you can help', 200),
+    note: text(input.note, 'Message for the organizer', 500, { optional: true }),
+  };
 }
 
 export function profileInput(input, kind = input.kind) {
@@ -67,6 +108,8 @@ export function profileInput(input, kind = input.kind) {
 
 export function projectInput(input, today, { demo = false } = {}) {
   const { field, endsAt, needs, listingType = 'project' } = input;
+  const serviceMode = input.serviceMode ?? '';
+  const acceptsOffers = input.acceptsOffers ?? false;
   requireThat(fields.has(field), 400, 'Choose a field.');
   requireThat(listingTypes.has(listingType), 400, 'Choose a listing type.');
   requireThat(typeof endsAt === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(endsAt), 400,
@@ -76,13 +119,19 @@ export function projectInput(input, today, { demo = false } = {}) {
     && endsAt >= today, 400, 'Choose an end date of today or later.');
   requireThat(Array.isArray(needs) && needs.length >= 1 && needs.length <= needTypes.size, 400,
     'Add at least one way to help.');
+  requireThat(modes.has(serviceMode), 400, 'Choose where people can help.');
+  requireThat(typeof acceptsOffers === 'boolean' && (!acceptsOffers || needs.some((need) => volunteerTypes.has(need?.type))),
+    400, 'Add a Time or Skills request to receive volunteer offers.');
   const seen = new Set();
   return {
     title: text(input.title, 'Project title', 96),
     profileId: input.profileId === undefined ? undefined : text(input.profileId, 'a profile', 128),
     organization: text(input.organization, 'Organization', 96, { optional: true }),
     location: text(input.location, 'Location', 96),
-    placeId: projectPlaceId(input.placeId),
+    placeId: serviceMode === 'online' ? null : projectPlaceId(input.placeId),
+    serviceMode,
+    effortMinutes: optionalMinutes(input.effortMinutes),
+    acceptsOffers,
     summary: text(input.summary, 'Summary', 200),
     story: text(input.story, 'Story', 4000),
     completion: input.completion === undefined ? undefined

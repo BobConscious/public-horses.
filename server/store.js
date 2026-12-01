@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { findPlace } from './places.js';
-import { emailAddress, expectVersion, profileInput, projectInput, requireThat, supportInput, text } from './validation.js';
+import { emailAddress, expectVersion, profileInput, projectInput, requireThat, supportInput, text, volunteerOfferInput, volunteerProfileInput } from './validation.js';
 
 const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
 const demoOrganizer = 'demo-organizer';
@@ -11,6 +11,7 @@ const demoReviewer = 'demo-reviewer';
 const fieldArt = { nourishment: 'pantry', livelihood: 'tools', happiness: 'reading' };
 const profileDetails = `SELECT p.id, p.slug, p.kind, p.demo, v.version, v.name, v.bio, v.location, v.website_url
   FROM profiles p JOIN profile_revisions v ON v.profile_id = p.id`;
+const volunteerOfferDetails = `SELECT o.*, p.slug, p.title FROM volunteer_offers o JOIN projects p ON p.id = o.project_id`;
 
 function userView(row) {
   return row ? { id: row.id, name: row.name, email: row.email, reviewer: Boolean(row.reviewer) } : null;
@@ -36,6 +37,17 @@ function profileView(row) {
   return {
     id: row.id, slug: row.slug, kind: row.kind, name: row.name, bio: row.bio, location: row.location,
     websiteUrl: row.website_url, version: row.version, demo: Boolean(row.demo),
+  };
+}
+
+function volunteerProfileView(preferences) {
+  return { ...preferences, place: findPlace(preferences.placeId) };
+}
+
+function volunteerOfferView(row) {
+  return {
+    id: row.id, projectId: row.project_id, projectSlug: row.slug, projectTitle: row.title, type: row.type,
+    name: row.name, email: row.email, availability: row.availability, note: row.note, createdAt: row.created_at,
   };
 }
 
@@ -161,6 +173,7 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
       id: row.id, slug: row.slug, title: row.title, organization: profile.name, profile, location: row.location,
       summary: row.summary, story: row.story, field: row.field, endsAt: row.ends_at, listingType: link.listing_type,
       completion: row.completion, fulfilledAt: row.fulfilled_at,
+      serviceMode: row.service_mode, effortMinutes: row.effort_minutes, acceptsOffers: Boolean(row.accepts_offers) && !row.demo,
       schedule: link.schedule,
       mapLocation: findPlace(link.place_id),
       image: image ? { alt: image.alt, url: internal
@@ -171,7 +184,11 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
     };
     if (!internal) return view;
     const review = get('SELECT note FROM reviews WHERE project_id = ? ORDER BY version DESC LIMIT 1', row.id);
-    return { ...view, status: row.status, version: row.version, proofUrl: row.proof_url, reviewNote: review?.note ?? '' };
+    return {
+      ...view, status: row.status, version: row.version, proofUrl: row.proof_url, reviewNote: review?.note ?? '',
+      closedAt: row.status === 'closed' ? row.updated_at : null,
+      offerCount: row.accepts_offers ? get('SELECT COUNT(*) AS count FROM volunteer_offers WHERE project_id = ?', row.id).count : 0,
+    };
   }
 
   function ownedProject(id, owner) {
@@ -223,10 +240,10 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
     status = 'draft', version = 1, art = fieldArt[data.field] ?? '', demo = 0, image } = {}) {
     const stamp = now();
     run(`INSERT INTO projects(id, slug, owner_id, title, organization, location, summary, story, completion, field, ends_at,
-          proof_url, status, version, art, demo, created_at, updated_at)
-        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, slug, owner, data.title,
+          proof_url, status, version, art, demo, created_at, updated_at, service_mode, effort_minutes, accepts_offers)
+        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, slug, owner, data.title,
     profile.name, data.location, data.summary, data.story, data.completion ?? '', data.field, data.endsAt, data.proofUrl,
-    status, version, art, demo, stamp, stamp);
+    status, version, art, demo, stamp, stamp, data.serviceMode, data.effortMinutes, Number(data.acceptsOffers));
     setProjectProfile(id, owner, profile, data.listingType, data.schedule);
     setProjectPlace(id, data.placeId);
     replaceNeeds(id, data.needs);
@@ -254,6 +271,15 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
       const projectColumns = all('PRAGMA table_info(projects)').map(({ name }) => name);
       if (!projectColumns.includes('completion')) db.exec("ALTER TABLE projects ADD COLUMN completion TEXT NOT NULL DEFAULT ''");
       if (!projectColumns.includes('fulfilled_at')) db.exec('ALTER TABLE projects ADD COLUMN fulfilled_at TEXT');
+      if (!projectColumns.includes('service_mode')) {
+        db.exec("ALTER TABLE projects ADD COLUMN service_mode TEXT NOT NULL DEFAULT '' CHECK (service_mode IN ('', 'local', 'online'))");
+      }
+      if (!projectColumns.includes('effort_minutes')) {
+        db.exec('ALTER TABLE projects ADD COLUMN effort_minutes INTEGER CHECK (effort_minutes > 0)');
+      }
+      if (!projectColumns.includes('accepts_offers')) {
+        db.exec('ALTER TABLE projects ADD COLUMN accepts_offers INTEGER NOT NULL DEFAULT 0 CHECK (accepts_offers IN (0, 1))');
+      }
       if (!all('PRAGMA table_info(seeds)').some(({ name }) => name === 'reflection')) {
         db.exec("ALTER TABLE seeds ADD COLUMN reflection TEXT NOT NULL DEFAULT ''");
       }
@@ -406,12 +432,14 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
         const stamp = now();
         const on = stamp.slice(0, 10);
         const link = projectLink(id);
-        const data = projectInput({ listingType: link.listing_type, schedule: link.schedule, ...input }, on);
+        const data = projectInput({ listingType: link.listing_type, schedule: link.schedule,
+          serviceMode: row.service_mode, effortMinutes: row.effort_minutes, acceptsOffers: Boolean(row.accepts_offers), ...input }, on);
         const profile = selectProjectProfile(owner, data, row);
         run(`UPDATE projects SET title = ?, organization = ?, location = ?, summary = ?, story = ?,
-              completion = ?, field = ?, ends_at = ?, proof_url = ?, art = ?, updated_at = ?, version = version + 1 WHERE id = ?`,
+              completion = ?, field = ?, ends_at = ?, proof_url = ?, art = ?, updated_at = ?, service_mode = ?,
+              effort_minutes = ?, accepts_offers = ?, version = version + 1 WHERE id = ?`,
         data.title, profile.name, data.location, data.summary, data.story, data.completion ?? row.completion, data.field, data.endsAt,
-        data.proofUrl, fieldArt[data.field] ?? '', stamp, id);
+        data.proofUrl, fieldArt[data.field] ?? '', stamp, data.serviceMode, data.effortMinutes, Number(data.acceptsOffers), id);
         setProjectProfile(id, owner, profile, data.listingType, data.schedule);
         setProjectPlace(id, data.placeId === undefined && data.location !== row.location ? null : data.placeId);
         replaceNeeds(id, data.needs);
@@ -447,6 +475,44 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
           fulfilled ? stamp : null, stamp, id);
         return projectView(byId(id), stamp.slice(0, 10), true);
       });
+    },
+    volunteerProfile(member) {
+      const row = get('SELECT preferences FROM volunteer_profiles WHERE member_id = ?', member);
+      return row ? volunteerProfileView(JSON.parse(row.preferences)) : null;
+    },
+    saveVolunteerProfile(member, input) {
+      const preferences = volunteerProfileInput(input);
+      run(`INSERT INTO volunteer_profiles(member_id, preferences) VALUES(?, ?)
+        ON CONFLICT(member_id) DO UPDATE SET preferences = excluded.preferences`, member, JSON.stringify(preferences));
+      return volunteerProfileView(preferences);
+    },
+    listVolunteerOffers(member) {
+      return all(`${volunteerOfferDetails} WHERE o.member_id = ? ORDER BY o.created_at DESC, o.id`, member).map(volunteerOfferView);
+    },
+    listProjectOffers(owner, id) {
+      ownedProject(id, owner);
+      return all(`${volunteerOfferDetails} WHERE o.project_id = ? ORDER BY o.created_at DESC, o.id`, id).map(volunteerOfferView);
+    },
+    sendVolunteerOffer(member, slug, type, input) {
+      const data = volunteerOfferInput(type, input);
+      return transaction(() => {
+        const row = publicProject(slug, false);
+        requireThat(row.owner_id !== member, 409, 'Open your organizer workspace to manage this request.');
+        const existing = get(`${volunteerOfferDetails} WHERE o.member_id = ? AND o.project_id = ? AND o.type = ?`, member, row.id, type);
+        if (existing) return volunteerOfferView(existing);
+        const stamp = now();
+        requireThat(row.accepts_offers && isOpen(row, stamp.slice(0, 10))
+          && get('SELECT 1 FROM needs WHERE project_id = ? AND type = ?', row.id, type),
+        409, 'This request is no longer accepting this type of offer here.');
+        const id = randomUUID();
+        run(`INSERT INTO volunteer_offers(id, member_id, project_id, type, name, email, availability, note, created_at)
+          VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, member, row.id, type, data.name, data.email, data.availability, data.note, stamp);
+        return volunteerOfferView(get(`${volunteerOfferDetails} WHERE o.id = ?`, id));
+      });
+    },
+    withdrawVolunteerOffer(member, id) {
+      const result = run('DELETE FROM volunteer_offers WHERE id = ? AND member_id = ?', id, member);
+      requireThat(result.changes === 1, 404, 'Offer not found.');
     },
     reviewQueue(reviewer) {
       const on = today();

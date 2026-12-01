@@ -162,6 +162,18 @@ export function createApi(store, { demo = false, secureCookies = false, clerk } 
     res.json({ profile: store.updateProfile(req.member.id, req.params.id, body(req)) }));
 
   api.get('/mine/projects', signedIn, (req, res) => res.json({ projects: store.listOwned(req.member.id) }));
+  api.get('/mine/projects/:id/offers', signedIn, (req, res) =>
+    res.json({ offers: store.listProjectOffers(req.member.id, req.params.id) }));
+  api.get('/mine/volunteer', signedIn, (req, res) => res.json({
+    profile: store.volunteerProfile(req.member.id), offers: store.listVolunteerOffers(req.member.id),
+  }));
+  api.put('/mine/volunteer', signedIn, (req, res) => res.json({ profile: store.saveVolunteerProfile(req.member.id, body(req)) }));
+  api.delete('/mine/volunteer/offers/:id', signedIn, (req, res) => {
+    store.withdrawVolunteerOffer(req.member.id, req.params.id);
+    res.json({ ok: true });
+  });
+  api.post('/projects/:slug/offers/:type', signedIn, (req, res) =>
+    res.status(201).json({ offer: store.sendVolunteerOffer(req.member.id, req.params.slug, req.params.type, body(req)) }));
   api.get('/project-images/:id/preview', signedIn, (req, res) => {
     const image = store.getProjectImagePreview(req.params.id, req.member);
     res.json({ dataUrl: 'data:image/webp;base64,' + image.toString('base64') });

@@ -26,7 +26,8 @@ function loadPlaces() {
   return catalog;
 }
 
-export function PlacePicker({ value, onChange, disabled }) {
+export function PlacePicker({ value, onChange, disabled, optional = true, label = 'City on the map',
+  hint = 'Choose the nearest city for in-person help. Leave this blank for online or unconfirmed locations.' }) {
   const searchId = useId();
   const toggleRef = useRef(null);
   const searchRef = useRef(null);
@@ -80,8 +81,8 @@ export function PlacePicker({ value, onChange, disabled }) {
 
   return (
     <fieldset className="place-picker" disabled={disabled}>
-      <legend>City on the map <span className="optional">Optional</span></legend>
-      <p className="field-hint">Choose the nearest city for in-person help. Leave this blank for online or unconfirmed locations.</p>
+      <legend>{label}{optional && <> <span className="optional">Optional</span></>}</legend>
+      <p className="field-hint">{hint}</p>
       {value && <p role="status"><strong>{value.label}</strong></p>}
       <div className="form-actions">
         <Button variant="outline" ref={toggleRef} aria-expanded={expanded} aria-controls={expanded ? searchId : undefined}

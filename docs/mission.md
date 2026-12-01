@@ -1,5 +1,9 @@
 # Public Horses mission
 
+**Identity.** Public Horses is the Buddhist volunteer platform.
+
+**Slogan.** Where service is a practice.
+
 **Mission.** Help people post and fulfill acts of service, and learn how service shapes the world they want to create.
 
 **Vision.** People make service a lifelong practice. Community organizers can ask for specific help and get what they need.

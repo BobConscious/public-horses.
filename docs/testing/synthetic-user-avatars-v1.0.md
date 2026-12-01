@@ -14,6 +14,8 @@ These eight fictional profiles represent different decisions people make on the 
 
 **What to test.** Use a 390-pixel phone layout with a keyboard. Start signed out. Check discovery, the time response, and what she does when the organizer has no room. Cases `VOL-01` and `VOL-02`.
 
+[Follow-up interviews and rehearsal for volunteer matching and organization pages](volunteer-matching-and-organizations-v0.1.md)
+
 ### Val Soto
 
 **Remote skills volunteer.** Val edits bilingual handouts and has 45 minutes after work. Local travel does not fit. Val prefers one task with a result that can be checked, such as a marked-up pickup sheet.
@@ -55,6 +57,8 @@ These eight fictional profiles represent different decisions people make on the 
 **How Devon decides.** Devon posts what to do, when to come, and what counts as complete. Devon updates the outside page when the slot fills. Devon marks the request fulfilled only after the crew confirms the result.
 
 **What to test.** Use a regular member account that owns an organization profile. Check the editor, review handoff, and the difference between a full slot and a fulfilled request. Cases `ORG-01` and `ORG-02`.
+
+[Devon’s free yoga class interview and workspace rehearsal](devon-organizer-workspace-v0.1.md)
 
 ## Review and referral
 

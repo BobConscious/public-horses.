@@ -7,6 +7,7 @@ export function ProfilePage({ slug }) {
   const load = useLoad(`/profiles/${encodeURIComponent(slug)}`);
   const { profile, projects = [] } = load.data ?? {};
   const website = officialUrl(profile?.websiteUrl);
+  const organization = profile?.kind === 'organization';
 
   return (
     <div className="profile-page container">
@@ -17,13 +18,18 @@ export function ProfilePage({ slug }) {
             <p className="profile-kind">{profileKindName(profile.kind)}</p>
             <h1>{profile.name}</h1>
             {profile.demo && <p className="project-example">Preview profile</p>}
-            {profile.location && <p>{profile.location}</p>}
+            {profile.location && <p>{organization && <><strong>Area served</strong> · </>}{profile.location}</p>}
             {profile.bio && <p className="profile-bio">{profile.bio}</p>}
-            {website && <Button variant="outline" href={website} target="_blank" rel="noopener noreferrer">Visit website</Button>}
+            {website && <Button variant="outline" href={website} target="_blank" rel="noopener noreferrer">
+              {organization ? 'Visit official website' : 'Visit website'}
+            </Button>}
           </header>
           <section className="profile-projects" aria-labelledby="profile-projects-title">
-            <h2 id="profile-projects-title">Open listings</h2>
-            {projects.length ? <ProjectCards projects={projects} heading="h3" /> : <p>This organizer has no open listings.</p>}
+            <h2 id="profile-projects-title">Open opportunities</h2>
+            {projects.length ? <ProjectCards projects={projects} heading="h3" /> : <div className="form-actions">
+              <p>This organizer has no open opportunities.</p>
+              <Button href="/#projects" variant="outline">Browse the service board</Button>
+            </div>}
           </section>
         </>
       )}

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { api } from './http.js';
 import { ErrorNotice } from './ui.jsx';
 
-const allowedResumePath = /^\/(?:garden|workspace|review|projects\/[a-z0-9-]+)?$/;
+const allowedResumePath = /^\/(?:garden|workspace|review|volunteer|projects\/[a-z0-9-]+(?:#(?:time|skills)-offer)?)?$/;
 
 export function signInLink(path) {
   return `/sign-in?next=${encodeURIComponent(path)}`;

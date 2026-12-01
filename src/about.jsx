@@ -30,6 +30,7 @@ export function AboutPage() {
       <GardenScene id="about-heading" image="flower-path"
         alt="A gravel path curves between banks of late-summer flowers." first>
         <h1 id="about-heading">About <span>Public Horses</span></h1>
+        <p>Public Horses is the Buddhist volunteer platform.</p>
         <p>In the Public Horse story, neighbors in an Asian village pooled their money to buy a horse. Anyone in the village could use it when they needed help.</p>
         <p>Geshe Michael Roach uses that story to teach a way of life. For yogis, becoming a public horse means spending our lives serving others.</p>
         <Button href="/#projects">Find a way to serve</Button>
@@ -45,7 +46,8 @@ export function AboutPage() {
         alt="A bay horse and a gray horse graze beyond a garden fence.">
         <h2 id="about-garden">Why a garden?</h2>
         <p>We become gardeners of our own minds. Each act of service plants a karmic seed for the world we want to be part of.</p>
-        <p>When you water a seed, first remember emptiness. Then rejoice in the good you did. Use your private journal to reflect on what you notice over time.</p>
+        <p>When you water a seed, first remember emptiness. Things have no fixed nature of their own. They arise through causes and conditions.</p>
+        <p>Then rejoice in the good you did. Use your private journal to reflect on what you notice over time.</p>
         <Button variant="outline" href="/garden">My garden</Button>
       </GardenScene>
     </div>

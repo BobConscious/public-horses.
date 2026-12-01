@@ -1,11 +1,13 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, CircleCheck, List, MapPin } from 'lucide-react';
 import { fields } from '../shared/catalog.js';
+import { serviceModes, volunteerKinds } from '../shared/volunteering.js';
 import { useApi } from './http.js';
 import { signInLink } from './auth.jsx';
 import { Button, Field, Notice } from './components/controls.jsx';
 import { filterListings, initialListingFilters, ListingFilters, ProjectCards, ProjectOrganizer } from './components/listings.jsx';
 import { Deadline, EmptyProjects, ErrorNotice, LoadState, fieldName, kindName, listingTypeName, officialUrl, useLoad } from './ui.jsx';
+import { OfferResponse } from './volunteering.jsx';
 
 const ProjectMap = lazy(() => import('./components/project-map.jsx'));
 const responseLabels = {
@@ -66,7 +68,8 @@ export function HomePage() {
     .map(({ mapLocation }) => [mapLocation.id, mapLocation.label])).entries()]
     .sort((left, right) => left[1].localeCompare(right[1]));
   const selectedCity = cities.some(([id]) => id === city) ? city : '';
-  const filtered = Boolean(selectedCity || filters.query.trim() || filters.field !== 'all' || filters.type !== 'all' || filters.help !== 'all');
+  const filtered = Boolean(selectedCity || filters.query.trim() || filters.field !== 'all' || filters.type !== 'all'
+    || filters.help !== 'all' || filters.mode || filters.maxMinutes);
   const matches = filterListings(projects, filters).filter(({ mapLocation }) => !selectedCity || mapLocation?.id === selectedCity);
 
   useEffect(() => {
@@ -89,8 +92,9 @@ export function HomePage() {
       <section className="garden-entrance" aria-labelledby="home-heading">
         <img className="garden-entrance-art" src="/art/flower-garden.jpg" alt="" width="1200" height="801" fetchPriority="high" />
         <div className="garden-entrance-copy container">
-          <h1 id="home-heading">A board for service</h1>
-          <p>In the Public Horse story, a village pooled money for a horse anyone could use. Find or share opportunities for a lifetime of service.</p>
+          <p className="garden-entrance-identity">The Buddhist volunteer platform</p>
+          <h1 id="home-heading">Where service is a practice.</h1>
+          <p>Find a volunteer opportunity or post one for your community.</p>
           <div className="service-board-actions">
             <Button href="#projects">Find a way to serve</Button>
             <Button variant="outline" href="/workspace">Post a service opportunity</Button>
@@ -100,15 +104,29 @@ export function HomePage() {
       <section id="projects" ref={directory} className="catalog-section container" aria-label="Service opportunities" tabIndex={-1}>
         <div className="catalog-layout">
           <ListingFilters filters={filters} onChange={setFilters}>
-            {cities.length > 0 && <div className="catalog-city">
-              <Field as="select" label="City" value={selectedCity}
+            <div className="catalog-fit-filters">
+              <Field as="select" label="Where you can help" value={filters.mode} onChange={(event) => {
+                const mode = event.target.value;
+                setFilters({ ...filters, mode });
+                if (mode === 'online' && selectedCity) setDirectoryView(view, '');
+              }}>
+                <option value="">Anywhere</option>
+                {serviceModes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+              </Field>
+              {cities.length > 0 && filters.mode !== 'online' && <Field as="select" label="City" value={selectedCity}
                 onChange={(event) => setDirectoryView(view, event.target.value)}>
                 <option value="">All cities</option>
                 {cities.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </Field>}
+              <Field as="select" label="Time available" value={filters.maxMinutes}
+                onChange={(event) => setFilters({ ...filters, maxMinutes: event.target.value })}>
+                <option value="">Any length</option>
+                {[30, 45, 60, 90, 120].map((minutes) => <option key={minutes} value={minutes}>Up to {minutes} minutes</option>)}
               </Field>
-            </div>}
+            </div>
           </ListingFilters>
           <div className="catalog-results">
+            <p className="catalog-match-link"><a href="/volunteer">Find matches with a volunteer profile</a></p>
             {!load.data ? <LoadState state={load} /> : (
               <>
                 <div className="catalog-toolbar">
@@ -259,6 +277,7 @@ function SupportForm({ project, user }) {
 export function ProjectPage({ slug, user, sessionReady }) {
   const load = useLoad(`/projects/${encodeURIComponent(slug)}`);
   const project = load.data?.project;
+  const serviceMode = serviceModes.find(({ id }) => id === project?.serviceMode)?.label;
   return (
     <div className="detail-page container">
       <a href="/#projects" className="back-link"><ArrowLeft size={17} aria-hidden="true" /> Service board</a>
@@ -269,11 +288,13 @@ export function ProjectPage({ slug, user, sessionReady }) {
             <div className="detail-bylines">
               <ProjectOrganizer project={project} />
               <span>{project.location}</span>
+              {serviceMode && serviceMode.toLowerCase() !== project.location.toLowerCase() && <span>{serviceMode}</span>}
               <span>{listingTypeName(project.listingType)}</span>
               <span className="field-label">{fieldName(project.field)}</span>
               {!project.demo && <Deadline date={project.endsAt} />}
             </div>
             {project.schedule && <p className="project-schedule">{project.schedule}</p>}
+            {project.effortMinutes && <p className="project-schedule">About {project.effortMinutes} minutes</p>}
             <p>{project.summary}</p>
             {project.demo && <p className="project-example">Preview listing. Organizer action links are disabled.</p>}
             {!project.open && (
@@ -299,16 +320,20 @@ export function ProjectPage({ slug, user, sessionReady }) {
                     const hostId = `${need.type}-response-host`;
                     const availabilityHint = need.type === 'time' ? 'time-response-hint' : '';
                     const descriptionIds = availabilityHint ? `${hostId} ${availabilityHint}` : hostId;
+                    const acceptsOffer = url && project.acceptsOffers && volunteerKinds.some(({ id }) => id === need.type);
                     return (
-                      <li key={need.type}>
+                      <li key={need.type} className={acceptsOffer ? 'need-with-offer' : undefined}>
                         <div><h3>{kindName(need.type)}</h3><p>{need.detail}</p></div>
                         {url && <div className="need-action">
-                          <Button href={url} target="_blank" rel="noopener noreferrer" aria-describedby={descriptionIds}>
+                          {acceptsOffer ? <a href={url} target="_blank" rel="noopener noreferrer" className="back-link" aria-describedby={hostId}>
+                            Check organizer’s page <ArrowUpRight size={16} aria-hidden="true" />
+                          </a> : <Button href={url} target="_blank" rel="noopener noreferrer" aria-describedby={descriptionIds}>
                             {responseLabels[need.type] ?? 'Respond to organizer'} <ArrowUpRight size={17} aria-hidden="true" />
-                          </Button>
+                          </Button>}
                           <p id={hostId}>Opens {new URL(url).host}</p>
                           {availabilityHint && <p id={availabilityHint}>Check current availability on the organizer’s page.</p>}
                         </div>}
+                        {acceptsOffer && <OfferResponse project={project} type={need.type} user={user} sessionReady={sessionReady} />}
                       </li>
                     );
                   })}

@@ -1,18 +1,21 @@
 import { useId, useRef } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { fields, listingTypes, supportKinds } from '../../shared/catalog.js';
+import { opportunityMode } from '../../shared/volunteering.js';
 import { dateLabel, fieldName, kindName, listingTypeName } from '../ui.jsx';
 import './listings.css';
 
 const fieldOptions = [{ id: 'all', label: 'All fields' }, ...fields];
-export const initialListingFilters = Object.freeze({ query: '', type: 'all', field: 'all', help: 'all' });
+export const initialListingFilters = Object.freeze({ query: '', type: 'all', field: 'all', help: 'all', mode: '', maxMinutes: '' });
 
-export function filterListings(projects, { query, type, field, help = 'all' }) {
+export function filterListings(projects, { query, type, field, help = 'all', mode = '', maxMinutes = '' }) {
   const terms = query.trim().toLowerCase().split(/\s+/u).filter(Boolean);
   return projects.filter((project) => {
     if (field !== 'all' && project.field !== field) return false;
     if (type !== 'all' && (project.listingType ?? 'project') !== type) return false;
     if (help !== 'all' && !project.needs.some((need) => need.type === help)) return false;
+    if (mode && opportunityMode(project) !== mode) return false;
+    if (maxMinutes && (!project.effortMinutes || project.effortMinutes > Number(maxMinutes))) return false;
     if (!terms.length) return true;
     const words = [
       project.title, project.profile?.name ?? project.organization, project.location,
@@ -38,7 +41,7 @@ export function ListingFilters({ filters, onChange, children }) {
       <div className="search-box">
         <Search size={17} strokeWidth={1.8} aria-hidden="true" />
         <input ref={searchInput} id={searchId} type="search" value={filters.query}
-          onChange={(event) => onChange({ ...filters, query: event.target.value })} placeholder="Try pantry or a city" />
+          onChange={(event) => onChange({ ...filters, query: event.target.value })} placeholder="Try yoga or a city" />
         {filters.query && <button type="button" aria-label="Clear search" onClick={clearSearch}><X size={16} aria-hidden="true" /></button>}
       </div>
       <label className="catalog-select-label">
@@ -74,7 +77,7 @@ export function ProjectOrganizer({ project, links = true }) {
   return <a className="profile-link" href={`/profiles/${encodeURIComponent(project.profile.slug)}`}>{project.profile.name}</a>;
 }
 
-export function ProjectCard({ project, heading: Heading = 'h2', links = true }) {
+export function ProjectCard({ project, heading: Heading = 'h2', links = true, matchReasons }) {
   return (
     <article className="project-card">
       <p className="project-card-type"><strong>{listingTypeName(project.listingType)}</strong><span>{fieldName(project.field)}</span></p>
@@ -91,9 +94,11 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true }) 
       <dl className="project-facts">
         {project.location && <div><dt>Where</dt><dd>{project.location}</dd></div>}
         {project.schedule && <div><dt>When</dt><dd>{project.schedule}</dd></div>}
+        {project.effortMinutes && <div><dt>Time needed</dt><dd>About {project.effortMinutes} min</dd></div>}
         <div><dt>Ways to help</dt><dd>{project.needs.map(({ type }) => kindName(type)).join(', ')}</dd></div>
         {project.endsAt && !project.demo && <div><dt>Listing closes</dt><dd><time dateTime={project.endsAt}>{dateLabel(project.endsAt)}</time></dd></div>}
       </dl>
+      {matchReasons && <p className="match-reasons"><strong>Why it matches</strong>{matchReasons.join(' · ')}</p>}
     </article>
   );
 }

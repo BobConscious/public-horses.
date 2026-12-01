@@ -8,6 +8,7 @@ import { HomePage, ProjectPage, clearSupportAttempts } from './catalog.jsx';
 import { Button } from './components/controls.jsx';
 import { ProfilePage } from './profiles.jsx';
 import { Review, Workspace } from './workspace.jsx';
+import { VolunteerPage } from './volunteering.jsx';
 import { ErrorNotice, LoadState, useLoad } from './ui.jsx';
 import './tokens.css';
 import './styles.css';
@@ -57,6 +58,7 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
         <nav className="site-navigation" id="site-navigation" data-expanded={expanded} aria-label="Main navigation">
           <div className="nav-pages">
             <a href="/#projects" aria-current={current('/')}>Projects</a>
+            {user && <a href="/volunteer" aria-current={current('/volunteer')}>Matches</a>}
             <a href="/about" aria-current={current('/about')}>About</a>
             <a href="/garden" aria-current={current('/garden')}>My garden</a>
             {user && <a href="/workspace" aria-current={current('/workspace')}>My projects</a>}
@@ -123,6 +125,7 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   else if (profilePath) page = <ProfilePage slug={profilePath[1]} />;
   else if (path === '/garden') page = <Garden user={user} />;
   else if (path === '/workspace') page = <Workspace user={user} sessionReady={sessionReady} />;
+  else if (path === '/volunteer') page = <VolunteerPage user={user} sessionReady={sessionReady} />;
   else if (path === '/review') page = <Review user={user} sessionReady={sessionReady} />;
   else if (isAuthPage) page = <AuthPage user={user} register={path === '/sign-up'} />;
   else page = <NotFound />;

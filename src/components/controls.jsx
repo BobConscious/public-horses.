@@ -68,6 +68,8 @@ const statusLabels = {
   changes_requested: 'Needs changes',
   published: 'Published',
   closed: 'Closed',
+  expired: 'Expired',
+  fulfilled: 'Fulfilled',
 };
 
 export function StatusChip({ status }) {
