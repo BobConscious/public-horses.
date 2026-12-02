@@ -5,6 +5,7 @@ import { Button, Checkbox, Field } from '../components/controls.jsx';
 import { filterListings, initialListingFilters } from '../components/listings.jsx';
 import Garden from '../garden.jsx';
 import { ApiContext } from '../http.js';
+import { useLoad } from '../ui.jsx';
 import {
   actionLabels, dateOffset, demoDate, demoHref, demoMember, featuredProjectId, loadDemoState, makeSeed, places,
   profiles, projectHref, resetDemoState, saveDemoState, updateGardenSeed, withPublicFacts, yogiCorpsArchive,
@@ -18,6 +19,7 @@ const pages = [
   ['board', 'Service board'],
   ['activity', 'My activity'],
   ['garden', 'My garden'],
+  ['organization-garden', 'Organization garden'],
   ['organizer', 'Organize'],
   ['review', 'Review'],
 ];
@@ -30,7 +32,7 @@ function readRoute() {
   return { view: params.get('view') ?? 'board', id: params.get('id'), hash: window.location.hash };
 }
 
-function DemoHeader({ view }) {
+function DemoHeader({ view, organizationGardenHref }) {
   const current = ['opportunity', 'organizer-profile'].includes(view) ? 'board' : view;
   return (
     <header className="demo-header">
@@ -41,7 +43,10 @@ function DemoHeader({ view }) {
           Public Horses
         </a>
         <nav aria-label="Main navigation" className="demo-navigation">
-          {pages.map(([page, label]) => <a href={demoHref(page)} key={page} aria-current={page === current ? 'page' : undefined}>{label}</a>)}
+          {pages.map(([page, label]) => {
+            const href = page === 'organization-garden' ? organizationGardenHref : demoHref(page);
+            return href && <a href={href} key={page} aria-current={page === current ? 'page' : undefined}>{label}</a>;
+          })}
         </nav>
         <Button className="demo-sign-in" href="/sign-in" variant="outline">Sign in</Button>
       </div>
@@ -373,6 +378,11 @@ export default function DemoExperience() {
   const state = useRef(data);
   const projects = useMemo(() => data.projects.map(withPublicFacts), [data.projects]);
   const publicProjects = projects.filter(({ status }) => visibleStatuses.has(status));
+  const gardenProject = useLoad('/projects/help-set-up-chair-yoga').data?.project;
+  const gardenProfile = gardenProject?.demo && gardenProject.profile;
+  const organizationGardenHref = gardenProfile?.kind === 'organization'
+    ? `/profiles/${encodeURIComponent(gardenProfile.slug)}#organization-garden`
+    : null;
 
   const write = useCallback((update) => {
     const next = update(state.current);
@@ -474,7 +484,7 @@ export default function DemoExperience() {
   }
   return (
     <div className="lived-demo" onClick={navigate}>
-      <DemoHeader view={route.view} />
+      <DemoHeader view={route.view} organizationGardenHref={organizationGardenHref} />
       {route.view === 'garden' ? <ApiContext.Provider value={gardenApi}>
         <Garden user={demoMember} boardHref={boardAnchor} photosEnabled={false} />
       </ApiContext.Provider>

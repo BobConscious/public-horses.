@@ -132,6 +132,23 @@ export function seedDemo(store) {
       field: 'health',
       proofUrl: 'https://community-yoga.example.invalid/class',
       endsAt,
+      gardenPlots: [
+        {
+          eventDate: '2026-11-07',
+          volunteerCount: 4,
+          outcome: 'The crew set out 12 chairs and welcomed first-time students to a free class.',
+        },
+        {
+          eventDate: '2026-11-14',
+          volunteerCount: 8,
+          outcome: 'The crew prepared the room for two classes and printed large-type practice sheets.',
+        },
+        {
+          eventDate: '2026-11-21',
+          volunteerCount: 13,
+          outcome: 'The crew set up an extra class and helped students who needed a ride get to the hall.',
+        },
+      ],
       needs: [
         { type: 'time', detail: 'Meet the teacher before class and help set up the room.', url: 'https://community-yoga.example.invalid/volunteer' },
       ],
