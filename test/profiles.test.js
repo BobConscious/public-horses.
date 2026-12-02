@@ -327,6 +327,14 @@ test('demo profiles stay private outside demo mode and keep their URLs across in
       assert.deepEqual(page.profile, profile);
       assert.ok(page.projects.some(({ id }) => id === project.id));
     }
+    const chairYoga = projects.find(({ slug }) => slug === 'help-set-up-chair-yoga');
+    const { garden } = store.getPublicProfile(chairYoga.profile.slug, true);
+    assert.deepEqual(garden.map(({ volunteerCount }) => volunteerCount), [13, 8, 4]);
+    assert.ok(garden.every(({ nextProjectSlug, outcome }) => nextProjectSlug === chairYoga.slug && outcome));
+    assert.deepEqual(otherInstance.getPublicProfile(chairYoga.profile.slug, true).garden, garden);
+    seedDemo(store);
+    assert.deepEqual(store.getPublicProfile(chairYoga.profile.slug, true).garden, garden);
+    assert.throws(() => store.organizationGarden.forListing('demo-organizer', chairYoga.id), { status: 404 });
     assert.deepEqual(store.listPublic(), []);
   } finally {
     store.close();

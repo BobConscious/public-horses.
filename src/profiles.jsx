@@ -35,7 +35,7 @@ export function ProfilePage({ slug }) {
               <Button href="/#projects" variant="outline">Browse the service board</Button>
             </div>}
           </section>
-          {organization && <OrganizationGarden plots={garden} hasOpenListings={projects.length > 0} />}
+          {organization && <OrganizationGarden plots={garden} hasOpenListings={projects.length > 0} demo={profile.demo} />}
         </>
       )}
     </div>

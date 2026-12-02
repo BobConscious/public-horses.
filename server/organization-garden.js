@@ -3,10 +3,11 @@ import { expectVersion, requireThat, text } from './validation.js';
 
 const organizationListings = `FROM projects p JOIN project_profiles l ON l.project_id = p.id
   JOIN profiles org ON org.id = l.profile_id`;
-const gardenListing = `p.status IN ('published', 'closed') AND p.demo = 0
-  AND org.kind = 'organization' AND org.demo = 0`;
+const publicGardenListing = `p.status IN ('published', 'closed')
+  AND org.kind = 'organization' AND org.demo = p.demo`;
+const gardenListing = `${publicGardenListing} AND p.demo = 0`;
 const plotDetails = `SELECT g.*, p.title, p.field ${organizationListings}
-  JOIN organization_garden_plots g ON g.project_id = p.id WHERE ${gardenListing}`;
+  JOIN organization_garden_plots g ON g.project_id = p.id WHERE ${publicGardenListing}`;
 const plotOrder = 'ORDER BY g.event_date DESC, g.start_time DESC, g.id';
 
 function eventInput(input, today) {
@@ -71,6 +72,16 @@ export function createOrganizationGarden({ get, all, run, transaction, today }) 
   }
 
   return {
+    seedDemoPlots(id, examples) {
+      for (const example of examples) {
+        const { eventDate, startTime, outcome, volunteerCount } = eventInput(example, today());
+        run(`INSERT INTO organization_garden_plots(id, project_id, event_date, start_time, outcome, volunteer_count, next_project_id)
+          SELECT ?, p.id, ?, ?, ?, ?, p.id ${organizationListings}
+          WHERE p.id = ? AND ${publicGardenListing} AND p.demo = 1
+          ON CONFLICT(project_id, event_date, start_time) DO NOTHING`,
+        `${id}:${eventDate}:${startTime}`, eventDate, startTime, outcome, volunteerCount, id);
+      }
+    },
     forOrganization(profileId, openProjects) {
       const slugs = new Map(openProjects.map(({ id, slug }) => [id, slug]));
       return all(`${plotDetails} AND l.profile_id = ? AND g.visible = 1 ${plotOrder}`, profileId)

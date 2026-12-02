@@ -715,7 +715,7 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
           run('INSERT INTO members(id, name, email, password_hash) VALUES(?, ?, ?, ?)', demoReviewer,
             'Sample review team', 'reviewer@demo.invalid', 'disabled');
         }
-        for (const { id, slug, art, demoImage, profile: inputProfile, ...input } of projects) {
+        for (const { id, slug, art, demoImage, gardenPlots, profile: inputProfile, ...input } of projects) {
           const existing = byId(id);
           if (existing && (existing.owner_id !== demoOrganizer || !existing.demo)) continue;
           const data = projectInput(input, today(), { demo: true });
@@ -727,13 +727,14 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
             setProjectProfile(id, demoOrganizer, profile, data.listingType, data.schedule);
             setProjectPlace(id, data.placeId ?? null);
             setProjectImage(id, demoImage);
-            continue;
+          } else {
+            insertProject(data, demoOrganizer, profile, {
+              id, slug, art, demo: 1, version: 3, status: 'published', image: demoImage,
+            });
+            run('INSERT INTO reviews(project_id, version, reviewer_id, decision, note, created_at) VALUES(?, ?, ?, ?, ?, ?)',
+              id, 2, demoReviewer, 'publish', 'Fictional request for the demo.', now());
           }
-          insertProject(data, demoOrganizer, profile, {
-            id, slug, art, demo: 1, version: 3, status: 'published', image: demoImage,
-          });
-          run('INSERT INTO reviews(project_id, version, reviewer_id, decision, note, created_at) VALUES(?, ?, ?, ?, ?, ?)',
-            id, 2, demoReviewer, 'publish', 'Fictional request for the demo.', now());
+          if (gardenPlots) organizationGarden.seedDemoPlots(id, gardenPlots);
         }
       });
     },

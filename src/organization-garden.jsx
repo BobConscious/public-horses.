@@ -98,25 +98,29 @@ function PublicGardenPlot({ plot, hasOpenListings }) {
   );
 }
 
-export function OrganizationGarden({ plots, hasOpenListings }) {
+export function OrganizationGarden({ plots, hasOpenListings, demo }) {
   const section = useRef(null);
   const [shown, setShown] = useState(plotBatchSize);
   useEffect(() => {
-    if (window.location.hash === '#organization-garden') section.current?.scrollIntoView();
+    if (window.location.hash === '#organization-garden') {
+      section.current?.focus({ preventScroll: true });
+      section.current?.scrollIntoView();
+    }
   }, []);
 
   return (
-    <section className="organization-garden" id="organization-garden" ref={section} aria-labelledby="organization-garden-title">
-      <h2 id="organization-garden-title">Garden</h2>
+    <section className="organization-garden" id="organization-garden" ref={section} tabIndex={-1} aria-labelledby="organization-garden-title">
+      <h2 id="organization-garden-title">Organization garden</h2>
       {plots.length ? (
         <>
-          <p className="organization-garden-caption">Each plot shows a completed event. Its organizer reports how many volunteers took part.</p>
+          <p className="organization-garden-caption">{demo && 'These are sample events. '}Each plot shows a completed event. The flowers reflect how many volunteers the organizer reported.</p>
           <ul className="organization-garden-plots">
             {plots.slice(0, shown).map((plot) => <PublicGardenPlot key={plot.id} plot={plot} hasOpenListings={hasOpenListings} />)}
           </ul>
           {shown < plots.length && <Button variant="outline" onClick={() => setShown((count) => count + plotBatchSize)}>
             Show more events
           </Button>}
+          {demo && <Button variant="outline" href="/experience?view=garden">Explore the personal garden demo</Button>}
         </>
       ) : <p>Completed events will appear here.</p>}
     </section>

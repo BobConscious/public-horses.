@@ -33,6 +33,8 @@ Open [the local demo](http://127.0.0.1:4173). It uses six example listings and i
 
 Open [the interactive demo](http://127.0.0.1:4173/experience) to try sample requests based on four Yogi Corps projects. The requests, replies, and results are practice records. Demo actions stay in the current browser tab. [Archived Yogi Corps profiles](https://web.archive.org/web/20240913061355/https://www.yogastudiesinstitute.org/YCS)
 
+Choose **Organization garden** in the interactive demo to see three completed events for the fictional Community Yoga Crew. The organization profile loads the plots and volunteer counts from the database.
+
 In My garden, click or tap a plot to walk to it. You can also walk with the arrow keys or WASD and press E to interact. Use the garden plot list to reach the same controls directly. Before you water a seed, remember emptiness and rejoice in the act that planted it.
 
 See the [walkthrough](public/walkthrough/index.html) or [slide PDF](public/walkthrough/Public-Horses-Walkthrough.pdf) for the organization workspace, the service board, and the private garden.
