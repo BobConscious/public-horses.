@@ -15,58 +15,97 @@ const cutoutWidths = { cosmos: 496, iris: 512, meadow: 528 };
 
 const clamp = (value) => Math.min(1, Math.max(0, value));
 
+function fade(value) {
+  const progress = clamp(value);
+  return progress * progress * (3 - 2 * progress);
+}
+
 function useGardenTravel(journey) {
   useLayoutEffect(() => {
     if (!CSS.supports('height', '100svh')) return;
     const page = journey.current;
     const stage = page.querySelector('.about-travel');
+    const copy = page.querySelector('.about-chapters');
     const worlds = Array.from(stage.querySelectorAll('.about-travel__world'));
-    const chapters = Array.from(page.querySelectorAll('.about-scene'));
+    const chapters = Array.from(copy.children);
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 620px)');
     let frame = 0;
 
     function draw() {
       frame = 0;
       const windowBox = stage.getBoundingClientRect();
-      const center = windowBox.top + windowBox.height / 2;
-      const travel = chapters.map((chapter) => {
-        const { top, height } = chapter.getBoundingClientRect();
-        return (center - top) / height;
-      });
+      const pageBox = page.getBoundingClientRect();
+      const sceneSpan = pageBox.height / chapters.length;
+      const travel = (windowBox.top + windowBox.height / 2 - pageBox.top) / sceneSpan;
+      const exit = fade((pageBox.bottom - windowBox.bottom) / (windowBox.height * .14));
       for (const [index, world] of worlds.entries()) {
-        const depth = clamp(travel[index]);
+        const progress = travel - index;
+        const depth = clamp(progress);
         const turn = index % 2 === 0 ? -1 : 1;
-        const blend = index === 0 ? 1 : clamp((travel[index] + .14) / .28);
-        const opacity = blend * blend * (3 - 2 * blend);
+        const opacity = index === 0 ? 1 : fade((progress + .14) / .28);
         world.style.setProperty('--travel', (turn * (depth - .36)).toFixed(4));
         world.style.setProperty('--depth', depth.toFixed(4));
         world.style.opacity = world.firstElementChild.naturalWidth ? opacity : 0;
+
+        const enter = index === 0 ? 1 : fade(progress / .12);
+        const leave = index === chapters.length - 1 ? exit : fade((1 - progress) / .12);
+        const chapter = chapters[index];
+        const copyOpacity = enter * leave;
+        chapter.style.setProperty('--copy-opacity', copyOpacity.toFixed(4));
+        chapter.toggleAttribute('data-current', copyOpacity >= .6);
       }
     }
 
     function queue() {
-      if (motion.matches && !frame) frame = requestAnimationFrame(draw);
+      if (page.hasAttribute('data-travel') && !frame) frame = requestAnimationFrame(draw);
+    }
+
+    function reveal(chapter) {
+      if (!page.hasAttribute('data-travel')) return;
+      const index = chapters.indexOf(chapter);
+      if (index === -1) return;
+      const { height, top } = page.getBoundingClientRect();
+      const target = window.scrollY + top + height * (index + .43) / chapters.length - stage.clientHeight / 2;
+      window.scrollTo(0, target);
+      cancelAnimationFrame(frame);
+      draw();
+    }
+
+    function revealFocus(event) {
+      const chapter = event.target.closest('.about-scene');
+      if (chapter && !chapter.hasAttribute('data-current')) reveal(chapter);
+    }
+
+    function revealHash() {
+      const chapter = chapters.find((scene) => '#' + scene.getAttribute('aria-labelledby') === window.location.hash);
+      if (chapter) reveal(chapter);
     }
 
     function applyPreference() {
       cancelAnimationFrame(frame);
       frame = 0;
       page.toggleAttribute('data-travel', motion.matches);
-      if (motion.matches) draw();
+      if (motion.matches && copy.offsetHeight > stage.offsetHeight + 1) page.removeAttribute('data-travel');
+      if (page.hasAttribute('data-travel')) draw();
     }
 
     applyPreference();
+    revealHash();
     motion.addEventListener('change', applyPreference);
     stage.addEventListener('load', queue, true);
+    copy.addEventListener('focusin', revealFocus);
     window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
+    window.addEventListener('resize', applyPreference);
+    window.addEventListener('hashchange', revealHash);
     window.addEventListener('pageshow', queue);
     return () => {
       cancelAnimationFrame(frame);
       motion.removeEventListener('change', applyPreference);
       stage.removeEventListener('load', queue, true);
+      copy.removeEventListener('focusin', revealFocus);
       window.removeEventListener('scroll', queue);
-      window.removeEventListener('resize', queue);
+      window.removeEventListener('resize', applyPreference);
+      window.removeEventListener('hashchange', revealHash);
       window.removeEventListener('pageshow', queue);
       page.removeAttribute('data-travel');
     };
@@ -123,7 +162,7 @@ export function AboutPage() {
   }, []);
 
   return (
-    <div className="about-page" ref={journey}>
+    <div className="about-page" ref={journey} style={{ '--about-scene-count': scenes.length }}>
       <GardenTravel />
       <div className="about-chapters">
         <GardenScene scene={scenes[0]} first>
