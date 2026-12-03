@@ -167,9 +167,9 @@ export function AboutPage() {
       <div className="about-chapters">
         <GardenScene scene={scenes[0]} first>
           <h1 id="about-heading">About <span>Public Horses</span></h1>
-          <p className="about-scene__lead">Public Horses is the Buddhist volunteer platform. Where service is a practice.</p>
+          <p className="about-scene__lead">Public Horses is a yogic volunteer platform. Where service is a practice.</p>
           <p>In the Public Horse story, neighbors in an Asian village pooled their money to buy a horse. Anyone in the village could use it when they needed help.</p>
-          <p>Geshe Michael Roach uses that story to teach a way of life. For yogis, becoming a public horse means spending our lives serving others.</p>
+          <p>Michael Roach uses this story to teach lifelong service. For yogis, becoming a public horse means making ourselves available to help others.</p>
           <Button href="/#projects">Find a way to serve</Button>
           <p className="about-scroll-hint"><ChevronDown size={17} aria-hidden="true" /> Scroll to walk through the garden</p>
         </GardenScene>
@@ -181,8 +181,8 @@ export function AboutPage() {
         </GardenScene>
         <GardenScene scene={scenes[2]}>
           <h2 id="about-garden">Tend what you plant</h2>
-          <p>We become gardeners of our own minds. Record an act of service to plant a karmic seed in your private garden.</p>
-          <p>Choose what you want to cultivate. Before watering, remember emptiness. Recall the causes and conditions that made the act possible. Then rejoice in the good you and others did.</p>
+          <p>Service is one way to practice karma yoga. Record an act of service to plant a seed in your private garden.</p>
+          <p>Choose what you want to cultivate. Before watering, return to your intention. Give thanks for what you and others brought to the work.</p>
           <p>Notice how the help you give relates to what you experience over time. Use what you learn to help create the world you want to live in.</p>
           <Button variant="outline" href="/garden">My garden</Button>
         </GardenScene>

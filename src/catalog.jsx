@@ -164,7 +164,7 @@ export function HomePage({ user, sessionReady }) {
       <section className="garden-entrance" aria-labelledby="home-heading">
         <img className="garden-entrance-art" src="/art/flower-garden.jpg" alt="" width="1200" height="801" fetchPriority="high" />
         <div className="garden-entrance-copy container">
-          <p className="garden-entrance-identity">The Buddhist volunteer platform</p>
+          <p className="garden-entrance-identity">A yogic volunteer platform</p>
           <h1 id="home-heading">Where service is a practice</h1>
           <p>Find a way to help or post a request for your community. After you serve, plant a seed in your private garden.</p>
           <div className="service-board-actions">
