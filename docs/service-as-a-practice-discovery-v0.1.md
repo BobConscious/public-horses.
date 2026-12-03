@@ -2,7 +2,9 @@
 
 Version 0.1 · 2026-11-26 · Team recommendation for a pilot
 
-Public Horses is the Buddhist volunteer platform. Where service is a practice.
+Public Horses is a yogic volunteer platform. Where service is a practice.
+
+The practice framing was updated on December 3, 2026.
 
 Make it easy to find a real need and act on it. Use the private garden to help people remember how they served and what they want to cultivate. [Public Horses mission](mission.md)
 
@@ -23,14 +25,14 @@ The team used fictional volunteers and organizers. It drew expert input from pub
 1. **Choose.** Let people browse or set a preference for location, time, or skills. Show the task, organizer, place, start time, and duration. Suggest a quality to cultivate with **Seed to plant**. Use preferences and current need to choose cards. Show the reason for a match when known.
 2. **Offer.** Give each card **Save** and **See how to help** actions. Keep saves private. Route responses through the organizer's existing channel. Keep **Previous**, **Next**, and **Browse all** visible. Support touch and keyboard use. [W3C guidance on pointer gestures](https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html)
 3. **Plant.** Let a volunteer record a completed act and choose what to cultivate. Add a seed to their private watercolor garden. Where the organizer provides confirmation, share what the work made possible with the volunteer. Count the organizer's confirmation in the pilot.
-4. **Tend.** Ask the volunteer to remember emptiness. Invite them to recall the people, conditions, and choices on which the act depended. Then ask them to rejoice in their own and others' good. Try a visible change, such as a leaf unfolding after watering. Keep the garden and its notes private.
+4. **Tend.** Ask the volunteer to return to their intention. Invite them to recall the people who helped and what made the work possible. Then ask them to practice gratitude. Try a visible change, such as a leaf unfolding after watering. Keep the garden and its notes private.
 5. **Return.** Let the volunteer revisit the act and note what they notice over time. Offer a choice of current tasks when they want to serve again.
 
 Fictional card example. **Set out yoga mats and welcome guests.** Saturday at 9 a.m. In person, 45 minutes. Suggested seed is Health.
 
 ## Published expert input
 
-- **Buddhist practice.** Venerable Thubten Chodron teaches the practice of rejoicing in one's own and others' virtue. Her explanation of causal dependence also grounds the reflection on emptiness. The product choice is to keep both prompts tied to the actual service. [Rejoicing](https://thubtenchodron.org/2017/11/happiness-for-others/) · [Causal dependence](https://thubtenchodron.org/2012/07/insight-into-emptiness-excerpt/)
+- **Karma yoga.** The Bhagavad Gita teaches acting without attachment to the rewards. The garden connects that idea to a specific act of service. Its prompts invite people to recall what they wanted to give and thank those who helped. [Bhagavad Gita 2.47](https://www.bhagavadgita.org.in/Chapters/2/47)
 - **Game motivation.** Ryan, Rigby, and Przybylski found that players' sense of choice and ability was associated with enjoyment. Test a choice of tasks and visible feedback in the garden. Their studies examined games. [Video game motivation study](https://selfdeterminationtheory.org/wp-content/uploads/2020/10/2006_RyanRigbyPrzybylski_MandE.pdf)
 - **Points and ranks.** In a short image-tagging experiment, Mekler and colleagues found that points, levels, and a leaderboard increased output. The study found no clear gains in quality or intrinsic motivation. Test visible garden growth as the first game mechanic. [Gamification experiment](https://doi.org/10.1016/j.chb.2015.08.048)
 - **Volunteer work.** At one charity event, Mertins and Walter found that a choice about proceeds or promised feedback increased output. The study found no clear gain in quality and tracked one event. Test whether a useful choice and feedback on the work help people serve again. [Volunteer field experiment](https://doi.org/10.1007/s10683-020-09686-4)

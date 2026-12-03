@@ -1,6 +1,6 @@
 # Public Horses mission
 
-**Identity.** Public Horses is the Buddhist volunteer platform.
+**Identity.** Public Horses is a yogic volunteer platform.
 
 **Slogan.** Where service is a practice.
 
@@ -10,14 +10,14 @@
 
 In the teaching, a village pooled its resources for a horse anyone could use. For yogis, becoming a public horse means spending our lives serving others. The board gives people a way to start.
 
-We become gardeners of our own minds. Each act of service plants a karmic seed for the world we want to be part of. To water a seed, first remember emptiness. Things have no fixed nature of their own. They arise through causes and conditions. Then recall the act and rejoice in the good you did. The private journal lets you reflect on what you notice over time. [Public Horses course](https://www.yogastudiesinstitute.org/offers/LwbhTdqj)
+Service is one way to practice karma yoga. We bring care to the work without seeking a reward. Each act of service plants a seed for the world we want to be part of. Before watering a seed, return to your intention. Give thanks for what you and others brought to the work. Use the private journal to reflect on what you notice over time. [Public Horses course](https://www.yogastudiesinstitute.org/offers/LwbhTdqj) · [Bhagavad Gita 2.47](https://www.bhagavadgita.org.in/Chapters/2/47)
 
 ## Participant journey
 
 1. **Ask.** A person or organization makes a specific request. It states what is needed, when, how to help, and what counts as complete.
 2. **Review.** A reviewer checks the organizer, request, support links, and any image. Approval publishes the reviewed version.
 3. **Find and serve.** A supporter can shortlist opportunities before using the response link that the organizer provides. The organizer marks the request fulfilled when the help meets the need.
-4. **Reflect and return.** The supporter records what they did and what they want to cultivate. In the private garden, they remember emptiness and rejoice before they water a seed. They can record what they notice and choose another act of service.
+4. **Reflect and return.** The supporter records what they did and what they want to cultivate. In the private garden, they return to their intention and practice gratitude before watering a seed. They can record what they notice and choose another act of service.
 
 ## Principles
 

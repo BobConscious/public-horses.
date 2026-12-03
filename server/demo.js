@@ -74,7 +74,7 @@ export function seedDemo(store) {
       profile: {
         kind: 'organization',
         name: 'Asian Classics Institute',
-        bio: 'Asian Classics Institute shares Buddhist teachings through courses, translations, and archives.',
+        bio: 'Asian Classics Institute invites volunteers to help preserve its media archives.',
         websiteUrl: 'https://www.asianclassics.institute/become-a-volunteer',
       },
       listingType: 'volunteer',

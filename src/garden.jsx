@@ -88,7 +88,7 @@ function Plot({ number, seed, selectedSeed, inspected, busy, onInspect, onPlant 
 }
 
 function WateringPractice({ seed, busy, photosEnabled, onClose, onWater, onWatered }) {
-  const [rejoice, setRejoice] = useState(false);
+  const [gratitude, setGratitude] = useState(false);
   const dialog = useRef(null);
   const heading = useRef(null);
   const saving = useRef(false);
@@ -99,7 +99,7 @@ function WateringPractice({ seed, busy, photosEnabled, onClose, onWater, onWater
     return () => panel.close();
   }, []);
 
-  useEffect(() => { heading.current?.focus(); }, [rejoice]);
+  useEffect(() => { heading.current?.focus(); }, [gratitude]);
 
   function cancel(event) {
     event.preventDefault();
@@ -120,28 +120,28 @@ function WateringPractice({ seed, busy, photosEnabled, onClose, onWater, onWater
 
   return (
     <dialog ref={dialog} className="garden-watering" aria-labelledby="garden-watering-title" onCancel={cancel}>
-      <p className="garden-watering__step"><Droplet size={16} aria-hidden="true" /> Watering · {rejoice ? '2 of 2' : '1 of 2'}</p>
-      <h2 id="garden-watering-title" ref={heading} tabIndex={-1}>{rejoice ? 'Rejoice in the good you did' : 'Remember emptiness'}</h2>
+      <p className="garden-watering__step"><Droplet size={16} aria-hidden="true" /> Watering · {gratitude ? '2 of 2' : '1 of 2'}</p>
+      <h2 id="garden-watering-title" ref={heading} tabIndex={-1}>{gratitude ? 'Practice gratitude' : 'Return to your intention'}</h2>
       <div className="garden-watering__act">
         <strong>{seed.projectTitle}</strong>
         {seed.note && <p>{seed.note}</p>}
         {photosEnabled && <WateringPhotos seedId={seed.id} />}
       </div>
-      {rejoice ? (
+      {gratitude ? (
         <>
-          <p>Remember who was there and what you gave. Feel grateful and rejoice in the good you and others did.</p>
-          <p>This is the act you’re watering.</p>
+          <p>Give thanks for what you and others brought to the work. Notice what your service made possible.</p>
+          <p>Carry that intention into your next act of service.</p>
         </>
       ) : (
         <>
-          <p>In this practice, emptiness means things have no fixed nature of their own. They arise through causes and conditions.</p>
-          <p>Recall the causes and conditions that made this act possible. What seed did you plant for the world you want to be part of?</p>
+          <p>Pause for a breath. Remember what you wanted to give through this act of service.</p>
+          <p>Recall who helped and what made the work possible. What do you want to cultivate next?</p>
         </>
       )}
       <div className="form-actions garden-watering__actions">
-        {rejoice ? <Button onClick={water} disabled={busy}>{busy ? 'Watering…' : 'Water this seed'}</Button>
-          : <Button onClick={() => setRejoice(true)}>Continue to rejoicing</Button>}
-        {rejoice && <Button variant="outline" onClick={() => setRejoice(false)} disabled={busy}>Back</Button>}
+        {gratitude ? <Button onClick={water} disabled={busy}>{busy ? 'Watering…' : 'Water this seed'}</Button>
+          : <Button onClick={() => setGratitude(true)}>Continue to gratitude</Button>}
+        {gratitude && <Button variant="outline" onClick={() => setGratitude(false)} disabled={busy}>Back</Button>}
         <Button variant="plain" onClick={cancel} disabled={busy}>Cancel</Button>
       </div>
     </dialog>
@@ -558,7 +558,7 @@ export default function Garden({ user, boardHref = '/#projects', photosEnabled =
       <header className="garden-header">
         <div>
           <h1>My garden</h1>
-          <p>We become gardeners of our own minds. Each act of service plants a karmic seed for the world we want to be part of.</p>
+          <p>We become gardeners of our own minds. Each act of service plants a seed for the world we want to be part of.</p>
         </div>
         <span className="garden-privacy"><LockKeyhole size={15} aria-hidden="true" /> Private</span>
       </header>

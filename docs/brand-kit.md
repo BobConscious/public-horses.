@@ -1,6 +1,6 @@
 # Public Horses brand kit
 
-Public Horses is the Buddhist volunteer platform. Where service is a practice.
+Public Horses is a yogic volunteer platform. Where service is a practice.
 
 Individuals and organizations post specific ways to help. Supporters fulfill opportunities through the organizer.
 

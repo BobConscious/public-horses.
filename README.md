@@ -1,6 +1,6 @@
 # Public Horses
 
-Public Horses is the Buddhist volunteer platform. Where service is a practice.
+Public Horses is a yogic volunteer platform. Where service is a practice.
 
 Post a specific way to help or find an opportunity you can fulfill. Record your service and reflect on it in a private garden. A member can post and fulfill opportunities with one account.
 
@@ -35,7 +35,7 @@ Open [the interactive demo](http://127.0.0.1:4173/experience) to try sample requ
 
 Choose **Organization garden** in the interactive demo to see three completed events for the fictional Community Yoga Crew. The organization profile loads the plots and volunteer counts from the database.
 
-In My garden, click or tap a plot to walk to it. You can also walk with the arrow keys or WASD and press E to interact. Use the garden plot list to reach the same controls directly. Before you water a seed, remember emptiness and rejoice in the act that planted it.
+In My garden, click or tap a plot to walk to it. You can also walk with the arrow keys or WASD and press E to interact. Use the garden plot list to reach the same controls directly. Before you water a seed, return to your intention and practice gratitude.
 
 See the [walkthrough](public/walkthrough/index.html) or [slide PDF](public/walkthrough/Public-Horses-Walkthrough.pdf) for the organization workspace, the service board, and the private garden.
 
@@ -98,7 +98,7 @@ Use **Organizer setup** in **My projects** to choose an existing profile or crea
 2. **Review.** A separate reviewer checks the listing, profile, and any image. Approval makes that version public. Later profile edits stay private until a reviewer approves a listing that uses them. Expired and closed listings leave the directory.
 3. **Serve.** Browse by list, swipe, or map. Swipe left to pass or right to save, or use the **Pass** and **Save** buttons. Each choice brings up the next match. Passed opportunities move to the bottom of List, where you can undo the pass. Saved opportunities stay in a shortlist in your browser. Follow the organizer’s response link or send an offer if the organizer accepts them on Public Horses. The organizer can review offers in **My projects** and mark the opportunity fulfilled once the help meets the need.
 4. **Record.** Sign in to record service you already gave and choose an intention. Use the direct link to record past service after the opportunity closes. Choose **Ask organizer to confirm** to share a separate note with the listing owner. The organizer can confirm your work from **Service confirmations** in their workspace.
-5. **Reflect.** Each recorded act gives you a private seed. Remember emptiness and rejoice in the good you and others did before watering it. You can water it once a day and harvest after three waterings. Add a private photo from the act of service. An organizer can share a photo on that seed after confirming your service. Use the journal to record what you notice later.
+5. **Reflect.** Each recorded act gives you a private seed. Return to your intention and practice gratitude before watering it. You can water it once a day and harvest after three waterings. Add a private photo from the act of service. An organizer can share a photo on that seed after confirming your service. Use the journal to record what you notice later.
 6. **Share feedback.** Use **Feedback and concerns** on an opportunity after helping or agreeing to help. You and the organizer can each send one private note. Organizers can also send a note to a volunteer who requested confirmation. The **Private feedback** section in **My projects** shows these exchanges.
 7. **Grow the organization’s garden.** Open **Garden plots** on a published or closed organization listing. Record a completed event, its outcome, and how many distinct volunteers took part. The public profile shows the plot and an optional link to the next opportunity.
 
