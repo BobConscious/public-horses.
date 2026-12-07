@@ -8,8 +8,9 @@ Individuals and organizations post specific ways to help. Supporters fulfill opp
 - **Slogan.** Where service is a practice.
 - **Short description.** Find a volunteer opportunity or post one for your community.
 - **Supporter path.** Find an opportunity. Help through the organizer. Record what you did and reflect on it.
-- **Organizer path.** Make a specific request. Submit it for review. Mark it fulfilled when the help meets the need.
-- **Private garden.** Each recorded act gives the supporter a seed. The journal lets them reflect on what they want to cultivate and what they notice later.
+- **Organizer path.** Make a specific request. Submit a standard listing for review or publish a quick shift from a saved venue. Close the request when the work is done.
+- **Private garden.** Each recorded act gives the supporter a seed. They can choose a quality, reflect while watering, and record what they notice later.
+- **Navigation.** Serve holds the board and active shift. Garden holds private seeds. Community holds public organization gardens and in-person invitations.
 
 ## Voice
 

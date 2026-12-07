@@ -15,6 +15,25 @@ export function shiftWindow({ startsAt, endsAt, timeZone }) {
   return `${startDay}, ${startTime} to ${clock.format(end)}`;
 }
 
+export const socialEnergyLabels = {
+  quiet: 'Quiet / Solo-Friendly',
+  parallel: 'Side-by-Side',
+  group: 'Social / Group',
+};
+
+export function shiftStop({ endsAt, timeZone }) {
+  return new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric', minute: '2-digit', timeZoneName: 'short', timeZone,
+  }).format(new Date(endsAt));
+}
+
+export const phoneTapWindowMs = 8000;
+
+export function seedReminder(verifiedAt, waters, stamp) {
+  if (!verifiedAt || waters !== 0) return false;
+  return Date.parse(stamp) - Date.parse(verifiedAt) >= 72 * 60 * 60 * 1000;
+}
+
 export const shiftStatusLabel = {
   pending: 'Request pending',
   confirmed: 'Place confirmed',

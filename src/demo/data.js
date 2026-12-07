@@ -223,12 +223,12 @@ export function updateGardenSeed(seeds, id, action, body) {
     case 'plant':
       if (seed.plantedAt || !Number.isInteger(body.plot) || body.plot < 1 || body.plot > 12
         || seeds.some(({ plot }) => plot === body.plot)) throw new Error('Choose an empty garden plot.');
-      change = { plot: body.plot, plantedAt: today };
+      change = { plot: body.plot, plantedAt: today, quality: body.quality ?? seed.quality };
       break;
     case 'water':
       if (!seed.plot || seed.waters >= 3) throw new Error('This seed cannot be watered.');
       if (seed.wateredAt?.slice(0, 10) === today.slice(0, 10)) return seed;
-      change = { waters: seed.waters + 1, wateredAt: today };
+      change = { waters: seed.waters + 1, wateredAt: today, quality: body.quality ?? seed.quality };
       break;
     case 'harvest':
       if (!seed.plot || seed.waters < 3) throw new Error('Water this plant on three days before harvest.');

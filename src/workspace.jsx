@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, FilePenLine, Plus, ShieldCheck } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, CalendarPlus, FilePenLine, Plus, ShieldCheck } from 'lucide-react';
 import { fields, listingTypes, profileKinds, supportKinds } from '../shared/catalog.js';
 import { serviceModes, volunteerKinds } from '../shared/volunteering.js';
+import { socialEnergyLabels } from '../shared/shifts.js';
 import { useApi } from './http.js';
 import { signInLink } from './auth.jsx';
 import { Deadline, ErrorNotice, LoadState, dateLabel, fieldName, kindName, officialUrl, useLoad } from './ui.jsx';
@@ -13,9 +14,12 @@ import { ShiftFacts } from './components/shift-details.jsx';
 import { OrganizerConfirmations } from './service-confirmation.jsx';
 import { OrganizerFeedback } from './service-feedback.jsx';
 import { ManageGardenPlots } from './organization-garden.jsx';
+import { ManagePracticeInvitations } from './practice-community.jsx';
 import { OrganizerOffers } from './volunteering.jsx';
 import { ManageShift } from './shift-management.jsx';
 import './workspace-queue.css';
+
+const QuickShift = lazy(() => import('./quick-shift.jsx'));
 
 const editable = new Set(['draft', 'changes_requested']);
 const listingLabel = (type) => listingTypes.find(({ id }) => id === type)?.label ?? 'Project';
@@ -100,9 +104,11 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
       return;
     }
     const form = new FormData(event.currentTarget);
-    const { startLocal, endLocal, timeZone, bring, crew, ...values } = Object.fromEntries(form);
+    const { startLocal, endLocal, timeZone, bring, crew, entrance, wear, experience, hostName, hostNote,
+      capacity, ...values } = Object.fromEntries(form);
     const body = { ...values, needs,
-      shift: scheduled ? { startLocal, endLocal, timeZone, bring, crew } : null,
+      shift: scheduled ? { startLocal, endLocal, timeZone, bring, crew,
+        welcome: { entrance, wear, experience, hostName, hostNote, capacity: Number(capacity) } } : null,
       placeId: serviceMode === 'online' ? null : place?.id ?? null, acceptsOffers: form.has('acceptsOffers'),
       image: image.imagePayload(), ...(project && { version: project.version }) };
     submitting.current = true;
@@ -150,7 +156,8 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
           <legend>Shift details</legend>
           <div className="form-columns">
             <Field label="Shift starts" required type="datetime-local" name="startLocal" defaultValue={project?.shift?.startLocal} />
-            <Field label="Shift ends" required type="datetime-local" name="endLocal" defaultValue={project?.shift?.endLocal} />
+            <Field label="Hard stop time" required type="datetime-local" name="endLocal" defaultValue={project?.shift?.endLocal}
+              hint="Volunteers can leave at this time." />
           </div>
           <Field label="Time zone" required name="timeZone" list="shift-time-zones" maxLength={80}
             defaultValue={details?.shift?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone}
@@ -162,6 +169,26 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
             <Field label="Crew name" optional name="crew" maxLength={72} defaultValue={details?.shift?.crew}
               hint="Use the same name on later shifts with this crew." />
           </div>
+          <Field label="Exact meeting point" name="entrance" required maxLength={240}
+            defaultValue={details?.shift?.welcome?.entrance} placeholder="Park on Oak Street and use the green side gate."
+            hint="Give the entrance and parking details. For online shifts, explain how to join." />
+          <div className="form-columns">
+            <Field label="What to wear" name="wear" required maxLength={160} defaultValue={details?.shift?.welcome?.wear}
+              placeholder="Closed shoes and clothes that can get dirty" />
+            <Field label="Experience" name="experience" as="select" required defaultValue={details?.shift?.welcome?.experience ?? ''}>
+              <option value="" disabled>Choose an option</option>
+              <option value="beginner">No experience needed</option>
+              <option value="experience">Experience needed</option>
+            </Field>
+          </div>
+          <div className="form-columns">
+            <Field label="Who will greet volunteers?" name="hostName" required maxLength={80}
+              defaultValue={details?.shift?.welcome?.hostName} />
+            <Field label="Number of volunteer places" name="capacity" type="number" min={1} max={500} required
+              defaultValue={details?.shift?.welcome?.capacity} />
+          </div>
+          <Field label="A note from the greeter" name="hostNote" optional maxLength={180}
+            defaultValue={details?.shift?.welcome?.hostNote} placeholder="I’ll be in a green vest by the side gate." />
         </fieldset>}
         <div className="form-columns">
           <Field label="Location" required name="location" maxLength={96} defaultValue={details?.location}
@@ -169,6 +196,11 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
           {!scheduled && <Field label="Schedule" optional name="schedule" maxLength={200} defaultValue={project?.schedule}
             hint="Give the date, start time, time zone, and time needed." />}
         </div>
+        <Field label="Social setting" as="select" name="socialEnergy" required={scheduled} optional={!scheduled}
+          defaultValue={details?.socialEnergy ?? ''} hint="Describe how much interaction the work involves.">
+          <option value="">Choose a social setting</option>
+          {Object.entries(socialEnergyLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </Field>
         <div className="form-columns">
           <Field label="Where people can help" optional as="select" name="serviceMode" value={serviceMode}
             onChange={(event) => setServiceMode(event.target.value)}>
@@ -186,7 +218,7 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
         <Field label="Opportunity description" as="textarea" required name="story" rows={5} maxLength={4000} defaultValue={details?.story} />
         <Field label="Who might enjoy this?" as="textarea" optional name="volunteerFit" rows={3} maxLength={400}
           defaultValue={details?.volunteerFit} hint="Say what people might enjoy, what helps, and whether beginners are welcome." />
-        <ListingImageEditor editor={image} pending={pending} />
+        <ListingImageEditor editor={image} pending={pending} greeter={scheduled} />
         <fieldset className="needs-editor">
           <legend>What do you need?</legend>
           {supportKinds.map(({ id, label }) => {
@@ -253,7 +285,7 @@ function WorkspaceCard({ project, projects, status, busy, profilesReady, onEdit,
       <h3 id={titleId}>{project.title}</h3>
       <p>{project.profile?.name ?? project.organization} · {listingLabel(project.listingType)} · {fieldName(project.field)}</p>
       {project.schedule && <p>{project.schedule}</p>}
-      {project.shift && <dl className="project-facts"><ShiftFacts shift={project.shift} /></dl>}
+      {project.shift && <dl className="project-facts"><ShiftFacts shift={project.shift} socialEnergy={project.socialEnergy} /></dl>}
       {status === 'changes_requested' && project.reviewNote && (
         <p className="record-note"><strong>Reviewer note</strong><br />{project.reviewNote}</p>
       )}
@@ -383,6 +415,12 @@ function WorkspaceProjects({ canReviewConcerns }) {
       : { type: 'profile', startProject: true });
   }
 
+  function startQuickShift() {
+    openEditor(profiles.length
+      ? { type: 'quick', preferredProfile: profileFilter || undefined }
+      : { type: 'profile', startQuick: true });
+  }
+
   function closeEditor() {
     returnToQueue.current = true;
     setEditor(null);
@@ -392,9 +430,17 @@ function WorkspaceProjects({ canReviewConcerns }) {
   function profileSaved(profile) {
     if (editor.record) list.reload();
     if (editor.startProject) setEditor({ type: 'project', preferredProfile: profile.id });
+    else if (editor.startQuick) setEditor({ type: 'quick', preferredProfile: profile.id });
     else closeEditor();
     setMessage('Profile saved.');
     profileList.reload();
+  }
+
+  function quickPublished(project) {
+    closeEditor();
+    setView('published');
+    setMessage(<>Shift published. <a href={`/projects/${encodeURIComponent(project.slug)}`}>View published shift</a></>);
+    list.reload();
   }
 
   function draftSaved(project) {
@@ -437,13 +483,16 @@ function WorkspaceProjects({ canReviewConcerns }) {
       <div className="workspace-title">
         <div>
           <h1>Organizer workspace</h1>
-          <p>A reviewer checks each request before it appears on the service board.</p>
+          <p>Post from a saved venue or send a standard opportunity for review.</p>
         </div>
         {!editor && <div className="form-actions">
           {canReviewConcerns && <Button href="/concerns" variant="outline">Service concerns</Button>}
           <Button href="/onboarding?path=organize" variant="plain">Organizer setup</Button>
-          <Button disabled={busy || !profileList.data} onClick={startProject}>
+          <Button variant="outline" disabled={busy || !profileList.data} onClick={startProject}>
             <Plus size={19} aria-hidden="true" /> Post a service opportunity
+          </Button>
+          <Button disabled={busy || !profileList.data || !list.data} onClick={startQuickShift}>
+            <CalendarPlus size={19} aria-hidden="true" /> Quick shift
           </Button>
         </div>}
       </div>
@@ -459,13 +508,19 @@ function WorkspaceProjects({ canReviewConcerns }) {
           onAdd={() => openEditor({ type: 'profile' })}
           onEdit={(profile) => openEditor({ type: 'profile', record: profile })}>
           {editor?.type === 'profile' && <ProfileEditor profile={editor.record} hasPerson={profiles.some(({ kind }) => kind === 'person')}
-            startProject={editor.startProject} onSaved={profileSaved} onCancel={closeEditor}
+            startProject={editor.startProject || editor.startQuick} onSaved={profileSaved} onCancel={closeEditor}
             onReload={() => { closeEditor(); profileList.reload(); }} />}
         </ProfileList>}
       </div>
       {editor?.type === 'project' && (!profileList.data ? <LoadState state={profileList} /> : (
         <ProjectEditor key={editor.record?.id ?? editor.copyFrom?.id ?? 'new'} project={editor.record} copyFrom={editor.copyFrom}
           profiles={profiles} preferredProfile={editor.preferredProfile} onSaved={draftSaved} onCancel={closeEditor} />
+      ))}
+      {editor?.type === 'quick' && (!profileList.data ? <LoadState state={profileList} /> : (
+        <Suspense fallback={<p className="loading" role="status">Opening the shift composer…</p>}>
+          <QuickShift profiles={profiles} projects={projects} preferredProfile={editor.preferredProfile}
+            onCancel={closeEditor} onPublished={quickPublished} />
+        </Suspense>
       ))}
       {!editor && <section className="workspace-queue" aria-labelledby="workspace-opportunities">
         {!list.data ? <LoadState state={list} /> : (projects.length > 0 || profiles.length > 1) ? <>
@@ -496,6 +551,7 @@ function WorkspaceProjects({ canReviewConcerns }) {
         </> : <div className="empty-state"><FilePenLine size={30} strokeWidth={1.6} aria-hidden="true" /><h3>No service opportunities yet</h3></div>}
       </section>}
       {!editor && projects.some(({ status }) => status === 'published' || status === 'closed') && <>
+        <ManagePracticeInvitations profiles={profiles} />
         <OrganizerConfirmations />
         <OrganizerFeedback />
       </>}
@@ -562,7 +618,7 @@ function ReviewCard({ project, onDecision, onRefresh }) {
       <h2>{project.title}</h2>
       <p>{listingLabel(project.listingType)} · {project.location} · {fieldName(project.field)}</p>
       {project.mapLocation && <p><strong>City on the map</strong> · {project.mapLocation.label}</p>}
-      {project.shift ? <dl className="project-facts"><ShiftFacts shift={project.shift} /></dl> : <Deadline date={project.endsAt} />}
+      {project.shift ? <dl className="project-facts"><ShiftFacts shift={project.shift} socialEnergy={project.socialEnergy} /></dl> : <Deadline date={project.endsAt} />}
       {project.schedule && <p>{project.schedule}</p>}
       <section className="review-profile" aria-label="Submitted organizer profile">
         <h3>Submitted profile</h3>

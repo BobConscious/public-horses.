@@ -7,6 +7,10 @@ import { createOrganizationGarden } from './organization-garden.js';
 import { findPlace } from './places.js';
 import { createServiceFeedback } from './service-feedback.js';
 import { createShifts } from './shifts.js';
+import { createVenues } from './venues.js';
+import { createPracticeCommunity } from './practice-community.js';
+import { practiceQualities } from '../shared/practice.js';
+import { seedReminder } from '../shared/shifts.js';
 import { emailAddress, expectVersion, profileInput, projectInput, requireThat, supportInput, text, volunteerOfferInput, volunteerProfileInput } from './validation.js';
 
 const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
@@ -16,13 +20,18 @@ const fieldArt = { nourishment: 'pantry', livelihood: 'tools', happiness: 'readi
 const profileDetails = `SELECT p.id, p.slug, p.kind, p.demo, v.version, v.name, v.bio, v.location, v.website_url
   FROM profiles p JOIN profile_revisions v ON v.profile_id = p.id`;
 const seedDetails = `SELECT s.*, c.status AS confirmation_status, c.request_note, c.requested_at, c.organizer_note, c.decided_at,
+  checkin.verified_at AS shift_verified_at, attendance.served_minutes AS shift_minutes,
   (p.demo = 0 AND p.owner_id <> s.member_id) AS confirmation_eligible
   FROM seeds s JOIN projects p ON p.id = s.project_id
-  LEFT JOIN service_confirmations c ON c.seed_id = s.id`;
+  LEFT JOIN service_confirmations c ON c.seed_id = s.id
+  LEFT JOIN shift_checkins checkin ON checkin.seed_id = s.id
+  LEFT JOIN volunteer_offers attendance ON attendance.id = checkin.offer_id`;
 const volunteerOfferDetails = `SELECT o.*, p.slug, p.title, p.organization, p.location,
-  s.starts_at AS shift_starts_at, s.ends_at AS shift_ends_at, s.time_zone, r.recorded_at AS report_recorded_at
+  s.starts_at AS shift_starts_at, s.ends_at AS shift_ends_at, s.time_zone,
+  r.recorded_at AS report_recorded_at, c.verified_at AS checkout_at
   FROM volunteer_offers o JOIN projects p ON p.id = o.project_id
-  LEFT JOIN project_shifts s ON s.project_id = p.id LEFT JOIN shift_reports r ON r.project_id = p.id`;
+  LEFT JOIN project_shifts s ON s.project_id = p.id LEFT JOIN shift_reports r ON r.project_id = p.id
+  LEFT JOIN shift_checkins c ON c.offer_id = o.id`;
 
 function userView(row) {
   return row ? {
@@ -38,18 +47,27 @@ function checkClerkIdentity(issuer, subject) {
     'Invalid Clerk user ID.');
 }
 
-function seedView(row) {
+function seedView(row, stamp) {
   return {
     id: row.id, projectTitle: row.project_title, intention: row.intention, note: row.note, type: row.type,
-    reflection: row.reflection,
+    reflection: row.reflection, quality: row.quality,
     createdAt: row.created_at, plantedAt: row.planted_at, wateredAt: row.watered_at,
     waters: row.waters, plot: row.plot, harvestedAt: row.harvested_at,
-    canRequestConfirmation: Boolean(row.confirmation_eligible) && !row.confirmation_status,
-    confirmation: row.confirmation_status ? {
+    waterReminder: row.shift_minutes > 0 && seedReminder(row.shift_verified_at, row.waters, stamp),
+    canRequestConfirmation: Boolean(row.confirmation_eligible) && !row.confirmation_status && !row.shift_verified_at,
+    confirmation: row.shift_minutes > 0 ? {
+      status: 'confirmed', requestedAt: null, decidedAt: row.shift_verified_at, organizerNote: '',
+    } : row.confirmation_status ? {
       status: row.confirmation_status, requestedAt: row.requested_at, decidedAt: row.decided_at,
       organizerNote: row.organizer_note,
     } : null,
   };
+}
+
+function seedQuality(value) {
+  if (value === undefined) return null;
+  requireThat(typeof value === 'string' && Object.hasOwn(practiceQualities, value), 400, 'Choose a quality to cultivate.');
+  return value;
 }
 
 function profileView(row) {
@@ -74,7 +92,7 @@ function volunteerOfferView(row, stamp) {
     shift = {
       status, canWithdraw: stamp < row.shift_starts_at, verifiedMinutes: row.served_minutes,
       startsAt: row.shift_starts_at, endsAt: row.shift_ends_at, timeZone: row.time_zone,
-      organizer: row.organization, location: row.location, recordedAt: row.report_recorded_at,
+      organizer: row.organization, location: row.location, recordedAt: row.report_recorded_at ?? row.checkout_at,
     };
   }
   return {
@@ -202,6 +220,7 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
   function projectView(row, stamp, internal = false) {
     const needs = all('SELECT type, detail, url FROM needs WHERE project_id = ? ORDER BY rowid', row.id);
     const shift = shifts.forProject(row.id);
+    const venue = shift ? venues.forProject(row.id, row.slug) : null;
     const open = isOpen(row, stamp, shift);
     const link = projectLink(row.id);
     const image = get('SELECT alt FROM project_images WHERE project_id = ?', row.id);
@@ -213,8 +232,10 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
       summary: row.summary, story: row.story, field: row.field, endsAt: row.ends_at, listingType: link.listing_type,
       volunteerFit: row.volunteer_fit, completion: row.completion, fulfilledAt: row.fulfilled_at,
       serviceMode: row.service_mode, effortMinutes: row.effort_minutes, acceptsOffers: Boolean(row.accepts_offers) && !row.demo,
+      socialEnergy: row.social_energy,
       schedule: link.schedule,
       ...(shift && { shift, nextCrewShift: shift.endsAt <= stamp ? shifts.nextCrewShift(row.id, stamp) : null }),
+      ...(venue && { venue }),
       mapLocation: findPlace(link.place_id),
       image: image ? { alt: image.alt, url: internal
         ? `/api/project-images/${encodeURIComponent(row.id)}/preview`
@@ -226,6 +247,7 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
     const review = get('SELECT note FROM reviews WHERE project_id = ? ORDER BY version DESC LIMIT 1', row.id);
     return {
       ...view, status: row.status, version: row.version, proofUrl: row.proof_url, reviewNote: review?.note ?? '',
+      createdAt: row.created_at,
       closedAt: row.status === 'closed' ? row.updated_at : null,
       offerCount: row.accepts_offers ? get('SELECT COUNT(*) AS count FROM volunteer_offers WHERE project_id = ?', row.id).count : 0,
     };
@@ -237,6 +259,13 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
     return row;
   }
 
+  function requireShiftWelcome(row, shift) {
+    if (!shift) return;
+    requireThat(shift.welcome && row.social_energy, 409, 'Add arrival details and a social setting before publishing.');
+    requireThat(get('SELECT 1 FROM project_images WHERE project_id = ?', row.id),
+      409, 'Add a photo of the greeter before publishing.');
+  }
+
   function publicProject(slug, includeDemo) {
     const row = get('SELECT * FROM projects WHERE slug = ?', slug);
     requireThat(isPublic(row, includeDemo), 404, 'Project not found.');
@@ -246,7 +275,9 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
   const serviceFeedback = createServiceFeedback({ get, all, run, now, transaction, publicProject });
   const gardenPhotos = createGardenPhotos({ get, all, run, now, transaction });
   const organizationGarden = createOrganizationGarden({ get, all, run, transaction, today });
-  const shifts = createShifts({ get, all, run, now, transaction, ownedProject });
+  const venues = createVenues({ get, all, run, now, transaction, ownedProfile, publicProject, insertProject, projectView, byId });
+  const shifts = createShifts({ get, all, run, now, transaction, ownedProject, publicProject, venueFor: venues.forProject });
+  const practiceCommunity = createPracticeCommunity({ get, all, run, now, transaction, ownedProfile, organizationGarden, shifts });
 
   function updateReviewerAccess(member, steward, enabled) {
     const column = steward ? 'concern_steward' : 'reviewer';
@@ -292,11 +323,11 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
     const stamp = now();
     run(`INSERT INTO projects(id, slug, owner_id, title, organization, location, summary, story, volunteer_fit,
           completion, field, ends_at, proof_url, status, version, art, demo, created_at, updated_at,
-          service_mode, effort_minutes, accepts_offers)
-        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, slug, owner, data.title,
+          service_mode, effort_minutes, accepts_offers, social_energy)
+        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, slug, owner, data.title,
     profile.name, data.location, data.summary, data.story, data.volunteerFit ?? '', data.completion ?? '',
     data.field, data.endsAt, data.proofUrl, status, version, art, demo, stamp, stamp,
-    data.serviceMode, data.effortMinutes, Number(data.acceptsOffers));
+    data.serviceMode, data.effortMinutes, Number(data.acceptsOffers), data.socialEnergy);
     setProjectProfile(id, owner, profile, data.listingType, data.schedule);
     setProjectPlace(id, data.placeId);
     shifts.setSchedule(id, data.shift);
@@ -315,7 +346,7 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
     return transaction(() => {
       const seed = ownedSeed(id, member);
       change(seed);
-      return seedView(seedById(id));
+      return seedView(seedById(id), now());
     });
   }
 
@@ -334,6 +365,9 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
       if (!projectColumns.includes('service_mode')) {
         db.exec("ALTER TABLE projects ADD COLUMN service_mode TEXT NOT NULL DEFAULT '' CHECK (service_mode IN ('', 'local', 'online'))");
       }
+      if (!projectColumns.includes('social_energy')) {
+        db.exec("ALTER TABLE projects ADD COLUMN social_energy TEXT NOT NULL DEFAULT '' CHECK (social_energy IN ('', 'quiet', 'parallel', 'group'))");
+      }
       if (!projectColumns.includes('effort_minutes')) {
         db.exec('ALTER TABLE projects ADD COLUMN effort_minutes INTEGER CHECK (effort_minutes > 0)');
       }
@@ -346,8 +380,12 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
         db.exec(`ALTER TABLE volunteer_offers ADD COLUMN served_minutes INTEGER
           CHECK (served_minutes IS NULL OR (served_minutes BETWEEN 0 AND 1440 AND confirmed_at IS NOT NULL))`);
       }
-      if (!all('PRAGMA table_info(seeds)').some(({ name }) => name === 'reflection')) {
+      const seedColumns = all('PRAGMA table_info(seeds)').map(({ name }) => name);
+      if (!seedColumns.includes('reflection')) {
         db.exec("ALTER TABLE seeds ADD COLUMN reflection TEXT NOT NULL DEFAULT ''");
+      }
+      if (!seedColumns.includes('quality')) {
+        db.exec("ALTER TABLE seeds ADD COLUMN quality TEXT NOT NULL DEFAULT '' CHECK (quality IN ('', 'generosity', 'patience', 'steadiness', 'non-harm'))");
       }
       const legacy = all(`SELECT p.id, p.owner_id, p.organization, p.demo FROM projects p
         LEFT JOIN project_profiles l ON l.project_id = p.id WHERE l.project_id IS NULL
@@ -367,6 +405,8 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
     serviceFeedback,
     organizationGarden,
     shifts,
+    venues,
+    practiceCommunity,
     gardenPhotos,
     accountCredentials(email) {
       return get('SELECT * FROM members WHERE email = ?', email);
@@ -541,14 +581,16 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
         const on = stamp.slice(0, 10);
         const link = projectLink(id);
         const data = projectInput({ listingType: link.listing_type, schedule: link.schedule, shift: shifts.forProject(id),
+          socialEnergy: row.social_energy,
           serviceMode: row.service_mode, effortMinutes: row.effort_minutes, acceptsOffers: Boolean(row.accepts_offers), ...input }, on);
         const profile = selectProjectProfile(owner, data, row);
         run(`UPDATE projects SET title = ?, organization = ?, location = ?, summary = ?, story = ?,
               volunteer_fit = ?, completion = ?, field = ?, ends_at = ?, proof_url = ?, art = ?, updated_at = ?,
-              service_mode = ?, effort_minutes = ?, accepts_offers = ?, version = version + 1 WHERE id = ?`,
+              service_mode = ?, effort_minutes = ?, accepts_offers = ?, social_energy = ?, version = version + 1 WHERE id = ?`,
         data.title, profile.name, data.location, data.summary, data.story, data.volunteerFit ?? row.volunteer_fit,
         data.completion ?? row.completion, data.field, data.endsAt,
-        data.proofUrl, fieldArt[data.field] ?? '', stamp, data.serviceMode, data.effortMinutes, Number(data.acceptsOffers), id);
+        data.proofUrl, fieldArt[data.field] ?? '', stamp, data.serviceMode, data.effortMinutes,
+        Number(data.acceptsOffers), data.socialEnergy, id);
         setProjectProfile(id, owner, profile, data.listingType, data.schedule);
         setProjectPlace(id, data.placeId === undefined && data.location !== row.location ? null : data.placeId);
         shifts.setSchedule(id, data.shift);
@@ -567,6 +609,7 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
         const on = stamp.slice(0, 10);
         const shift = shifts.forProject(id);
         requireThat(shift ? shift.startsAt > stamp : row.ends_at >= on, 409, 'Update the listing dates before submitting.');
+        requireShiftWelcome(row, shift);
         const link = projectLink(id);
         const profile = ownedProfile(link.profile_id, owner);
         setProjectProfile(id, owner, profile, link.listing_type, link.schedule);
@@ -602,6 +645,7 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
       return transaction(() => {
         const row = publicProject(slug, false);
         const shift = shifts.forProject(row.id);
+        requireThat(!shift?.welcome, 409, 'Open the shift and choose I’ll help to request a place.');
         const data = volunteerOfferInput(type, input, { scheduled: Boolean(shift) });
         requireThat(row.owner_id !== member, 409, 'Open your organizer workspace to manage this request.');
         const stamp = now();
@@ -623,6 +667,7 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
         requireThat(offer, 404, 'Offer not found.');
         requireThat(!offer.shift_starts_at || now() < offer.shift_starts_at, 409, 'The shift has already started.');
         run('DELETE FROM volunteer_offers WHERE id = ?', id);
+        if (offer.shift_starts_at) shifts.passes.matchBuddies(offer.project_id);
       });
     },
     reviewQueue(reviewer) {
@@ -644,6 +689,7 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
         const shift = shifts.forProject(id);
         requireThat(decision !== 'publish' || (shift ? shift.startsAt > stamp : row.ends_at >= on), 409,
           'Ask the organizer to update the listing dates before publication.');
+        if (decision === 'publish') requireShiftWelcome(row, shift);
         run('INSERT INTO reviews(project_id, version, reviewer_id, decision, note, created_at) VALUES(?, ?, ?, ?, ?, ?)',
           id, version, reviewer, decision, note, stamp);
         run('UPDATE projects SET status = ?, version = version + 1, updated_at = ? WHERE id = ?',
@@ -673,12 +719,15 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
       });
     },
     listSeeds(member) {
-      return all(`${seedDetails} WHERE s.member_id = ? ORDER BY s.created_at DESC, s.id`, member).map(seedView);
+      const stamp = now();
+      return all(`${seedDetails} WHERE s.member_id = ? ORDER BY s.created_at DESC, s.id`, member)
+        .map((row) => seedView(row, stamp));
     },
     requestServiceConfirmation(member, id, value) {
       const note = text(value, 'a note for the organizer', 300);
       return changeSeed(member, id, (seed) => {
         requireThat(seed.confirmation_eligible, 403, 'Ask for confirmation on another member’s opportunity.');
+        requireThat(!seed.shift_verified_at, 409, 'The organizer manages this seed through the shift roster.');
         if (seed.confirmation_status) {
           requireThat(seed.request_note === note, 409, 'You already asked the organizer to confirm this service.');
           return;
@@ -728,23 +777,25 @@ export function createStore(dbPath, { clock = Date.now } = {}) {
         run('UPDATE seeds SET reflection = ? WHERE id = ?', reflection, id);
       });
     },
-    plantSeed(member, id, plot) {
+    plantSeed(member, id, plot, selection) {
       requireThat(Number.isInteger(plot) && plot >= 1 && plot <= 12, 400, 'Choose a garden plot.');
+      const quality = seedQuality(selection);
       return changeSeed(member, id, (seed) => {
         if (seed.plot === plot) return;
         requireThat(!seed.planted_at, 409, 'This seed is already planted or harvested.');
         requireThat(!get('SELECT 1 FROM seeds WHERE member_id = ? AND plot = ?', member, plot), 409,
           'This plot already has a plant.');
-        run('UPDATE seeds SET plot = ?, planted_at = ? WHERE id = ?', plot, now(), id);
+        run('UPDATE seeds SET plot = ?, planted_at = ?, quality = COALESCE(?, quality) WHERE id = ?', plot, now(), quality, id);
       });
     },
-    waterSeed(member, id) {
+    waterSeed(member, id, selection) {
+      const quality = seedQuality(selection);
       return changeSeed(member, id, (seed) => {
         requireThat(seed.plot !== null, 409, 'Only a planted seed needs water.');
         const stamp = now();
         if (seed.watered_at?.slice(0, 10) === stamp.slice(0, 10)) return;
         requireThat(seed.waters < 3, 409, 'This plant is ready to harvest.');
-        run('UPDATE seeds SET waters = waters + 1, watered_at = ? WHERE id = ?', stamp, id);
+        run('UPDATE seeds SET waters = waters + 1, watered_at = ?, quality = COALESCE(?, quality) WHERE id = ?', stamp, quality, id);
       });
     },
     harvestSeed(member, id) {

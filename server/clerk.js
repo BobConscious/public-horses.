@@ -99,15 +99,16 @@ export function appContentSecurityPolicy(frontendOrigin) {
     "frame-ancestors 'none'",
     "form-action 'self'",
     "base-uri 'none'",
+    "media-src 'self' blob:",
   ];
   const sources = frontendOrigin
     ? [
       `script-src 'self' ${frontendOrigin} ${challenge} ${protect}`,
       `connect-src 'self' ${frontendOrigin} ${protect}:* https://clerk-telemetry.com https://*.clerk-telemetry.com https://img.clerk.com`,
       `frame-src 'self' ${frontendOrigin} ${challenge} ${protect}`,
-      "img-src 'self' data: https://img.clerk.com",
+      "img-src 'self' data: blob: https://img.clerk.com https://tile.openstreetmap.org",
       "worker-src 'self' blob:",
     ]
-    : ["img-src 'self' data:"];
+    : ["img-src 'self' data: blob: https://tile.openstreetmap.org"];
   return [...common, ...sources].join('; ');
 }

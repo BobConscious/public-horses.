@@ -1,0 +1,86 @@
+.quick-shift, .quick-venue { max-width: 54rem; margin-inline: auto; }
+.quick-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.quick-heading h2, .quick-heading h3 { margin: 0; }
+.quick-venues, .quick-form > section, .quick-form > fieldset { padding-block: var(--space-3); }
+.quick-form > section, .quick-form > fieldset { border-top: 1px solid var(--line); }
+.venue-cards {
+  display: grid;
+  grid-auto-columns: min(78vw, 15rem);
+  grid-auto-flow: column;
+  overflow-x: auto;
+  gap: var(--space-2);
+  padding: var(--space-1) 3px var(--space-2);
+  margin-block: var(--space-2);
+  scroll-snap-type: x proximity;
+}
+.venue-card {
+  text-align: start;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  padding: var(--space-2);
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 55px minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+  scroll-snap-align: start;
+  overflow-wrap: anywhere;
+}
+.venue-card[aria-pressed="true"], .quick-options .button[aria-pressed="true"], .quick-face .button[aria-pressed="true"] {
+  background: var(--sage);
+  border-color: var(--forest);
+}
+.venue-card img { width: 55px; height: 55px; object-fit: cover; border-radius: var(--radius-control); }
+.venue-card small { display: block; color: var(--muted); }
+.shift-dictation, .quick-options, .quick-fields, .quick-venue .venue-pin {
+  display: grid;
+  gap: var(--space-2);
+}
+.quick-mic { justify-self: start; min-height: 48px; touch-action: none; user-select: none; }
+.shift-dictation > .button { justify-self: start; }
+.quick-fields { margin-top: var(--space-3); }
+.quick-schedule { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: var(--space-2); }
+.quick-schedule .form-field, .quick-schedule input { min-width: 0; }
+.quick-extra summary, .venue-pin details summary { cursor: pointer; }
+.quick-extra[open] > * + * { margin-top: var(--space-2); }
+.quick-preview-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 28%);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  margin: var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--cream);
+  overflow-wrap: anywhere;
+}
+.quick-preview-content h4 { font-size: clamp(1.25rem, 3vw, 1.65rem); margin: 0; }
+.quick-preview-content p { margin: var(--space-1) 0; }
+.quick-preview-content p:empty { display: none; }
+.quick-preview-content img, .venue-doorway img {
+  width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+  border-radius: var(--radius-control);
+}
+.quick-stop { font-weight: 700; color: var(--forest); }
+.quick-greeting { display: grid; gap: var(--space-2); padding-bottom: var(--space-3); }
+.quick-face { display: grid; gap: var(--space-2); }
+.quick-face video[hidden] { display: none; }
+.venue-pin-map { min-height: 260px; background: var(--sage); border: 1px solid var(--line); border-radius: var(--radius-panel); z-index: 0; }
+.venue-pin > .button { justify-self: start; }
+.venue-doorway img { margin-top: var(--space-2); width: min(100%, 180px); }
+@media (max-width: 520px) {
+  .quick-schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick-schedule > :first-child { grid-column: 1 / -1; }
+  .quick-preview-content { grid-template-columns: minmax(0, 1fr); }
+  .quick-preview-content img { max-width: 180px; }
+}

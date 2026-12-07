@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Droplet, Leaf, LockKeyhole, Plus, Sprout } from 'lucide-react';
 import { fields } from '../shared/catalog.js';
+import { practiceQualities } from '../shared/practice.js';
 import { useApi } from './http.js';
 import { Button, Field } from './components/controls.jsx';
 import { ErrorNotice, kindName } from './ui.jsx';
 import { ServiceConfirmation } from './service-confirmation.jsx';
-import { SeedPhotoEditor, WateringPhotos } from './garden-photos.jsx';
+import { SeedPhotoEditor } from './garden-photos.jsx';
+import { PlantQuality, WateringPractice } from './garden-practice.jsx';
 import GardenWorld from './garden-world.jsx';
 import { gardenPlots } from './garden-world-layout.js';
 import './garden.css';
@@ -87,67 +89,6 @@ function Plot({ number, seed, selectedSeed, inspected, busy, onInspect, onPlant 
   );
 }
 
-function WateringPractice({ seed, busy, photosEnabled, onClose, onWater, onWatered }) {
-  const [gratitude, setGratitude] = useState(false);
-  const dialog = useRef(null);
-  const heading = useRef(null);
-  const saving = useRef(false);
-
-  useEffect(() => {
-    const panel = dialog.current;
-    panel.showModal();
-    return () => panel.close();
-  }, []);
-
-  useEffect(() => { heading.current?.focus(); }, [gratitude]);
-
-  function cancel(event) {
-    event.preventDefault();
-    if (busy) return;
-    dialog.current.close();
-    onClose();
-  }
-
-  async function water() {
-    if (saving.current) return;
-    saving.current = true;
-    const result = await onWater();
-    if (!dialog.current) return;
-    dialog.current.close();
-    onClose();
-    if (result?.waters > seed.waters) onWatered(result.plot);
-  }
-
-  return (
-    <dialog ref={dialog} className="garden-watering" aria-labelledby="garden-watering-title" onCancel={cancel}>
-      <p className="garden-watering__step"><Droplet size={16} aria-hidden="true" /> Watering · {gratitude ? '2 of 2' : '1 of 2'}</p>
-      <h2 id="garden-watering-title" ref={heading} tabIndex={-1}>{gratitude ? 'Practice gratitude' : 'Return to your intention'}</h2>
-      <div className="garden-watering__act">
-        <strong>{seed.projectTitle}</strong>
-        {seed.note && <p>{seed.note}</p>}
-        {photosEnabled && <WateringPhotos seedId={seed.id} />}
-      </div>
-      {gratitude ? (
-        <>
-          <p>Give thanks for what you and others brought to the work. Notice what your service made possible.</p>
-          <p>Carry that intention into your next act of service.</p>
-        </>
-      ) : (
-        <>
-          <p>Pause for a breath. Remember what you wanted to give through this act of service.</p>
-          <p>Recall who helped and what made the work possible. What do you want to cultivate next?</p>
-        </>
-      )}
-      <div className="form-actions garden-watering__actions">
-        {gratitude ? <Button onClick={water} disabled={busy}>{busy ? 'Watering…' : 'Water this seed'}</Button>
-          : <Button onClick={() => setGratitude(true)}>Continue to gratitude</Button>}
-        {gratitude && <Button variant="outline" onClick={() => setGratitude(false)} disabled={busy}>Back</Button>}
-        <Button variant="plain" onClick={cancel} disabled={busy}>Cancel</Button>
-      </div>
-    </dialog>
-  );
-}
-
 function PlantDetails({ seed, busy, photosEnabled, headingRef, onWater, onWatered, onHarvest }) {
   const [practicing, setPracticing] = useState(false);
   const [today, setToday] = useState(() => dayKey(Date.now()));
@@ -166,6 +107,7 @@ function PlantDetails({ seed, busy, photosEnabled, headingRef, onWater, onWatere
       </div>
       <p className="garden-plant-details__project">{seed.projectTitle}</p>
       <span className="garden-intention">{fieldLabel(seed.intention)}</span>
+      {seed.quality && <p className="garden-help">Cultivating {practiceQualities[seed.quality]?.label}</p>}
       {seed.confirmation?.status === 'confirmed' && <p className="garden-help">Organizer confirmed</p>}
       {seed.note && <p className="garden-reflection">{seed.note}</p>}
       <div className="garden-growth">
@@ -275,6 +217,10 @@ function JournalEntry({ seed, photosEnabled, onSave, onConfirmation }) {
           <dt>What you did</dt>
           <dd>{kindName(seed.type)}{seed.note && <p className="garden-reflection">{seed.note}</p>}</dd>
         </div>
+        {seed.quality && <div>
+          <dt>Quality you practiced</dt>
+          <dd>{practiceQualities[seed.quality]?.label}</dd>
+        </div>}
         {seed.reflection && <div>
           <dt>What you noticed later</dt>
           <dd className="garden-reflection">{seed.reflection}</dd>
@@ -331,6 +277,7 @@ function MemberGarden({ boardHref, photosEnabled }) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [selectedSeedId, setSelectedSeedId] = useState(null);
   const [inspectedId, setInspectedId] = useState(null);
+  const [plantTarget, setPlantTarget] = useState(null);
   const [status, setStatus] = useState('');
   const [actionError, setActionError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -342,6 +289,7 @@ function MemberGarden({ boardHref, photosEnabled }) {
   const plantHeading = useRef(null);
   const pouchHeading = useRef(null);
   const nextFocus = useRef(null);
+  const linkedSeedOpened = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -355,6 +303,21 @@ function MemberGarden({ boardHref, photosEnabled }) {
     );
     return () => { active = false; };
   }, [api, refreshKey]);
+
+  useEffect(() => {
+    if (!seeds || linkedSeedOpened.current) return;
+    linkedSeedOpened.current = true;
+    const id = new URLSearchParams(window.location.search).get('seed');
+    const linked = seeds.find((seed) => seed.id === id && !seed.harvestedAt);
+    if (!linked) return;
+    if (linked.plantedAt) {
+      nextFocus.current = 'plant';
+      setInspectedId(linked.id);
+    } else {
+      nextFocus.current = 'plot';
+      setSelectedSeedId(linked.id);
+    }
+  }, [seeds]);
 
   useEffect(() => {
     if (busy || !nextFocus.current) return;
@@ -393,6 +356,7 @@ function MemberGarden({ boardHref, photosEnabled }) {
   const selectedSeed = unplanted.find((seed) => seed.id === selectedSeedId);
   const inspected = planted.find((seed) => seed.id === inspectedId);
   const seedsByPlot = new Map(planted.map((seed) => [Number(seed.plot), seed]));
+  const reminders = seeds.filter((seed) => seed.waterReminder);
 
   async function saveObservation(seedId, reflection) {
     const { seed } = await api(`/garden/${encodeURIComponent(seedId)}/reflection`, { method: 'PATCH', body: { reflection } });
@@ -427,15 +391,22 @@ function MemberGarden({ boardHref, photosEnabled }) {
     }
   }
 
-  async function plant(number, fromWorld = false) {
+  function plant(number, fromWorld = false) {
     if (!selectedSeed) return;
-    const seed = await updateSeed(selectedSeed.id, 'plant', { plot: number }, `Seed planted in plot ${number}.`);
+    setPlantTarget({ number, fromWorld, id: selectedSeed.id, title: selectedSeed.projectTitle });
+  }
+
+  async function plantWithQuality(quality) {
+    const { number, fromWorld, id } = plantTarget;
+    const seed = await updateSeed(id, 'plant', { plot: number, quality }, `Seed planted in plot ${number}.`);
     if (seed) {
       openedFromWorld.current = fromWorld;
       nextFocus.current = 'plant';
+      setPlantTarget(null);
       setSelectedSeedId(null);
       setInspectedId(seed.id);
     }
+    return seed;
   }
 
   function pick(id) {
@@ -495,6 +466,13 @@ function MemberGarden({ boardHref, photosEnabled }) {
         </a>
         <a className="garden-text-link" href={boardHref}>Find a way to serve <ArrowRight size={15} aria-hidden="true" /></a>
       </div>
+      {reminders.length > 0 && <section className="garden-reminders" aria-label="Seeds ready for water">
+        <p>Take 15 seconds to recall one moment or person you helped.</p>
+        {reminders.map((seed) => <Button key={seed.id} variant="outline"
+          onClick={() => seed.plantedAt ? inspect(seed.id) : pick(seed.id)}>
+          {seed.plantedAt ? 'Tend' : 'Plant'} the seed from {seed.projectTitle}
+        </Button>)}
+      </section>}
       <div className="garden-layout">
         <section className="garden-beds" aria-labelledby="garden-beds-title">
           <header className="garden-beds__header">
@@ -533,7 +511,7 @@ function MemberGarden({ boardHref, photosEnabled }) {
             busy={busy}
             photosEnabled={photosEnabled}
             headingRef={plantHeading}
-            onWater={() => updateSeed(inspected.id, 'water', {}, 'Seed watered.')}
+            onWater={(quality) => updateSeed(inspected.id, 'water', { quality }, 'Seed watered.')}
             onWatered={showWatering}
             onHarvest={harvest}
           />}
@@ -547,6 +525,8 @@ function MemberGarden({ boardHref, photosEnabled }) {
           />
         </aside>
       </div>
+      {plantTarget && <PlantQuality title={plantTarget.title} busy={busy}
+        onClose={() => setPlantTarget(null)} onPlant={plantWithQuality} />}
       <ServiceJournal seeds={seeds} photosEnabled={photosEnabled} onSave={saveObservation} onConfirmation={updateConfirmation} />
     </>
   );

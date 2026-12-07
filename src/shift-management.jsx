@@ -2,16 +2,18 @@ import { useState } from 'react';
 import { serviceTime, shiftWindow } from '../shared/shifts.js';
 import { Button, Checkbox, Field, Notice } from './components/controls.jsx';
 import { downloadShiftText, ShiftStatus } from './components/shift-details.jsx';
+import { TapCheckout } from './components/tap-checkout.jsx';
 import { useApi } from './http.js';
 import { ErrorNotice, LoadState, useLoad } from './ui.jsx';
 import './shift-management.css';
 
-function ShiftReportForm({ project, path, roster, saved }) {
+function ShiftReportForm({ project, path, roster, saved, refresh }) {
   const api = useApi();
   const [report, setReport] = useState(saved);
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState(null);
+  const [minutesEdited, setMinutesEdited] = useState({});
   const organization = project.profile.kind === 'organization';
   const attendees = roster.filter(({ confirmed }) => confirmed);
 
@@ -25,9 +27,13 @@ function ShiftReportForm({ project, path, roster, saved }) {
     try {
       const result = await api(path + '/report', { method: 'PUT', body: {
         version: report?.version ?? 0, outcome: form.get('outcome'), visible: form.has('visible'),
-        attendance: attendees.map(({ id }) => ({ id, minutes: Number(form.get(id)) })),
+        attendance: attendees.map(({ id, minutes }) => ({
+          id, minutes: Number(form.get(id)), previousMinutes: minutesEdited[id] ? minutesEdited[id].prior : minutes,
+        })),
       } });
       setReport(result.report);
+      setMinutesEdited({});
+      refresh();
       setFeedback(result.report.visible ? 'Report saved and shared in the organization garden.' : 'Private report saved.');
     } catch (failure) {
       setError(failure);
@@ -58,7 +64,14 @@ function ShiftReportForm({ project, path, roster, saved }) {
         <p className="field-hint">Enter whole minutes. Leave the field empty if someone did not attend.</p>
         <div className="form-columns">
           {attendees.map((offer) => <Field key={offer.id} label={`Minutes for ${offer.name}`}
-            name={offer.id} type="number" min={0} max={1440} defaultValue={offer.minutes || undefined} />)}
+            name={offer.id} type="number" min={0} max={1440}
+            value={minutesEdited[offer.id]?.value ?? offer.minutes ?? ''}
+            onChange={(event) => {
+              const value = event.target.value;
+              setMinutesEdited((edits) => ({ ...edits, [offer.id]: {
+                value, prior: edits[offer.id] ? edits[offer.id].prior : offer.minutes,
+              } }));
+            }} />)}
         </div>
       </fieldset> : <p className="field-hint">No volunteers had a confirmed place.</p>}
       <Field name="outcome" label="What did the group accomplish?" as="textarea" required rows={3} maxLength={360}
@@ -88,21 +101,27 @@ function ShiftReportForm({ project, path, roster, saved }) {
 function ShiftManagement({ project }) {
   const api = useApi();
   const path = `/mine/projects/${encodeURIComponent(project.id)}/shift`;
-  const load = useLoad(path);
-  const [newPlaces, setNewPlaces] = useState([]);
+  const load = useLoad(path, { pollMs: 2500 });
+  const [openCheckout, setOpenCheckout] = useState(null);
   const [pending, setPending] = useState(null);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState(null);
 
-  async function confirm(offer) {
+  async function act(offer, action) {
     if (pending) return;
     setPending(offer.id);
     setError(null);
     setFeedback('');
     try {
-      await api(path + `/places/${encodeURIComponent(offer.id)}`, { method: 'PUT' });
-      setNewPlaces((ids) => [...ids, offer.id]);
-      setFeedback(`Place confirmed for ${offer.name}.`);
+      const place = path + `/places/${encodeURIComponent(offer.id)}`;
+      if (action === 'prepare') {
+        const { checkout } = await api(place + '/checkout', { method: 'POST' });
+        setOpenCheckout(checkout?.verified ? null : offer.id);
+      } else {
+        await api(action === 'verify' ? place + '/checkout' : place, { method: 'PUT' });
+        setFeedback(action === 'verify' ? `Service confirmed for ${offer.name}.` : `Place confirmed for ${offer.name}.`);
+      }
+      load.refresh();
     } catch (failure) {
       setError(failure);
     } finally {
@@ -111,38 +130,58 @@ function ShiftManagement({ project }) {
   }
 
   function refresh() {
-    setNewPlaces([]);
     setFeedback('');
     setError(null);
     load.reload();
   }
 
   if (!load.data) return <LoadState state={load} />;
-  const { ended, roster, report, nextCrewShift } = load.data;
+  const { ended, roster, report, nextCrewShift, canCheckout } = load.data;
+  const arrivals = roster.filter((offer) => offer.arrivedAt && offer.minutes === null);
   return <div className="shift-management">
     <div className="form-actions">
       <Button variant="outline" disabled={Boolean(pending)} onClick={refresh}>Refresh roster</Button>
     </div>
+    <div aria-live="polite" aria-atomic="true">
+      {arrivals.length > 0 && <p className="shift-arrival-notice"><strong>Arrived</strong> {arrivals.map((offer) => offer.name).join(', ')}</p>}
+    </div>
     {roster.length ? <ul className="volunteer-offer-list">
       {roster.map((offer) => {
-        const confirmed = offer.confirmed || newPlaces.includes(offer.id);
-        return <li key={offer.id}>
+        const confirmed = offer.confirmed;
+        const hasCheckout = openCheckout === offer.id && offer.checkout?.id;
+        return <li key={offer.id} className="shift-roster-row">
           <div>
             <strong>{offer.name}</strong>
-            <p><a href={`mailto:${encodeURIComponent(offer.email).replace('%40', '@')}`}>{offer.email}</a></p>
+            {offer.phone ? <p><a href={`tel:${offer.phone.replace(/[^+\d]/gu, '')}`}>{offer.phone}</a></p>
+              : offer.email && <p><a href={`mailto:${encodeURIComponent(offer.email).replace('%40', '@')}`}>{offer.email}</a></p>}
             {offer.note && <p>{offer.note}</p>}
-            <ShiftStatus status={confirmed ? 'confirmed' : ended ? 'unconfirmed' : 'pending'} />
+            {offer.buddyName ? <p>Paired with {offer.buddyName}.</p> : offer.pairRequested && <p>Asked for a welcome buddy.</p>}
+            <ShiftStatus status={offer.minutes > 0 ? 'attended' : offer.minutes === 0 ? 'absent'
+              : confirmed ? 'confirmed' : ended ? 'unconfirmed' : 'pending'} />
+            {offer.arrivedAt && offer.minutes === null && <span className="shift-status shift-arrived">Arrived</span>}
           </div>
           {!ended && !confirmed && <Button variant="outline" disabled={Boolean(pending)}
-            aria-label={`Confirm place for ${offer.name}`} onClick={() => confirm(offer)}>
+            aria-label={`Confirm place for ${offer.name}`} onClick={() => act(offer, 'place')}>
             {pending === offer.id ? 'Confirming…' : 'Confirm place'}
           </Button>}
+          {canCheckout && confirmed && offer.minutes === null && <div className="shift-roster-actions">
+            <div className="form-actions">
+              <Button onClick={() => act(offer, 'verify')} aria-label={`Confirm service for ${offer.name}`}
+                disabled={Boolean(pending)}>Confirm service</Button>
+              {offer.arrivedAt && (!hasCheckout || offer.checkout.needsRestart) &&
+                <Button variant="outline" aria-label={`Tap phones with ${offer.name}`}
+                  onClick={() => act(offer, 'prepare')} disabled={Boolean(pending)}>Tap phones</Button>}
+            </div>
+            {hasCheckout && <TapCheckout key={offer.checkout.id} checkout={offer.checkout}
+              path={path + `/places/${encodeURIComponent(offer.id)}/checkout/tap`} host onRefresh={load.refresh} />}
+          </div>}
         </li>;
       })}
     </ul> : <p>No volunteers have requested a place.</p>}
     <ErrorNotice error={error} />
+    <ErrorNotice error={load.error} />
     {feedback && <Notice>{feedback}</Notice>}
-    {ended ? <ShiftReportForm project={project} path={path} roster={roster} saved={report} />
+    {ended ? <ShiftReportForm project={project} path={path} roster={roster} saved={report} refresh={load.refresh} />
       : <p className="field-hint">After the shift ends, record attendance and what the group accomplished.</p>}
     {nextCrewShift && <p className="shift-next">Next shift with this crew · <a href={`/projects/${encodeURIComponent(nextCrewShift.slug)}`}>
       {nextCrewShift.title}

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { fields, supportKinds } from '../shared/catalog.js';
 import { matchOpportunities, serviceModes } from '../shared/volunteering.js';
-import { serviceTime, shiftWindow } from '../shared/shifts.js';
+import { shiftWindow } from '../shared/shifts.js';
 import { signInLink } from './auth.jsx';
 import { Button, Checkbox, Field, Notice } from './components/controls.jsx';
 import { PlacePicker } from './components/place-picker.jsx';
 import { ProjectCard } from './components/listings.jsx';
-import { downloadShiftText, ShiftStatus } from './components/shift-details.jsx';
+import { HoursReceipt, ShiftStatus } from './components/shift-details.jsx';
 import { useApi } from './http.js';
 import { ErrorNotice, LoadState, dateLabel, kindName, useLoad } from './ui.jsx';
 import './volunteering.css';
@@ -82,27 +82,6 @@ function VolunteerProfileEditor({ profile, onSaved, onCancel }) {
       </div>
     </form>
   );
-}
-
-function HoursReceipt({ offer }) {
-  const { shift } = offer;
-  function download() {
-    downloadShiftText(offer.projectSlug, 'service-hours', [
-      'Public Horses | Organizer-confirmed service',
-      offer.projectTitle,
-      offer.name,
-      shift.organizer,
-      shift.location,
-      shiftWindow(shift),
-      `Time served: ${serviceTime(shift.verifiedMinutes)} (${shift.verifiedMinutes} minutes)`,
-      `Organizer record updated: ${dateLabel(shift.recordedAt.slice(0, 10))}`,
-      new URL(`/projects/${encodeURIComponent(offer.projectSlug)}`, window.location.origin).href,
-    ]);
-  }
-  return <div className="shift-receipt">
-    <p><strong>{serviceTime(shift.verifiedMinutes)} verified</strong> · {shift.organizer}</p>
-    <Button variant="outline" onClick={download}>Download hours receipt</Button>
-  </div>;
 }
 
 function SentOffers({ offers, onWithdraw }) {

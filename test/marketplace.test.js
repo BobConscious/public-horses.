@@ -45,11 +45,12 @@ async function running(t, { demo = false } = {}) {
   const base = 'http://127.0.0.1:' + server.address().port + '/api';
   function client() {
     let cookie;
-    return async (path, { method = 'GET', body, expect = 200, origin } = {}) => {
+    return async (path, { method = 'GET', body, expect = 200, origin, cookieOverride } = {}) => {
+      const requestCookie = cookieOverride ?? cookie;
       const response = await fetch(base + path, {
         method,
         headers: {
-          ...(cookie ? { Cookie: cookie } : {}),
+          ...(requestCookie ? { Cookie: requestCookie } : {}),
           ...(origin ? { Origin: origin } : {}),
           ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
@@ -597,12 +598,20 @@ test('volunteer options explain fit and a listing owner receives only the shared
 const crewShift = {
   startLocal: '2027-01-08T10:00', endLocal: '2027-01-08T11:00',
   timeZone: 'America/New_York', bring: 'A water bottle', crew: 'Welcome crew',
+  welcome: {
+    entrance: 'Park on Oak Street and meet at the green side gate.',
+    wear: 'Closed shoes', experience: 'beginner', hostName: 'Maya', hostNote: 'I’ll have a green vest.',
+    capacity: 4,
+  },
 };
+const shiftPhoto = await sharp({ create: { width: 48, height: 48, channels: 3, background: '#234533' } }).webp().toBuffer();
 const shiftRequest = {
   ...request, title: 'Set up the practice room', listingType: 'event', shift: crewShift,
+  socialEnergy: 'parallel', image: { data: shiftPhoto.toString('base64'), alt: 'Greeter photo test fixture' },
   needs: [request.needs[1], { type: 'skills', detail: 'Help new guests find their seats.', url: 'https://example.org/service' }],
 };
 const shiftReply = (name) => ({ name, email: name.toLowerCase() + '@example.org' });
+const shiftJoin = (name, buddy) => ({ method: 'POST', body: { name, phone: '717-555-0101', ...(buddy && { buddy }) }, expect: 201 });
 
 test('one shift signup feeds private receipts, a versioned report, and one public plot', async (t) => {
   const { client, store, setTime } = await running(t);
@@ -627,7 +636,6 @@ test('one shift signup feeds private receipts, a versioned report, and one publi
   const listing = '/projects/' + first.slug;
   const privatePath = '/mine/projects/' + first.id + '/shift';
   const garden = '/profiles/' + profile.slug;
-  const submitOffer = (name) => ({ method: 'POST', body: shiftReply(name), expect: 201 });
   const publiclyListed = (await guest(listing)).data.project;
   assert.equal(publiclyListed.shift.startsAt, '2027-01-08T15:00:00.000Z');
   assert.equal(publiclyListed.shift.endsAt, '2027-01-08T16:00:00.000Z');
@@ -635,15 +643,15 @@ test('one shift signup feeds private receipts, a versioned report, and one publi
   assert.equal(publiclyListed.effortMinutes, 60);
   assert.equal(publiclyListed.nextCrewShift, null);
 
-  const [sent, retry] = await Promise.all([volunteer(listing + '/offers/time', submitOffer('Mira')),
-    volunteer(listing + '/offers/skills', submitOffer('Mira'))]);
-  const offer = sent.data.offer;
-  assert.equal(retry.data.offer.id, offer.id);
-  assert.equal(offer.shift.status, 'pending');
-  assert.equal(offer.shift.verifiedMinutes, null);
-  const missing = (await noShow(listing + '/offers/time', submitOffer('Sam'))).data.offer;
-  const pending = (await waiting(listing + '/offers/time', submitOffer('Ari'))).data.offer;
-  const unrelated = (await volunteer('/projects/' + next.slug + '/offers/time', submitOffer('Mira'))).data.offer;
+  const [sent, retry] = await Promise.all([volunteer(listing + '/shift/join', shiftJoin('Mira')),
+    volunteer(listing + '/shift/join', shiftJoin('Mira'))]);
+  const offer = sent.data.pass;
+  assert.equal(retry.data.pass.id, offer.id);
+  assert.equal(offer.status, 'pending');
+  assert.equal(offer.minutes, null);
+  const missing = (await noShow(listing + '/shift/join', shiftJoin('Sam'))).data.pass;
+  const pending = (await waiting(listing + '/shift/join', shiftJoin('Ari'))).data.pass;
+  const unrelated = (await volunteer('/projects/' + next.slug + '/shift/join', shiftJoin('Mira'))).data.pass;
   const place = privatePath + '/places/' + offer.id;
   const roster = (await owner(privatePath)).data;
   assert.equal(roster.roster.length, 3);
@@ -672,7 +680,7 @@ test('one shift signup feeds private receipts, a versioned report, and one publi
   setTime('2027-01-08T15:00:00Z');
   assert.equal((await guest(listing)).data.project.open, false);
   assert.ok(!(await guest('/projects')).data.projects.some(({ id }) => id === first.id));
-  await foreign(listing + '/offers/time', { ...submitOffer('Other'), expect: 409 });
+  await foreign(listing + '/shift/join', { ...shiftJoin('Other'), expect: 409 });
   await volunteer('/mine/volunteer/offers/' + offer.id, { method: 'DELETE', expect: 409 });
   await saveReport(owner, input, 409);
   setTime('2027-01-08T16:00:00Z');
@@ -754,6 +762,182 @@ test('scheduled shifts enforce local time and preserve the exact approved window
   });
   setTime('2027-01-08T07:45:00Z');
   await reviewer('/review/' + late.id, { method: 'POST', body: { version: queued.version, decision: 'publish' }, expect: 409 });
+});
+
+test('guest signup is private and a buddy link holds one place on the exact shift', async (t) => {
+  const { client, store, setTime } = await running(t);
+  const [owner, reviewer, guest, friend, other, visitor] = Array.from({ length: 6 }, client);
+  await signup(owner, 'Organizer');
+  store.setReviewer(await signup(reviewer, 'Reviewer'));
+  const draftOnly = { ...shiftRequest, image: undefined };
+  const { data: { project: draft } } = await owner('/projects', { method: 'POST', body: draftOnly, expect: 201 });
+  await owner('/mine/projects/' + draft.id + '/submit', {
+    method: 'POST', body: { version: draft.version }, expect: 409,
+  });
+  const shift = await publishListing(owner, reviewer, {
+    ...shiftRequest, shift: { ...crewShift, welcome: { ...crewShift.welcome, capacity: 2 } },
+  });
+  const next = await publishListing(owner, reviewer, { ...shiftRequest, title: 'Set up the next class',
+    shift: { ...crewShift, startLocal: '2027-01-09T10:00', endLocal: '2027-01-09T11:00' },
+  });
+  const joinPath = '/projects/' + shift.slug + '/shift/join';
+  const init = { method: 'POST' };
+  await visitor(joinPath, { ...shiftJoin('Unknown'), cookieOverride: 'ph_shift_pass=' + 'a'.repeat(64), expect: 401 });
+  const { response } = await guest('/shifts/pass', init);
+  assert.match(response.headers.get('set-cookie'), /^ph_shift_pass=\w{64};.*HttpOnly; SameSite=Lax/u);
+  await guest('/projects/' + draft.slug + '/shift/join', { ...shiftJoin('Sam'), expect: 404 });
+  const [joined, retry] = await Promise.all([guest(joinPath, shiftJoin('Sam')), guest(joinPath, shiftJoin('Sam'))]);
+  const pass = joined.data.pass;
+  assert.equal(retry.data.pass.id, pass.id);
+  await guest('/shifts/pass', init);
+  assert.equal((await guest('/session')).data.user, null);
+  assert.equal((await guest('/shifts')).data.passes[0].status, 'pending');
+  await guest('/mine/projects', { expect: 401 });
+  await guest('/review', { expect: 401 });
+  assert.deepEqual((await guest('/garden')).data.seeds, []);
+  await visitor('/garden', { expect: 401 });
+  const shiftPath = '/mine/projects/' + shift.id + '/shift';
+  const { data: { roster } } = await owner(shiftPath);
+  assert.equal(roster.length, 1);
+  assert.equal(roster[0].phone, shiftJoin('Sam').body.phone);
+  const publicResponse = (await visitor('/projects/' + shift.slug)).data.project;
+  assert.equal(publicResponse.shift.welcome.hostName, 'Maya');
+  assert.equal(publicResponse.socialEnergy, 'parallel');
+  assert.doesNotMatch(JSON.stringify(publicResponse), /717-555-0101|"name":"Sam"/u);
+  assert.doesNotMatch(JSON.stringify(pass), /717-555-0101/u);
+  const buddyPath = '/shifts/' + pass.id + '/buddy';
+  const reserve = (value) => ({ method: 'PUT', body: { reserve: value } });
+  const hold = (await guest(buddyPath, reserve(true))).data.pass.buddy;
+  assert.equal((await guest(buddyPath, reserve(true))).data.pass.buddy.token, hold.token);
+  await Promise.all([friend('/shifts/pass', init), other('/shifts/pass', init)]);
+  await friend(joinPath, { ...shiftJoin('Lee'), expect: 409 });
+  await friend('/projects/' + next.slug + '/shift/join', { ...shiftJoin('Lee', hold.token), expect: 409 });
+  await friend('/shifts/' + pass.id + '/arrival', { method: 'PUT', expect: 401 });
+  await guest(buddyPath, reserve(false));
+  await friend(joinPath, { ...shiftJoin('Lee', hold.token), expect: 409 });
+  const newHold = (await guest(buddyPath, reserve(true))).data.pass.buddy;
+  const claims = await Promise.all([friend(joinPath, { ...shiftJoin('Lee', newHold.token), expect: 0 }),
+    other(joinPath, { ...shiftJoin('Ari', newHold.token), expect: 0 })]);
+  assert.deepEqual(claims.map(({ response: claim }) => claim.status).sort(), [201, 409]);
+  assert.equal((await owner(shiftPath)).data.roster.length, 2);
+  assert.equal((await guest('/shifts')).data.passes[0].buddy.claimed, true);
+  const winner = claims.findIndex(({ response: claim }) => claim.ok);
+  const winningPass = claims[winner].data.pass;
+  await [friend, other][winner]('/shifts/' + winningPass.id, { method: 'DELETE' });
+  await [other, friend][winner](joinPath, { ...shiftJoin('Other', newHold.token), expect: 409 });
+  assert.equal((await owner(shiftPath)).data.roster.length, 1);
+  await owner(shiftPath + '/places/' + pass.id, { method: 'PUT' });
+  assert.equal((await guest('/shifts')).data.passes[0].status, 'confirmed');
+  const nextPass = (await guest('/projects/' + next.slug + '/shift/join', shiftJoin('Sam'))).data.pass;
+  const expiring = (await guest('/shifts/' + nextPass.id + '/buddy', reserve(true))).data.pass.buddy;
+  setTime('2027-01-09T15:00:00Z');
+  await friend('/shifts/pass', init);
+  await friend('/projects/' + next.slug + '/shift/join', { ...shiftJoin('Lee', expiring.token), expect: 409 });
+});
+
+test('check-in, pairing, two-phone checkout and the host fallback lead to private verified seeds', async (t) => {
+  const { client, store, setTime } = await running(t);
+  const [owner, otherOwner, reviewer, regular, newcomer, friend] = Array.from({ length: 6 }, client);
+  await signup(owner, 'Organizer');
+  await signup(otherOwner, 'OtherOrganizer');
+  store.setReviewer(await signup(reviewer, 'Reviewer'));
+  await signup(regular, 'Returning');
+  const prior = await publishListing(owner, reviewer, { ...shiftRequest, title: 'Early practice shift',
+    shift: { ...crewShift, startLocal: '2027-01-08T08:00', endLocal: '2027-01-08T09:00' },
+  });
+  const main = await publishListing(owner, reviewer, { ...shiftRequest, title: 'Morning practice shift' });
+  const pathFor = (project) => '/mine/projects/' + project.id + '/shift';
+  const placeFor = (project, pass) => pathFor(project) + '/places/' + pass.id;
+  const join = (actor, project, name) => actor('/projects/' + project.slug + '/shift/join', shiftJoin(name))
+    .then(({ data }) => data.pass);
+  const confirm = { method: 'PUT' };
+  const priorPass = await join(regular, prior, 'Returning');
+  await owner(placeFor(prior, priorPass), confirm);
+  setTime('2027-01-08T14:00:00Z');
+  await owner(placeFor(prior, priorPass) + '/checkout', confirm);
+  await Promise.all([newcomer('/shifts/pass', { method: 'POST' }), friend('/shifts/pass', { method: 'POST' })]);
+  const [regularPass, pass, friendPass] = await Promise.all([
+    join(regular, main, 'Returning'), join(newcomer, main, 'Sam'), join(friend, main, 'Lee'),
+  ]);
+  const shiftPath = pathFor(main);
+  const place = placeFor(main, pass);
+  const self = '/shifts/' + pass.id;
+  await newcomer(self + '/arrival', { ...confirm, expect: 409 });
+  await newcomer(self + '/pair', { ...confirm, body: { preference: 'welcome' }, expect: 409 });
+  await newcomer(self + '/pair', { ...confirm, body: { preference: 'pair' } });
+  await regular('/shifts/' + regularPass.id + '/pair', { ...confirm, body: { preference: 'welcome' } });
+  await owner(place, confirm);
+  await owner(placeFor(main, friendPass), confirm);
+  await owner(placeFor(main, regularPass), confirm);
+  assert.equal((await newcomer('/shifts')).data.passes[0].buddyName, 'Returning');
+  assert.equal((await regular('/shifts')).data.passes[0].buddyName, 'Sam');
+  setTime('2027-01-08T14:50:00Z');
+  await newcomer(self + '/arrival', confirm);
+  setTime('2027-01-08T15:05:00Z');
+  await newcomer(self + '/arrival', confirm);
+  await friend('/shifts/' + friendPass.id + '/arrival', confirm);
+  assert.equal((await owner(shiftPath)).data.roster.find(({ id }) => id === pass.id).arrivedAt, '2027-01-08T14:50:00.000Z');
+  await otherOwner(place + '/checkout', { ...confirm, expect: 404 });
+  await newcomer(place + '/checkout', { ...confirm, expect: 401 });
+  const prepare = { method: 'POST' };
+  const sendTap = (checkoutId) => ({ method: 'POST', body: { checkoutId } });
+  setTime('2027-01-08T15:59:40Z');
+  const expired = (await owner(place + '/checkout', prepare)).data.checkout.id;
+  await owner(place + '/checkout/tap', sendTap(expired));
+  setTime('2027-01-08T15:59:49Z');
+  await newcomer(self + '/checkout/tap', { ...sendTap(expired), expect: 409 });
+  const fresh = (await owner(place + '/checkout', prepare)).data.checkout.id;
+  assert.notEqual(fresh, expired);
+  await friend(self + '/checkout/tap', { ...sendTap(fresh), expect: 404 });
+  await newcomer(self + '/checkout/tap', { ...sendTap(expired), expect: 409 });
+  await newcomer(self + '/checkout/tap', sendTap(fresh));
+  await newcomer(self + '/checkout/tap', sendTap(fresh));
+  assert.equal((await newcomer('/shifts')).data.passes[0].minutes, null);
+  assert.deepEqual((await newcomer('/garden')).data.seeds, []);
+  setTime('2027-01-08T15:59:56Z');
+  assert.equal((await owner(place + '/checkout/tap', sendTap(fresh))).data.checkout.verified, true);
+  await owner(place + '/checkout/tap', sendTap(fresh));
+  await owner(place + '/checkout', confirm);
+  const done = (await newcomer('/shifts')).data.passes[0];
+  assert.equal(done.minutes, 59);
+  assert.ok(done.recordedAt);
+  const seed = (await newcomer('/garden')).data.seeds[0];
+  assert.equal(seed.id, done.seedId);
+  assert.equal(seed.confirmation.status, 'confirmed');
+  assert.equal(seed.waterReminder, false);
+  const friendPlace = placeFor(main, friendPass);
+  const friendAttempt = (await owner(friendPlace + '/checkout', prepare)).data.checkout.id;
+  setTime('2027-01-08T16:02:10Z');
+  await owner(friendPlace + '/checkout/tap', { ...sendTap(friendAttempt), expect: 409 });
+  await owner(friendPlace + '/checkout', confirm);
+  assert.equal((await friend('/shifts')).data.passes[0].minutes, 55);
+  assert.equal((await friend('/garden')).data.seeds.length, 1);
+  await friend('/garden/' + seed.id + '/water', { method: 'POST', body: {}, expect: 404 });
+
+  setTime('2027-01-11T15:59:55Z');
+  assert.equal((await newcomer('/garden')).data.seeds[0].waterReminder, false);
+  setTime('2027-01-11T15:59:56Z');
+  assert.equal((await newcomer('/garden')).data.seeds[0].waterReminder, true);
+  assert.equal((await newcomer('/shifts')).data.passes[0].waterReminder, true);
+  await newcomer('/garden/' + seed.id + '/plant', { method: 'POST', body: { plot: 1 } });
+  await newcomer('/garden/' + seed.id + '/water', { method: 'POST', body: {} });
+  await newcomer('/garden/' + seed.id + '/reflection', { method: 'PATCH', body: { reflection: 'I helped Maya.' } });
+  assert.equal((await newcomer('/shifts')).data.passes[0].waterReminder, false);
+  const report = { version: 0, visible: false, outcome: 'Set out mats.',
+    attendance: [{ id: pass.id, minutes: 0, previousMinutes: 59 },
+      { id: friendPass.id, minutes: 55, previousMinutes: 55 },
+      { id: regularPass.id, minutes: 0, previousMinutes: null }],
+  };
+  await owner(shiftPath + '/report', { method: 'PUT', body: { ...report, attendance: [
+    { ...report.attendance[0], previousMinutes: null }, ...report.attendance.slice(1),
+  ] }, expect: 409 });
+  await owner(shiftPath + '/report', { method: 'PUT', body: report });
+  const corrected = (await newcomer('/shifts')).data.passes[0];
+  assert.equal(corrected.status, 'absent');
+  const { seeds } = (await newcomer('/garden')).data;
+  assert.equal(seeds.length, 1);
+  assert.equal(seeds[0].confirmation, null);
+  assert.equal(seeds[0].reflection, 'I helped Maya.');
 });
 
 test('expired requests allow past service without confirming fulfillment or exposing help links', async (t) => {
@@ -975,7 +1159,8 @@ test('legacy offers survive the shift migration and shift reports survive a rest
     const volunteer = store.createAccount('Mira', 'mira@example.org', 'disabled').id;
     const profile = store.createProfile(owner, { kind: 'organization', name: 'Example Yoga Circle' });
     const publish = (input) => {
-      const draft = store.createProject(owner, { ...input, profileId: profile.id });
+      const draft = store.createProject(owner, { ...input, profileId: profile.id },
+        input.shift ? { alt: shiftRequest.image.alt, bytes: shiftPhoto } : undefined);
       const submitted = store.submitProject(owner, draft.id, draft.version);
       return store.reviewProject(reviewer, draft.id, { version: submitted.version, decision: 'publish' });
     };
@@ -986,7 +1171,9 @@ test('legacy offers survive the shift migration and shift reports survive a rest
     store = null;
     const older = new DatabaseSync(path);
     try {
-      older.exec(`DROP TABLE shift_reports; DROP TABLE project_shifts;
+      older.exec(`DROP TABLE shift_pairs; DROP TABLE shift_buddy_links; DROP TABLE shift_checkins;
+        DROP TABLE shift_guests; DROP TABLE shift_welcomes; DROP TABLE shift_reports; DROP TABLE project_shifts;
+        ALTER TABLE projects DROP COLUMN social_energy;
         ALTER TABLE volunteer_offers DROP COLUMN served_minutes; ALTER TABLE volunteer_offers DROP COLUMN confirmed_at;`);
     } finally {
       older.close();
@@ -994,7 +1181,10 @@ test('legacy offers survive the shift migration and shift reports survive a rest
     store = createStore(path, { clock });
     assert.deepEqual(store.listVolunteerOffers(volunteer), [oldOffer]);
     const current = publish(shiftRequest);
-    const offer = store.sendVolunteerOffer(volunteer, current.slug, 'time', shiftReply('Mira'));
+    const offer = store.shifts.passes.join(volunteer, null, current.slug, shiftJoin('Mira').body);
+    const guestHash = 'test-guest-pass-hash';
+    store.shifts.passes.issue(guestHash);
+    const guestPass = store.shifts.passes.join(null, guestHash, current.slug, shiftJoin('Sam').body);
     store.shifts.confirmPlace(owner, current.id, offer.id);
     time = Date.parse('2027-01-08T16:00:00Z');
     const report = store.shifts.saveReport(owner, current.id, {
@@ -1004,6 +1194,8 @@ test('legacy offers survive the shift migration and shift reports survive a rest
     store = null;
     store = createStore(path, { clock });
     assert.deepEqual(store.shifts.forListing(owner, current.id).report, report);
+    const guest = store.shifts.passes.activePass(guestHash);
+    assert.equal(store.shifts.passes.list(guest.id, current.slug)[0].id, guestPass.id);
     const offers = store.listVolunteerOffers(volunteer);
     assert.deepEqual(offers.find(({ id }) => id === oldOffer.id), oldOffer);
     assert.equal(offers.find(({ id }) => id === offer.id).shift.verifiedMinutes, 52);

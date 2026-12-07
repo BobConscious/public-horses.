@@ -1,0 +1,43 @@
+.venue-arrival {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 34%);
+  align-items: start;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 42rem;
+  margin-block: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+}
+.venue-arrival h2 { font-size: 1.35rem; margin: 0 0 var(--space-2); }
+.venue-arrival p { margin: var(--space-2) 0; }
+.venue-arrival .button { margin-top: var(--space-2); }
+.venue-arrival > img {
+  width: 100%;
+  height: auto;
+  max-height: 185px;
+  border-radius: var(--radius-control);
+  object-fit: contain;
+  background: var(--cream);
+}
+.greeter-clip {
+  display: block;
+  width: min(100%, 220px);
+  max-height: 260px;
+  border-radius: var(--radius-control);
+  background: var(--ink);
+}
+.shift-greeter--video { flex-wrap: wrap; }
+.greeter-portrait {
+  display: block;
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-control);
+  object-fit: cover;
+}
+@media (max-width: 460px) {
+  .venue-arrival { grid-template-columns: 1fr; }
+  .venue-arrival > img { max-height: 210px; }
+}

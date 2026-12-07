@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS projects (
   volunteer_fit TEXT NOT NULL DEFAULT '',
   completion TEXT NOT NULL DEFAULT '',
   service_mode TEXT NOT NULL DEFAULT '' CHECK (service_mode IN ('', 'local', 'online')),
+  social_energy TEXT NOT NULL DEFAULT '' CHECK (social_energy IN ('', 'quiet', 'parallel', 'group')),
   effort_minutes INTEGER CHECK (effort_minutes > 0),
   accepts_offers INTEGER NOT NULL DEFAULT 0 CHECK (accepts_offers IN (0, 1)),
   field TEXT NOT NULL CHECK (field IN ('nourishment', 'health', 'relationships',
@@ -113,6 +114,13 @@ CREATE TABLE IF NOT EXISTS organization_garden_plots (
   UNIQUE (project_id, event_date, start_time)
 ) STRICT;
 
+CREATE TABLE IF NOT EXISTS practice_invitations (
+  profile_id TEXT PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+  details TEXT NOT NULL,
+  visible INTEGER NOT NULL CHECK (visible IN (0, 1)),
+  version INTEGER NOT NULL CHECK (version > 0)
+) STRICT;
+
 CREATE TABLE IF NOT EXISTS project_places (
   project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
   place_id TEXT NOT NULL CHECK (length(place_id) BETWEEN 1 AND 128)
@@ -135,6 +143,38 @@ CREATE TABLE IF NOT EXISTS shift_reports (
   visible INTEGER NOT NULL CHECK (visible IN (0, 1)),
   version INTEGER NOT NULL CHECK (version >= 1),
   recorded_at TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS shift_welcomes (
+  project_id TEXT PRIMARY KEY REFERENCES project_shifts(project_id) ON DELETE CASCADE,
+  details TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS venue_media (
+  id TEXT PRIMARY KEY NOT NULL,
+  owner_id TEXT NOT NULL REFERENCES members(id),
+  content_type TEXT NOT NULL CHECK (content_type IN ('image/webp', 'video/mp4', 'video/webm')),
+  alt TEXT NOT NULL,
+  bytes BLOB NOT NULL CHECK (length(bytes) > 0)
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS venues (
+  id TEXT PRIMARY KEY NOT NULL,
+  owner_id TEXT NOT NULL REFERENCES members(id),
+  profile_id TEXT NOT NULL REFERENCES profiles(id),
+  version INTEGER NOT NULL CHECK (version > 0),
+  details TEXT NOT NULL
+) STRICT;
+CREATE INDEX IF NOT EXISTS venues_by_owner ON venues(owner_id, id);
+
+CREATE TABLE IF NOT EXISTS shift_venues (
+  project_id TEXT PRIMARY KEY NOT NULL REFERENCES project_shifts(project_id) ON DELETE CASCADE,
+  owner_id TEXT NOT NULL REFERENCES members(id),
+  venue_id TEXT NOT NULL REFERENCES venues(id),
+  request_id TEXT NOT NULL,
+  request_hash TEXT NOT NULL,
+  details TEXT NOT NULL,
+  UNIQUE (owner_id, request_id)
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS project_images (
@@ -188,6 +228,7 @@ CREATE TABLE IF NOT EXISTS seeds (
     'livelihood', 'happiness', 'partnership')),
   note TEXT NOT NULL,
   reflection TEXT NOT NULL DEFAULT '',
+  quality TEXT NOT NULL DEFAULT '' CHECK (quality IN ('', 'generosity', 'patience', 'steadiness', 'non-harm')),
   created_at TEXT NOT NULL,
   planted_at TEXT,
   watered_at TEXT,
@@ -202,6 +243,43 @@ CREATE TABLE IF NOT EXISTS seeds (
 CREATE UNIQUE INDEX IF NOT EXISTS seed_plot ON seeds(member_id, plot) WHERE plot IS NOT NULL;
 CREATE INDEX IF NOT EXISTS member_garden ON seeds(member_id, created_at);
 CREATE INDEX IF NOT EXISTS project_seeds ON seeds(project_id);
+
+CREATE TABLE IF NOT EXISTS shift_guests (
+  token_hash TEXT PRIMARY KEY NOT NULL,
+  member_id TEXT UNIQUE REFERENCES members(id) ON DELETE CASCADE,
+  valid_until INTEGER NOT NULL
+) STRICT;
+CREATE INDEX IF NOT EXISTS unclaimed_shift_passes ON shift_guests(valid_until) WHERE member_id IS NULL;
+
+CREATE TABLE IF NOT EXISTS shift_checkins (
+  offer_id TEXT PRIMARY KEY NOT NULL REFERENCES volunteer_offers(id) ON DELETE CASCADE,
+  phone TEXT,
+  arrived_at TEXT,
+  buddy_preference TEXT NOT NULL DEFAULT '' CHECK (buddy_preference IN ('', 'pair', 'welcome')),
+  checkout_id TEXT,
+  checkout_until INTEGER,
+  host_tap INTEGER,
+  volunteer_tap INTEGER,
+  verified_at TEXT,
+  seed_id TEXT UNIQUE REFERENCES seeds(id)
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS shift_buddy_links (
+  owner_offer TEXT PRIMARY KEY NOT NULL REFERENCES volunteer_offers(id) ON DELETE CASCADE,
+  token TEXT NOT NULL UNIQUE,
+  claimed_offer TEXT UNIQUE REFERENCES volunteer_offers(id) ON DELETE CASCADE
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS shift_pairs (
+  newcomer TEXT PRIMARY KEY NOT NULL REFERENCES volunteer_offers(id) ON DELETE CASCADE,
+  buddy TEXT NOT NULL UNIQUE REFERENCES volunteer_offers(id) ON DELETE CASCADE,
+  CHECK (newcomer <> buddy)
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS shift_release_dismissals (
+  offer_id TEXT PRIMARY KEY REFERENCES volunteer_offers(id) ON DELETE CASCADE,
+  dismissed_at TEXT NOT NULL
+) STRICT;
 
 CREATE TABLE IF NOT EXISTS seed_photos (
   id TEXT PRIMARY KEY,

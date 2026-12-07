@@ -81,7 +81,7 @@ function ImagePreviewStatus({ state }) {
   );
 }
 
-export function ListingImageEditor({ editor, pending }) {
+export function ListingImageEditor({ editor, pending, greeter = false }) {
   const { alt, setAlt, hasImage, dataUrl, reading, error, choose, remove, stored } = editor;
   const fileInput = useRef(null);
 
@@ -93,12 +93,13 @@ export function ListingImageEditor({ editor, pending }) {
 
   return (
     <fieldset className="listing-image-editor" disabled={pending}>
-      <legend>Project image <span className="optional">Optional</span></legend>
+      <legend>{greeter ? 'Greeter photo' : <>Project image <span className="optional">Optional</span></>}</legend>
       <label>
         {hasImage ? 'Replace image' : 'Choose an image'}
         <input ref={fileInput} type="file" accept={listingImageTypes.join(',')} aria-describedby="listing-image-hint" onChange={choose} />
       </label>
-      <p className="field-hint" id="listing-image-hint">JPEG, PNG, or WebP. Up to 2 MB.</p>
+      <p className="field-hint" id="listing-image-hint">{greeter && 'Choose a clear photo of the person who will meet volunteers. Required to publish. '}
+        JPEG, PNG, or WebP. Up to 2 MB.</p>
       {reading && <p className="field-hint" role="status">Reading image…</p>}
       <ErrorNotice error={error} />
       {hasImage && (
