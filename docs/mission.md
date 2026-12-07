@@ -4,6 +4,8 @@
 
 **Slogan.** Where service is a practice.
 
+**Purpose.** Create a culture of compassion.
+
 **Mission.** Mobilizing compassion. We help people find real needs and organize to meet them.
 
 **Vision.** People make service a lifelong practice. Community organizers can ask for specific help and get what they need.
