@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { serviceTime } from '../shared/shifts.js';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
@@ -57,9 +58,14 @@ function PlotArt({ volunteerCount, field }) {
 }
 
 function EventDate({ eventDate, startTime }) {
+  const { t, i18n } = useTranslation();
+  const date = dateLabel(eventDate);
+  const time = startTime && new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
+  }).format(new Date(`2000-01-01T${startTime}:00Z`));
   return (
     <time dateTime={startTime ? eventDate + 'T' + startTime : eventDate}>
-      {dateLabel(eventDate)}{startTime && ' at ' + startTime}
+      {startTime ? t('garden.eventTime', { date, time }) : date}
     </time>
   );
 }
@@ -69,6 +75,7 @@ function volunteerLabel(count) {
 }
 
 function PublicGardenPlot({ plot, hasOpenListings }) {
+  const { t, i18n } = useTranslation();
   const verified = plot.verifiedMinutes !== undefined;
   return (
     <li>
@@ -80,8 +87,8 @@ function PublicGardenPlot({ plot, hasOpenListings }) {
               <strong>{plot.title}</strong>
               <span className="organization-plot-meta">
                 <EventDate eventDate={plot.eventDate} startTime={plot.startTime} />
-                <span>{volunteerLabel(plot.volunteerCount)}</span>
-                {verified && <span>{serviceTime(plot.verifiedMinutes)} verified</span>}
+                <span>{t('garden.volunteers', { count: plot.volunteerCount })}</span>
+                {verified && <span>{t('shift.verified', { duration: serviceTime(plot.verifiedMinutes, i18n.resolvedLanguage) })}</span>}
               </span>
             </span>
             <ChevronDown size={19} aria-hidden="true" />
@@ -89,12 +96,12 @@ function PublicGardenPlot({ plot, hasOpenListings }) {
         </summary>
         <div className="organization-plot-outcome">
           <p>{plot.outcome}</p>
-          {plot.volunteerCount > maxDrawnPlants && <p className="organization-garden-caption">The artwork groups plants for a large event.</p>}
+          {plot.volunteerCount > maxDrawnPlants && <p className="organization-garden-caption">{t('garden.groupPlants')}</p>}
           {plot.nextProjectSlug ? (
             <Button variant="outline" href={`/projects/${plot.nextProjectSlug}`}>
-              {verified ? 'View the next crew shift' : 'View the next opportunity'} <ArrowUpRight size={16} aria-hidden="true" />
+              {verified ? t('garden.nextShift') : t('garden.nextOpportunity')} <ArrowUpRight size={16} aria-hidden="true" />
             </Button>
-          ) : hasOpenListings && <Button variant="outline" href="#profile-projects">See open listings</Button>}
+          ) : hasOpenListings && <Button variant="outline" href="#profile-projects">{t('garden.openListings')}</Button>}
         </div>
       </details>
     </li>
@@ -102,6 +109,7 @@ function PublicGardenPlot({ plot, hasOpenListings }) {
 }
 
 export function OrganizationGarden({ plots, hasOpenListings, demo }) {
+  const { t } = useTranslation();
   const section = useRef(null);
   const [shown, setShown] = useState(plotBatchSize);
   useEffect(() => {
@@ -113,19 +121,19 @@ export function OrganizationGarden({ plots, hasOpenListings, demo }) {
 
   return (
     <section className="organization-garden" id="organization-garden" ref={section} tabIndex={-1} aria-labelledby="organization-garden-title">
-      <h2 id="organization-garden-title">Organization garden</h2>
+      <h2 id="organization-garden-title">{t('garden.organization')}</h2>
       {plots.length ? (
         <>
-          <p className="organization-garden-caption">{demo && 'These are sample events. '}Each plot shows a completed event. The flowers reflect how many volunteers the organizer reported.</p>
+          <p className="organization-garden-caption">{demo && t('garden.organizationExamples') + " "}{t('garden.organizationIntro')}</p>
           <ul className="organization-garden-plots">
             {plots.slice(0, shown).map((plot) => <PublicGardenPlot key={plot.id} plot={plot} hasOpenListings={hasOpenListings} />)}
           </ul>
           {shown < plots.length && <Button variant="outline" onClick={() => setShown((count) => count + plotBatchSize)}>
-            Show more events
+            {t('garden.moreEvents')}
           </Button>}
-          {demo && <Button variant="outline" href="/experience?view=garden">Explore the personal garden demo</Button>}
+          {demo && <Button variant="outline" href="/experience?view=garden">{t('garden.tryPersonal')}</Button>}
         </>
-      ) : <p>Completed events will appear here.</p>}
+      ) : <p>{t('garden.organizationBlank')}</p>}
     </section>
   );
 }

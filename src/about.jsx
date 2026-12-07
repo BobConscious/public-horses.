@@ -1,15 +1,16 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useLayoutEffect, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Button } from './components/controls.jsx';
 import './about.css';
 
 const scenes = [
   { id: 'about-heading', landscape: 'flower-path', plant: 'cosmos', edge: 'meadow',
-    alt: 'A gravel path curves between banks of late-summer flowers.' },
+    altKey: 'about.flowersAlt' },
   { id: 'about-give', landscape: 'garden-pond', plant: 'iris', edge: 'cosmos',
-    alt: 'Irises and daylilies edge a garden pond beside the path.' },
+    altKey: 'about.pondAlt' },
   { id: 'about-garden', landscape: 'horse-meadow', plant: 'meadow', edge: 'cosmos',
-    alt: 'A bay horse and a gray horse graze beyond a garden fence.' },
+    altKey: 'about.horsesAlt' },
 ];
 const cutoutWidths = { cosmos: 496, iris: 512, meadow: 528 };
 
@@ -138,11 +139,12 @@ function GardenTravel() {
   );
 }
 
-function GardenScene({ scene: { id, landscape, alt }, first = false, children }) {
+function GardenScene({ scene: { id, landscape, altKey }, first = false, children }) {
+  const { t } = useTranslation();
   return (
     <section className="about-scene" aria-labelledby={id}>
       <div className="about-scene__art">
-        <Landscape image={landscape} alt={alt} first={first} />
+        <Landscape image={landscape} alt={t(altKey)} first={first} />
       </div>
       <div className="about-scene__layout container">
         <div className="about-scene__copy">{children}</div>
@@ -152,39 +154,34 @@ function GardenScene({ scene: { id, landscape, alt }, first = false, children })
 }
 
 export function AboutPage() {
+  const { t } = useTranslation();
   const journey = useRef(null);
   useGardenTravel(journey);
-
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = 'About | Public Horses';
-    return () => { document.title = previousTitle; };
-  }, []);
 
   return (
     <div className="about-page" ref={journey} style={{ '--about-scene-count': scenes.length }}>
       <GardenTravel />
       <div className="about-chapters">
         <GardenScene scene={scenes[0]} first>
-          <h1 id="about-heading">About <span>Public Horses</span></h1>
-          <p className="about-scene__lead">Public Horses is a yogic volunteer platform. Where service is a practice.</p>
-          <p>In the Public Horse story, neighbors in an Asian village pooled their money to buy a horse. Anyone in the village could use it when they needed help.</p>
-          <p>Michael Roach uses this story to teach lifelong service. For yogis, becoming a public horse means making ourselves available to help others.</p>
-          <Button href="/#projects">Find a way to serve</Button>
-          <p className="about-scroll-hint"><ChevronDown size={17} aria-hidden="true" /> Scroll to walk through the garden</p>
+          <h1 id="about-heading">{t('nav.about')} <span>Public Horses</span></h1>
+          <p className="about-scene__lead">{t('about.lead')}</p>
+          <p>{t('about.story')}</p>
+          <p>{t('about.teaching')}</p>
+          <Button href="/#projects">{t('home.find')}</Button>
+          <p className="about-scroll-hint"><ChevronDown size={17} aria-hidden="true" /> {t('about.scroll')}</p>
         </GardenScene>
         <GardenScene scene={scenes[1]}>
-          <h2 id="about-give">Find a way to help</h2>
-          <p>Browse the list, swipe through cards, or look on the map. Use your volunteer profile to find matches. Save opportunities to your shortlist and respond when you’re ready.</p>
-          <p>A person or organization can post a request for time, skills, supplies, or money. You can post opportunities and serve with the same account.</p>
-          <Button variant="outline" href="/workspace">Post a service opportunity</Button>
+          <h2 id="about-give">{t('about.help')}</h2>
+          <p>{t('about.browse')}</p>
+          <p>{t('about.post')}</p>
+          <Button variant="outline" href="/workspace">{t('home.post')}</Button>
         </GardenScene>
         <GardenScene scene={scenes[2]}>
-          <h2 id="about-garden">Tend what you plant</h2>
-          <p>Service is one way to practice karma yoga. Record an act of service to plant a seed in your private garden.</p>
-          <p>Choose what you want to cultivate. Before watering, return to your intention. Give thanks for what you and others brought to the work.</p>
-          <p>Notice how the help you give relates to what you experience over time. Use what you learn to help create the world you want to live in.</p>
-          <Button variant="outline" href="/garden">My garden</Button>
+          <h2 id="about-garden">{t('about.tend')}</h2>
+          <p>{t('about.karma')}</p>
+          <p>{t('about.gratitude')}</p>
+          <p>{t('about.notice')}</p>
+          <Button variant="outline" href="/garden">{t('nav.garden')}</Button>
         </GardenScene>
       </div>
     </div>

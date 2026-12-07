@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { fields, supportKinds } from '../shared/catalog.js';
 import { matchOpportunities, serviceModes } from '../shared/volunteering.js';
@@ -8,10 +9,12 @@ import { PlacePicker } from './components/place-picker.jsx';
 import { ProjectCard } from './components/listings.jsx';
 import { downloadShiftText, ShiftStatus } from './components/shift-details.jsx';
 import { useApi } from './http.js';
-import { ErrorNotice, LoadState, dateLabel, kindName, useLoad } from './ui.jsx';
+import { formError } from './i18n.js';
+import { ErrorNotice, LoadState, dateLabel, fieldName, kindName, useLoad } from './ui.jsx';
 import './volunteering.css';
 
 function VolunteerProfileEditor({ profile, onSaved, onCancel }) {
+  const { t } = useTranslation();
   const api = useApi();
   const [mode, setMode] = useState(profile?.mode ?? '');
   const [place, setPlace] = useState(profile?.place ?? null);
@@ -41,71 +44,75 @@ function VolunteerProfileEditor({ profile, onSaved, onCancel }) {
 
   return (
     <form className="stack-form volunteer-profile-form" aria-labelledby="volunteer-profile-heading" onSubmit={save}>
-      <h2 id="volunteer-profile-heading">Volunteer profile</h2>
-      <p>Your profile is private. You choose what to share each time you offer to help.</p>
+      <h2 id="volunteer-profile-heading">{t('volunteer.profile')}</h2>
+      <p>{t('volunteer.privacy')}</p>
       <fieldset disabled={pending}>
-        <legend>How can you help?</legend>
+        <legend>{t('volunteer.how')}</legend>
         <div className="volunteer-options">
-          {supportKinds.map(({ id, label }) => <Checkbox key={id} label={label} name="types" value={id}
+          {supportKinds.map(({ id }) => <Checkbox key={id} label={kindName(id)} name="types" value={id}
             defaultChecked={profile?.types.includes(id)} />)}
         </div>
       </fieldset>
       <div className="form-columns">
-        <Field label="Where can you help?" as="select" name="mode" disabled={pending} value={mode}
+        <Field label={t('volunteer.where')} as="select" name="mode" disabled={pending} value={mode}
           onChange={(event) => setMode(event.target.value)}>
-          <option value="">Anywhere</option>
-          {serviceModes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          <option value="">{t('catalog.anywhere')}</option>
+          {serviceModes.map(({ id }) => <option key={id} value={id}>{t('mode.' + id)}</option>)}
         </Field>
-        <Field label="Maximum time in minutes" optional type="number" name="maxMinutes" disabled={pending}
+        <Field label={t('volunteer.maximum')} optional type="number" name="maxMinutes" disabled={pending}
           min={1} defaultValue={profile?.maxMinutes ?? undefined}
-          hint="A limit hides opportunities without a time estimate." />
+          hint={t('volunteer.limitHint')} />
       </div>
       {mode === 'local' && <PlacePicker value={place} onChange={setPlace} disabled={pending} optional={false}
-        label="City for in-person service" hint="Choose a city where you can help in person." />}
+        label={t('volunteer.city')} hint={t('volunteer.cityHint')} />}
       <fieldset disabled={pending}>
-        <legend>Interests <span className="optional">Optional</span></legend>
+        <legend>{t('volunteer.interests')} <span className="optional">{t('form.optional')}</span></legend>
         <div className="volunteer-options">
-          {fields.map(({ id, label }) => <Checkbox key={id} label={label} name="fields" value={id}
+          {fields.map(({ id }) => <Checkbox key={id} label={fieldName(id)} name="fields" value={id}
             defaultChecked={profile?.fields.includes(id)} />)}
         </div>
       </fieldset>
       <div className="form-columns">
-        <Field label="Usual availability" optional name="availability" disabled={pending} maxLength={200}
-          defaultValue={profile?.availability} placeholder="Saturday mornings, Eastern time" />
-        <Field label="Skills you can offer" optional name="skills" disabled={pending} maxLength={280}
-          defaultValue={profile?.skills} placeholder="Bilingual editing, event setup" />
+        <Field label={t('volunteer.availability')} optional name="availability" disabled={pending} maxLength={200}
+          defaultValue={profile?.availability} placeholder={t('volunteer.availabilityExample')} />
+        <Field label={t('volunteer.skills')} optional name="skills" disabled={pending} maxLength={280}
+          defaultValue={profile?.skills} placeholder={t('volunteer.skillsExample')} />
       </div>
       <ErrorNotice error={error} />
       <div className="form-actions">
-        <Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save and find matches'}</Button>
-        {onCancel && <Button variant="plain" disabled={pending} onClick={onCancel}>Cancel</Button>}
+        <Button type="submit" disabled={pending}>{pending ? t('action.saving') : t('volunteer.saveFind')}</Button>
+        {onCancel && <Button variant="plain" disabled={pending} onClick={onCancel}>{t('action.cancel')}</Button>}
       </div>
     </form>
   );
 }
 
 function HoursReceipt({ offer }) {
+  const { t, i18n } = useTranslation();
   const { shift } = offer;
+  const language = i18n.resolvedLanguage;
+  const duration = serviceTime(shift.verifiedMinutes, language);
   function download() {
     downloadShiftText(offer.projectSlug, 'service-hours', [
-      'Public Horses | Organizer-confirmed service',
+      t('shift.receiptHeading'),
       offer.projectTitle,
       offer.name,
       shift.organizer,
       shift.location,
-      shiftWindow(shift),
-      `Time served: ${serviceTime(shift.verifiedMinutes)} (${shift.verifiedMinutes} minutes)`,
-      `Organizer record updated: ${dateLabel(shift.recordedAt.slice(0, 10))}`,
+      shiftWindow(shift, language),
+      t('shift.receiptTime', { duration, minutes: shift.verifiedMinutes }),
+      t('shift.receiptUpdated', { date: dateLabel(shift.recordedAt.slice(0, 10)) }),
       new URL(`/projects/${encodeURIComponent(offer.projectSlug)}`, window.location.origin).href,
     ]);
   }
   return <div className="shift-receipt">
-    <p><strong>{serviceTime(shift.verifiedMinutes)} verified</strong> · {shift.organizer}</p>
-    <Button variant="outline" onClick={download}>Download hours receipt</Button>
+    <p><strong>{t('shift.verified', { duration })}</strong> · {shift.organizer}</p>
+    <Button variant="outline" onClick={download}>{t('shift.hoursReceipt')}</Button>
   </div>;
 }
 
 function SentOffers({ offers, onWithdraw }) {
+  const { t, i18n } = useTranslation();
   const api = useApi();
   const [confirm, setConfirm] = useState(null);
   const [pending, setPending] = useState(false);
@@ -127,47 +134,49 @@ function SentOffers({ offers, onWithdraw }) {
 
   return (
     <section className="sent-offers" aria-labelledby="sent-offers-heading">
-      <h2 id="sent-offers-heading">Offers you sent</h2>
+      <h2 id="sent-offers-heading">{t('volunteer.offers')}</h2>
       {offers.length ? <ul className="volunteer-offer-list">
         {offers.map((offer) => <li key={offer.id}>
           <div><a href={`/projects/${encodeURIComponent(offer.projectSlug)}`}>{offer.projectTitle}</a>
             {offer.shift ? <>
-              <p>{shiftWindow(offer.shift)}</p>
+              <p>{shiftWindow(offer.shift, i18n.resolvedLanguage)}</p>
               <ShiftStatus status={offer.shift.status} />
               {offer.shift.status === 'attended' && <HoursReceipt offer={offer} />}
             </> : <p>{kindName(offer.type)} · {dateLabel(offer.createdAt.slice(0, 10))}</p>}
           </div>
           {confirm === offer.id ? <div className="form-actions">
-            <Button onClick={withdraw} disabled={pending}>{pending ? 'Withdrawing…' : 'Confirm withdrawal'}</Button>
-            <Button variant="plain" disabled={pending} onClick={() => setConfirm(null)}>Cancel</Button>
+            <Button onClick={withdraw} disabled={pending}>{pending ? t('volunteer.withdrawing') : t('volunteer.confirmWithdrawal')}</Button>
+            <Button variant="plain" disabled={pending} onClick={() => setConfirm(null)}>{t('action.cancel')}</Button>
           </div> : (!offer.shift || offer.shift.canWithdraw) &&
-            <Button variant="outline" disabled={pending} onClick={() => setConfirm(offer.id)}>Withdraw offer</Button>}
+            <Button variant="outline" disabled={pending} onClick={() => setConfirm(offer.id)}>{t('volunteer.withdraw')}</Button>}
         </li>)}
-      </ul> : <p>You have no offers here.</p>}
+      </ul> : <p>{t('volunteer.noOffers')}</p>}
       <ErrorNotice error={error} />
     </section>
   );
 }
 
 function VolunteerMatches({ profile, opportunities, onEdit }) {
+  const { t } = useTranslation();
   const matches = opportunities.data ? matchOpportunities(opportunities.data.projects, profile) : [];
   return (
     <section className="volunteer-matches" aria-labelledby="matches-heading">
       <div className="volunteer-section-heading">
-        <h2 id="matches-heading">Your matches</h2>
-        <Button variant="outline" onClick={onEdit}>Edit volunteer profile</Button>
+        <h2 id="matches-heading">{t('volunteer.matches')}</h2>
+        <Button variant="outline" onClick={onEdit}>{t('volunteer.edit')}</Button>
       </div>
-      <p>Check the schedule and current availability before you offer to help.</p>
+      <p>{t('volunteer.check')}</p>
       {!opportunities.data ? <LoadState state={opportunities} /> : matches.length ? (
         <div className="project-cards">
           {matches.map(({ project, reasons }) => <ProjectCard key={project.id} project={project} heading="h3" matchReasons={reasons} />)}
         </div>
-      ) : <p className="notice">No open opportunities match these preferences. Update your profile or browse the service board.</p>}
+      ) : <p className="notice">{t('volunteer.noneMatch')}</p>}
     </section>
   );
 }
 
 export function VolunteerPage({ user, sessionReady }) {
+  const { t } = useTranslation();
   const account = useLoad(user ? '/mine/volunteer' : null);
   const opportunities = useLoad(user ? '/projects' : null);
   const [savedProfile, setSavedProfile] = useState(null);
@@ -177,12 +186,12 @@ export function VolunteerPage({ user, sessionReady }) {
 
   return (
     <div className="page-panel volunteer-page container">
-      <h1>Find a way to help</h1>
-      <p>Tell us how you can help. See open opportunities that fit.</p>
-      {!sessionReady ? <p role="status">Checking your session…</p> : !user ? (
+      <h1>{t('about.help')}</h1>
+      <p>{t('volunteer.intro')}</p>
+      {!sessionReady ? <p role="status">{t('site.checkSession')}</p> : !user ? (
         <div className="form-actions">
-          <Button href={signInLink('/volunteer')}>Sign in to save preferences</Button>
-          <Button href="/#projects" variant="outline">Browse the service board</Button>
+          <Button href={signInLink('/volunteer')}>{t('volunteer.signIn')}</Button>
+          <Button href="/#projects" variant="outline">{t('board.browse')}</Button>
         </div>
       ) : !account.data ? <LoadState state={account} /> : (
         <>
@@ -192,7 +201,7 @@ export function VolunteerPage({ user, sessionReady }) {
           )}
           <SentOffers offers={account.data.offers.filter(({ id }) => !withdrawn.includes(id))}
             onWithdraw={(id) => setWithdrawn((ids) => [...ids, id])} />
-          <Button href="/#projects" variant="outline">Browse all opportunities</Button>
+          <Button href="/#projects" variant="outline">{t('board.all')}</Button>
         </>
       )}
     </div>
@@ -200,6 +209,7 @@ export function VolunteerPage({ user, sessionReady }) {
 }
 
 function OfferForm({ project, type, user, shiftAccount, onSent }) {
+  const { t } = useTranslation();
   const ownAccount = useLoad(shiftAccount ? null : '/mine/volunteer');
   const account = shiftAccount ?? ownAccount;
   const api = useApi();
@@ -211,6 +221,11 @@ function OfferForm({ project, type, user, shiftAccount, onSent }) {
   async function send(event) {
     event.preventDefault();
     if (sending.current) return;
+    const problem = formError(event.currentTarget);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     const body = Object.fromEntries(new FormData(event.currentTarget));
     sending.current = true;
     setPending(true);
@@ -228,45 +243,46 @@ function OfferForm({ project, type, user, shiftAccount, onSent }) {
   }
 
   const alreadySent = account.data?.offers.some((offer) => offer.projectId === project.id && offer.type === type);
-  if (!project.shift && (sent || alreadySent)) return <Notice>Offer sent. The organizer will confirm next steps. <a href="/volunteer#sent-offers-heading">View your offers</a></Notice>;
+  if (!project.shift && (sent || alreadySent)) return <Notice>{t('offer.sent')} <a href="/volunteer#sent-offers-heading">{t('offer.view')}</a></Notice>;
   if (!account.data) return <LoadState state={account} />;
   const { profile } = account.data;
   return (
-    <form className="stack-form volunteer-response-form" aria-label={project.shift ? 'Request a place' : `Offer ${kindName(type).toLowerCase()}`} onSubmit={send}>
-      <p>{project.shift ? <>Share your contact details with {project.profile.name} to request a place.</>
-        : <>Share the details below with {project.profile.name}. The organizer will use them to reply.</>}</p>
+    <form className="stack-form volunteer-response-form" aria-label={t(project.shift ? 'shift.request' : 'detail.offer.' + type)}
+      onSubmit={send} noValidate>
+      <p>{t(project.shift ? 'shift.shareDetails' : 'offer.shareDetails', { organizer: project.profile.name })}</p>
       <div className="form-columns">
-        <Field label="Your name" required name="name" maxLength={80} defaultValue={user.name} disabled={pending} />
-        <Field label="Reply email" required type="email" name="email" maxLength={254} defaultValue={user.email} disabled={pending} />
+        <Field label={t('offer.name')} required name="name" maxLength={80} defaultValue={user.name} disabled={pending} />
+        <Field label={t('offer.replyEmail')} required type="email" name="email" maxLength={254} defaultValue={user.email} disabled={pending} />
       </div>
-      {!project.shift && <Field label="When can you help?" required name="availability" maxLength={200}
-        defaultValue={profile?.availability} disabled={pending} hint="Give the day, time, and time zone that work for this task." />}
-      <Field label="Message for the organizer" optional as="textarea" name="note" rows={3} maxLength={500} disabled={pending}
-        defaultValue={type === 'skills' ? profile?.skills : undefined} hint="Include skills or details that apply to this request." />
+      {!project.shift && <Field label={t('offer.when')} required name="availability" maxLength={200}
+        defaultValue={profile?.availability} disabled={pending} hint={t('offer.whenHint')} />}
+      <Field label={t('offer.message')} optional as="textarea" name="note" rows={3} maxLength={500} disabled={pending}
+        defaultValue={type === 'skills' ? profile?.skills : undefined} hint={t('offer.messageHint')} />
       <ErrorNotice error={error} />
       <div className="form-actions"><Button type="submit" disabled={pending}>
-        {pending ? 'Sending…' : project.shift ? 'Send request' : 'Send offer'}
+        {pending ? t('offer.sending') : project.shift ? t('shift.send') : t('offer.send')}
       </Button></div>
     </form>
   );
 }
 
 export function OfferResponse({ project, type, user, sessionReady }) {
+  const { t } = useTranslation();
   const id = `${type}-offer`;
   const [expanded, setExpanded] = useState(() => window.location.hash === `#${id}`);
   const panel = useRef(null);
-  const label = `Offer ${kindName(type).toLowerCase()}`;
+  const label = t('detail.offer.' + type);
 
   useEffect(() => {
     if (window.location.hash === `#${id}`) panel.current?.scrollIntoView();
   }, [id, sessionReady]);
 
-  if (!sessionReady) return <p className="field-hint" role="status">Checking your session…</p>;
+  if (!sessionReady) return <p className="field-hint" role="status">{t('site.checkSession')}</p>;
   return (
     <div className="volunteer-response" id={id} ref={panel}>
       {user ? <>
         <Button aria-expanded={expanded} aria-controls={`${id}-form`} onClick={() => setExpanded(!expanded)}>
-          {expanded ? 'Hide offer form' : label}
+          {expanded ? t('offer.hide') : label}
         </Button>
         <div id={`${id}-form`} hidden={!expanded}>{expanded && <OfferForm project={project} type={type} user={user} />}</div>
       </> : <Button href={signInLink(`/projects/${project.slug}#${id}`)}>{label}</Button>}
@@ -275,6 +291,7 @@ export function OfferResponse({ project, type, user, sessionReady }) {
 }
 
 export function ShiftResponse({ project, user, sessionReady }) {
+  const { t } = useTranslation();
   const account = useLoad(user ? '/mine/volunteer' : null);
   const [expanded, setExpanded] = useState(() => window.location.hash === '#shift-request');
   const [sent, setSent] = useState(null);
@@ -288,17 +305,17 @@ export function ShiftResponse({ project, user, sessionReady }) {
 
   if (!sessionReady || (!project.open && (!user || (account.data && !offer)))) return null;
   return <div className="volunteer-response shift-response" id="shift-request" ref={panel}>
-    {!user ? <Button href={signInLink(`/projects/${encodeURIComponent(project.slug)}#shift-request`)}>Request a place</Button>
+    {!user ? <Button href={signInLink(`/projects/${encodeURIComponent(project.slug)}#shift-request`)}>{t('shift.request')}</Button>
       : !account.data ? <LoadState state={account} />
       : offer ? <div className="shift-response-state">
         <div role="status">
           <ShiftStatus status={offer.shift.status} />
-          {offer.shift.status === 'pending' && <p>The organizer will review your request.</p>}
+          {offer.shift.status === 'pending' && <p>{t('shift.reviewRequest')}</p>}
         </div>
         {offer.shift.status === 'attended' && <HoursReceipt offer={offer} />}
       </div> : project.open && type && <>
         <Button aria-expanded={expanded} aria-controls="shift-offer-form" onClick={() => setExpanded(!expanded)}>
-          {expanded ? 'Hide request form' : 'Request a place'}
+          {expanded ? t('shift.hide') : t('shift.request')}
         </Button>
         <div id="shift-offer-form" hidden={!expanded}>
           {expanded && <OfferForm project={project} type={type} user={user} shiftAccount={account} onSent={setSent} />}

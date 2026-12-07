@@ -17,13 +17,16 @@
   },
   "dependencies": {
     "@clerk/express": "2.1.96",
+    "@clerk/localizations": "4.29.2",
     "@clerk/react": "6.19.4",
     "@clerk/shared": "4.48.3",
     "express": "5.3.0",
+    "i18next": "27.2.11",
     "leaflet": "1.9.4",
     "lucide-react": "1.77.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-i18next": "18.0.3",
     "sharp": "0.35.5"
   },
   "devDependencies": {
