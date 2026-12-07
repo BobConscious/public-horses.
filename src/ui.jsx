@@ -19,22 +19,42 @@ export function profileKindName(id) {
   return profileKinds.find((kind) => kind.id === id)?.label ?? 'Profile';
 }
 
-export function useLoad(path) {
+export function useLoad(path, { pollMs = 0 } = {}) {
   const api = useApi();
   const [revision, setRevision] = useState(0);
   const [state, setState] = useState({ data: null, error: null });
   useEffect(() => {
     let active = true;
-    if (path) {
-      api(path).then(
-        (data) => { if (active) setState({ data, error: null }); },
-        (error) => { if (active) setState({ data: null, error }); },
-      );
+    let pending = false;
+    async function read() {
+      if (pending) return;
+      pending = true;
+      try {
+        const data = await api(path);
+        if (active) setState({ data, error: null });
+      } catch (error) {
+        const keep = pollMs && (!error.status || error.status >= 500 || error.status === 429);
+        if (active) setState((previous) => ({ data: keep ? previous.data : null, error }));
+      } finally {
+        pending = false;
+      }
     }
-    return () => { active = false; };
-  }, [api, path, revision]);
+    if (!path) return;
+    function readVisible() {
+      if (!document.hidden) read();
+    }
+    read();
+    const timer = pollMs ? setInterval(readVisible, pollMs) : null;
+    if (pollMs) document.addEventListener('visibilitychange', readVisible);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      if (pollMs) document.removeEventListener('visibilitychange', readVisible);
+    };
+  }, [api, path, pollMs, revision]);
   return {
     ...state,
+    refresh() { setRevision((value) => value + 1); },
     reload() {
       setState({ data: null, error: null });
       setRevision((value) => value + 1);

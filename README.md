@@ -12,6 +12,8 @@ Use the [pilot acceptance plan](docs/pilot-acceptance.md) to test the service pa
 
 Use the [pilot plan v1.1](docs/plans/service-board-learning-v1.1.md) and [private request card](docs/operations/pilot-request-card-v1.0.md) for the next test. The [research](docs/research/service-platform-benchmark-v1.0.md) and [team debate](docs/decisions/service-board-pilot-debate-v1.0.md) give the basis for the plan.
 
+Read the [first invitation and return research](docs/research/first-invitation-and-return-v1.0.md) for the volunteer experience.
+
 Use the [synthetic user avatars](docs/testing/synthetic-user-avatars-v1.0.md) to prepare fictional users and test the service journey.
 
 Use the [problem map](docs/plans/service-board-problem-map-v0.1.md) and [development scope](docs/plans/service-board-development-scope-v0.1.md) to trace the product decisions. The [organizer workspace](docs/testing/devon-organizer-workspace-v0.1.md) and [volunteer matching](docs/testing/volunteer-matching-and-organizations-v0.1.md) records describe the pilot workflows and synthetic cases.
@@ -50,6 +52,8 @@ The reviewer command grants access to an existing account. Run `npm run dev` for
 ## Private Vercel preview
 
 Enable Vercel Authentication on the preview project before deploying. Open the deployment URL that Vercel generates. Use a test account to try the workspace and garden. Vercel can clear preview records when it restarts the function.
+
+See the [volunteer experience release guide](docs/releases/volunteer-experience-v1.0.md) for the new journeys, browser requirements, and preview checks.
 
 For a demo at the stable project URL, select **All Deployments** under Vercel Authentication. Stage the build with `vercel deploy --prod --skip-domain --env PH_VERCEL_DEMO=1`. Check the staged build before promoting it. It uses the same temporary sample data as the preview.
 
@@ -95,7 +99,7 @@ Use **Organizer setup** in **My projects** to choose an existing profile or crea
 ## How the marketplace works
 
 1. **Post.** Create an individual or organization profile in the workspace. State the task, where and when to help, and what counts as complete. Use **Who might enjoy this?** to describe what helps and whether beginners are welcome. Provide an end date, official support links, and a private source for review.
-2. **Review.** A separate reviewer checks the listing, profile, and any image. Approval makes that version public. Later profile edits stay private until a reviewer approves a listing that uses them. Expired and closed listings leave the directory.
+2. **Publish.** A separate reviewer checks standard listings. Approval makes that version public. An organizer can publish a quick shift from a saved venue after checking its preview. Both paths save the profile used at publication. Expired and closed listings leave the directory.
 3. **Serve.** Browse by list, swipe, or map. Swipe left to pass or right to save, or use the **Pass** and **Save** buttons. Each choice brings up the next match. Passed opportunities move to the bottom of List, where you can undo the pass. Saved opportunities stay in a shortlist in your browser. Follow the organizer’s response link or send an offer if the organizer accepts them on Public Horses. The organizer can review offers in **My projects** and mark the opportunity fulfilled once the help meets the need.
 4. **Record.** Sign in to record service you already gave and choose an intention. Use the direct link to record past service after the opportunity closes. Choose **Ask organizer to confirm** to share a separate note with the listing owner. The organizer can confirm your work from **Service confirmations** in their workspace.
 5. **Reflect.** Each recorded act gives you a private seed. Return to your intention and practice gratitude before watering it. You can water it once a day and harvest after three waterings. Add a private photo from the act of service. An organizer can share a photo on that seed after confirming your service. Use the journal to record what you notice later.
@@ -110,11 +114,17 @@ To accept donations, select **Funding** on the listing and provide the organizat
 
 ### Scheduled shifts
 
-Select **Schedule a volunteer shift** when you post. Enter the start, end, time zone, and what to bring. Add a crew name if people will serve together. Use that name on future shifts to link to the next one.
+Open **Quick shift** to post from a saved venue. The venue supplies the arrival pin, entrance photo, and clothing. Speak or type a shift and check the filled card. Reuse the saved greeting or record a new one. The quick composer publishes from its preview. The standard editor sends drafts for review. [Quick shift composer](docs/plans/quick-shift-composer-v1.1.md)
 
-Volunteers can share the shift or request a place. In **My projects**, open **Shift roster and impact** to confirm requests. After the shift ends, enter the minutes each person served and what the group accomplished.
+Select **Schedule a volunteer shift** when you post. Set the hours and capacity. Add the meeting point, clothing, experience, social setting, and greeter photo. Give related shifts the same crew name to link to the next one.
 
-Download the impact report from the same panel. Volunteers with recorded attendance can download their own hours receipt from the shift or **Offers you sent**. An organization can also share the group outcome and totals in its public garden.
+Volunteers can browse without an account. **I’ll help** opens a form for a name and phone number. The volunteer returns to **My shifts** to see confirmation, invite a buddy, and check in. In **My projects**, open **Shift roster and impact** to confirm places, see arrivals, and confirm service.
+
+After the shift, record the group’s outcome and download the impact report. Volunteers can download their hours receipt and tend their seed from **My shifts**. An organization can share the group outcome and totals in its public garden. [First-time volunteer flow](docs/plans/first-time-volunteer-flow-v1.1.md)
+
+### Practice around service
+
+**Serve** holds the board and active shift. The volunteer can play a short arrival breath just before a confirmed shift and a release after checkout. **Garden** holds the quality they choose to cultivate and a short reflection while watering. **Community** links to public organization gardens and local practice groups. Organizers can publish an invitation from their workspace. [Practice around service](docs/plans/service-practice-bookends-v1.1.md)
 
 ### Private concern reports
 

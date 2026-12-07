@@ -2,6 +2,8 @@
 
 The protected Vercel preview keeps its demo database in memory. Use a separate container and disk for the persistence rehearsal. Keep the pilot behind an access-controlled HTTPS proxy. [Pilot acceptance gates](pilot-acceptance.md#gates)
 
+Use fictional accounts on the Vercel preview. A function restart can reset shift passes, rosters, venues, greetings, and garden records. Rehearse attendance and return visits on the file-backed host. [Volunteer flow and preview checks](releases/volunteer-experience-v1.0.md)
+
 ## Run the app
 
 1. Build the image and create a dedicated Docker volume. Run one app container against that volume. Use disk storage that supports SQLite file locks.

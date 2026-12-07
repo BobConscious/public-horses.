@@ -1,4 +1,5 @@
 import { requireThat, text } from './validation.js';
+import { createShiftPasses } from './shift-pass.js';
 
 const completedReports = `SELECT p.id, p.title, p.field, l.profile_id, s.start_local,
   r.outcome, r.visible, r.version, r.recorded_at,
@@ -17,13 +18,15 @@ function reportView(row) {
   } : null;
 }
 
-export function createShifts({ get, all, run, now, transaction, ownedProject }) {
+export function createShifts({ get, all, run, now, transaction, ownedProject, publicProject, venueFor }) {
   const reportFor = (project) => reportView(get(`${completedReports} WHERE p.id = ? GROUP BY p.id`, project));
   const forProject = (project) => {
-    const row = get('SELECT * FROM project_shifts WHERE project_id = ?', project);
+    const row = get(`SELECT s.*, w.details FROM project_shifts s
+      LEFT JOIN shift_welcomes w ON w.project_id = s.project_id WHERE s.project_id = ?`, project);
     return row ? {
       startLocal: row.start_local, endLocal: row.end_local, startsAt: row.starts_at, endsAt: row.ends_at,
       timeZone: row.time_zone, bring: row.bring, crew: row.crew,
+      ...(row.details && { welcome: JSON.parse(row.details) }),
     } : null;
   };
 
@@ -49,7 +52,10 @@ export function createShifts({ get, all, run, now, transaction, ownedProject }) 
     return { shift, organization: profile.kind === 'organization' };
   }
 
+  const passes = createShiftPasses({ get, all, run, now, transaction, forProject, ownerContext, publicProject, venueFor });
+
   return {
+    passes,
     forProject,
     nextCrewShift,
     setSchedule(project, shift) {
@@ -63,17 +69,20 @@ export function createShifts({ get, all, run, now, transaction, ownedProject }) 
         start_local = excluded.start_local, end_local = excluded.end_local, starts_at = excluded.starts_at,
         ends_at = excluded.ends_at, time_zone = excluded.time_zone, bring = excluded.bring, crew = excluded.crew`,
       project, shift.startLocal, shift.endLocal, shift.startsAt, shift.endsAt, shift.timeZone, shift.bring, shift.crew);
+      if (shift.welcome) {
+        run(`INSERT INTO shift_welcomes(project_id, details) VALUES (?, ?)
+          ON CONFLICT(project_id) DO UPDATE SET details = excluded.details`, project, JSON.stringify(shift.welcome));
+      } else run('DELETE FROM shift_welcomes WHERE project_id = ?', project);
     },
     forListing(owner, project) {
       const { shift } = ownerContext(owner, project);
-      const ended = shift.endsAt <= now();
+      const stamp = now();
+      const ended = shift.endsAt <= stamp;
+      const report = reportFor(project);
       return {
-        ended, report: reportFor(project),
-        roster: all(`SELECT id, name, email, note, confirmed_at, served_minutes FROM volunteer_offers
-          WHERE project_id = ? ORDER BY created_at, id`, project).map((row) => ({
-          id: row.id, name: row.name, email: row.email, note: row.note, confirmed: Boolean(row.confirmed_at),
-          minutes: row.served_minutes,
-        })),
+        ended, report,
+        canCheckout: Boolean(shift.welcome && !report && Date.parse(stamp) >= Date.parse(shift.startsAt) + 60000),
+        roster: passes.roster(project),
         nextCrewShift: ended ? nextCrewShift(project, now()) : null,
       };
     },
@@ -86,6 +95,7 @@ export function createShifts({ get, all, run, now, transaction, ownedProject }) 
         const stamp = now();
         requireThat(stamp < shift.endsAt, 409, 'The shift has ended.');
         run('UPDATE volunteer_offers SET confirmed_at = ? WHERE id = ?', stamp, offerId);
+        passes.matchBuddies(project);
       });
     },
     saveReport(owner, project, input) {
@@ -94,10 +104,12 @@ export function createShifts({ get, all, run, now, transaction, ownedProject }) 
       requireThat(typeof visible === 'boolean', 400, 'Choose whether to share the report in the public garden.');
       requireThat(Array.isArray(attendance), 400, 'Include the confirmed roster.');
       const minutes = new Map();
+      const previous = new Map();
       for (const entry of attendance) {
         requireThat(typeof entry?.id === 'string' && !minutes.has(entry.id) && Number.isInteger(entry.minutes)
           && entry.minutes >= 0 && entry.minutes <= 1440, 400, 'Enter whole minutes from 0 to 1440 for each volunteer.');
         minutes.set(entry.id, entry.minutes);
+        if (entry.previousMinutes !== undefined) previous.set(entry.id, entry.previousMinutes);
       }
       return transaction(() => {
         const { shift, organization } = ownerContext(owner, project);
@@ -113,7 +125,9 @@ export function createShifts({ get, all, run, now, transaction, ownedProject }) 
         if (current && current.outcome === outcome && current.visible === visible && unchanged) return current;
         requireThat(Number.isSafeInteger(version) && version >= 0, 400, 'Refresh to get the current report version.');
         requireThat(version === (current?.version ?? 0), 409, 'The report changed. Reload it and check the attendance.');
-        for (const { id } of roster) run('UPDATE volunteer_offers SET served_minutes = ? WHERE id = ?', minutes.get(id), id);
+        requireThat(roster.every(({ id, served_minutes: served }) => !previous.has(id) || previous.get(id) === served),
+          409, 'Attendance changed during checkout. Reload the roster before saving.');
+        passes.reportAttendance(project, minutes, stamp);
         run(`INSERT INTO shift_reports(project_id, outcome, visible, version, recorded_at) VALUES (?, ?, ?, 1, ?)
           ON CONFLICT(project_id) DO UPDATE SET outcome = excluded.outcome, visible = excluded.visible,
           version = shift_reports.version + 1, recorded_at = excluded.recorded_at`,

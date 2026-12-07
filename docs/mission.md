@@ -12,10 +12,12 @@ In the teaching, a village pooled its resources for a horse anyone could use. Fo
 
 Service is one way to practice karma yoga. We bring care to the work without seeking a reward. Each act of service plants a seed for the world we want to be part of. Before watering a seed, return to your intention. Give thanks for what you and others brought to the work. Use the private journal to reflect on what you notice over time. [Public Horses course](https://www.yogastudiesinstitute.org/offers/LwbhTdqj) · [Bhagavad Gita 2.47](https://www.bhagavadgita.org.in/Chapters/2/47)
 
+People often want to help their neighbors. A specific invitation and a warm welcome can make it easier to act on that wish. The garden gives volunteers a way to remember what they did together and reflect before they serve again. [First invitation and return to service](research/first-invitation-and-return-v1.0.md)
+
 ## Participant journey
 
 1. **Ask.** A person or organization makes a specific request. It states what is needed, when, how to help, and what counts as complete.
-2. **Review.** A reviewer checks the organizer, request, support links, and any image. Approval publishes the reviewed version.
+2. **Publish.** Standard listings go through review. An organizer can publish a quick shift from a saved venue after checking its preview.
 3. **Find and serve.** A supporter can shortlist opportunities before using the response link that the organizer provides. The organizer marks the request fulfilled when the help meets the need.
 4. **Reflect and return.** The supporter records what they did and what they want to cultivate. In the private garden, they return to their intention and practice gratitude before watering a seed. They can record what they notice and choose another act of service.
 

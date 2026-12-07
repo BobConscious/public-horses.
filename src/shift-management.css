@@ -13,3 +13,7 @@
 .shift-response { margin-top: var(--space-3); max-width: 42rem; }
 .shift-response .shift-response-state p { margin: var(--space-1) 0; color: var(--muted); }
 .shift-receipt { display: grid; gap: var(--space-2); justify-items: start; margin-top: var(--space-2); }
+.shift-roster-actions { display: grid; gap: var(--space-2); }
+.shift-arrival-notice { margin: 0; }
+.shift-arrival-notice strong { margin-right: var(--space-1); }
+.shift-arrived { margin-left: var(--space-1); background: var(--sage); }

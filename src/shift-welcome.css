@@ -1,0 +1,63 @@
+.shift-greeter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  margin-block: var(--space-3);
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+}
+.shift-greeter img {
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+}
+.shift-greeter p { margin-top: var(--space-1); color: var(--muted); }
+.shift-stop-note { display: block; color: var(--muted); }
+.shift-join {
+  padding: var(--space-4);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.shift-join h2, .shift-pass h2 { margin: 0; font-size: clamp(23px, 3vw, 34px); }
+.shift-pass-page { max-width: 58rem; }
+.shift-pass-page header { margin-bottom: var(--space-4); }
+.shift-pass-list { display: grid; gap: var(--space-4); }
+.shift-pass {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: clamp(16px, 4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+  scroll-margin-top: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.shift-pass h2 { margin-block: var(--space-2); }
+.shift-pass h2 a { text-decoration: underline; text-underline-offset: 4px; }
+.shift-pass h3, .shift-pass p { margin-block: 0 var(--space-1); }
+.shift-pass h3 { font: 700 1rem var(--font-body); }
+.shift-pass .button, .shift-tap .button { margin-top: var(--space-1); }
+.shift-pass-arrival, .shift-pass-buddies, .shift-seed-link {
+  width: 100%;
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
+.shift-pass-buddies .form-actions { margin-block: var(--space-1); }
+.shift-buddy-link > .form-field { margin-top: var(--space-3); }
+.shift-pass svg, .shift-tap svg { vertical-align: -.16em; }
+.shift-tap, .garden-reminders {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--sage);
+}
+.shift-tap p { margin-block: var(--space-1); }
+.garden-reminders { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.garden-reminders p { flex-basis: 100%; }

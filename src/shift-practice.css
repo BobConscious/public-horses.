@@ -1,0 +1,24 @@
+.serve-shift, .shift-release {
+  display: grid;
+  gap: var(--space-2);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  padding: var(--space-3);
+}
+.serve-shift { margin-block: var(--space-2) var(--space-4); }
+.serve-shift-heading, .shift-release-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
+}
+.serve-shift-heading { justify-content: space-between; }
+.serve-shift-heading h2 { margin: 0 0 var(--space-1); font-size: clamp(22px, 3vw, 29px); }
+.serve-shift-heading h2 a { text-decoration: underline; text-underline-offset: 4px; }
+.serve-shift-heading p, .shift-practice-transcript { color: var(--muted); }
+.shift-release { background: var(--sage); }
+.shift-release > p { margin: 0; }
+.shift-practice-transcript { margin-top: var(--space-2); max-width: 36rem; }
+.shift-practice-transcript summary { cursor: pointer; }
+.shift-practice-transcript p { margin: var(--space-2) 0 0; }

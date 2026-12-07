@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { test } from 'node:test';
 import { createVercelDemoHandler } from '../api/preview.js';
@@ -58,5 +59,16 @@ test('enabled Vercel production demos accept the two configured hosts and protec
 test('Vercel previews keep the generated deployment host', async (t) => {
   const api = await serve(t, { ...productionEnv, VERCEL_ENV: 'preview' });
   assert.equal(await api(deploymentHost, '/api/projects'), 200);
+  assert.equal(await api(deploymentHost, '/api/community'), 200);
+  assert.equal(await api(deploymentHost, '/api/shifts/active'), 401);
   assert.equal(await api(productionHost, '/api/projects'), 400);
+});
+
+test('Vercel rewrites direct navigation to the shift pass and Community pages', () => {
+  const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const pages = config.rewrites.find(({ destination, source }) => destination === '/index.html'
+    && source.startsWith('/:page('));
+  const route = new RegExp('^' + pages.source.replace(':page', '') + '$', 'u');
+  assert.match('/shifts', route);
+  assert.match('/community', route);
 });

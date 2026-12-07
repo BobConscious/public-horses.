@@ -1,0 +1,33 @@
+.community-page { max-width: 61rem; }
+.community-page h2 { font-size: clamp(24px, 3vw, 35px); }
+.community-gardens { margin-block: var(--space-4); }
+.community-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: var(--space-3);
+}
+.community-list li, .community-invitation-note, .community-invitations {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+  padding: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.community-list h3 { font-size: 1.35rem; margin-block: var(--space-1); }
+.community-list h3 a { text-decoration: underline; text-underline-offset: 3px; }
+.community-list li p, .community-invitations > p { margin-block: var(--space-1); color: var(--muted); }
+.community-invitations > summary { font-weight: 700; cursor: pointer; }
+.community-invitations[open] > summary { margin-bottom: var(--space-3); }
+.community-invitations-editor { margin-block: var(--space-4); }
+.community-invitations-editor > .form-field { margin-bottom: var(--space-3); }
+.community-invitation-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  background: var(--sage);
+}
+.community-invitation-note .button, .community-list .button { margin-top: var(--space-1); }

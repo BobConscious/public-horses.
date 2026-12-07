@@ -1,5 +1,6 @@
 import { fields as fieldCatalog, listingTypes as listingCatalog, profileKinds as profileCatalog, supportKinds } from '../shared/catalog.js';
 import { serviceModes, volunteerKinds } from '../shared/volunteering.js';
+import { socialEnergyLabels } from '../shared/shifts.js';
 import { findPlace } from './places.js';
 
 export class HttpError extends Error {
@@ -30,7 +31,7 @@ export function emailAddress(value) {
   return email;
 }
 
-function httpsUrl(value, label, demo) {
+export function httpsUrl(value, label, demo = false) {
   const raw = text(value, label, 1000);
   const url = URL.parse(raw);
   const hostname = url?.hostname.replace(/\.$/u, '') ?? '';
@@ -126,6 +127,22 @@ function instantForLocalTime(value, formatter) {
   return new Date(matches[0]);
 }
 
+function shiftWelcome(input) {
+  if (input == null) return null;
+  requireThat(typeof input === 'object' && !Array.isArray(input), 400, 'Send the arrival details as an object.');
+  requireThat(['beginner', 'experience'].includes(input.experience), 400, 'Choose whether experience is needed.');
+  requireThat(Number.isInteger(input.capacity) && input.capacity >= 1 && input.capacity <= 500, 400,
+    'Enter a shift capacity from 1 to 500.');
+  return {
+    entrance: text(input.entrance, 'the exact meeting point', 240),
+    wear: text(input.wear, 'what to wear', 160),
+    experience: input.experience,
+    hostName: text(input.hostName, 'the greeter’s name', 80),
+    hostNote: text(input.hostNote, 'a note from the greeter', 180, { optional: true }),
+    capacity: input.capacity,
+  };
+}
+
 function shiftInput(input) {
   if (input == null) return null;
   requireThat(typeof input === 'object' && !Array.isArray(input), 400, 'Send shift details as an object.');
@@ -149,14 +166,16 @@ function shiftInput(input) {
     timeZone: formatter.resolvedOptions().timeZone,
     bring: text(input.bring, 'What to bring', 160, { optional: true }),
     crew: text(input.crew, 'Crew name', 72, { optional: true }),
+    welcome: shiftWelcome(input.welcome),
   };
 }
 
-export function projectInput(input, today, { demo = false } = {}) {
+export function projectInput(input, today, { demo = false, quickShift = false } = {}) {
   const { field, needs, listingType = 'project' } = input;
   const shift = shiftInput(input.shift);
   const endsAt = shift ? shift.startLocal.slice(0, 10) : input.endsAt;
   const serviceMode = input.serviceMode ?? '';
+  const socialEnergy = input.socialEnergy ?? '';
   const acceptsOffers = shift ? true : input.acceptsOffers ?? false;
   requireThat(fields.has(field), 400, 'Choose a field.');
   requireThat(listingTypes.has(listingType), 400, 'Choose a listing type.');
@@ -168,6 +187,7 @@ export function projectInput(input, today, { demo = false } = {}) {
   requireThat(Array.isArray(needs) && needs.length >= 1 && needs.length <= needTypes.size, 400,
     'Add at least one way to help.');
   requireThat(modes.has(serviceMode), 400, 'Choose where people can help.');
+  requireThat(socialEnergy === '' || Object.hasOwn(socialEnergyLabels, socialEnergy), 400, 'Choose a social setting.');
   requireThat(typeof acceptsOffers === 'boolean' && (!acceptsOffers || needs.some((need) => volunteerTypes.has(need?.type))),
     400, 'Add a Time or Skills request to receive volunteer offers.');
   const seen = new Set();
@@ -178,6 +198,7 @@ export function projectInput(input, today, { demo = false } = {}) {
     location: text(input.location, 'Location', 96),
     placeId: serviceMode === 'online' ? null : projectPlaceId(input.placeId),
     serviceMode,
+    socialEnergy,
     effortMinutes: shift?.minutes ?? optionalMinutes(input.effortMinutes),
     acceptsOffers,
     shift,
@@ -191,7 +212,7 @@ export function projectInput(input, today, { demo = false } = {}) {
     listingType,
     schedule: shift ? '' : text(input.schedule, 'Schedule', 200, { optional: true }),
     endsAt,
-    proofUrl: httpsUrl(input.proofUrl, 'the source for review', demo),
+    proofUrl: quickShift ? '' : httpsUrl(input.proofUrl, 'the source for review', demo),
     needs: needs.map((need) => {
       requireThat(need && needTypes.has(need.type) && !seen.has(need.type), 400,
         'Use each support type once.');
@@ -199,7 +220,7 @@ export function projectInput(input, today, { demo = false } = {}) {
       return {
         type: need.type,
         detail: text(need.detail, 'Support details', 360),
-        url: httpsUrl(need.url, 'the support link', demo),
+        url: quickShift ? '' : httpsUrl(need.url, 'the support link', demo),
       };
     }),
   };

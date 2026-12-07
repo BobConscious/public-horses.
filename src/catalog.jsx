@@ -6,13 +6,17 @@ import { useApi } from './http.js';
 import { signInLink } from './auth.jsx';
 import { Button, Field, Notice } from './components/controls.jsx';
 import { FeaturedOpportunities, filterListings, initialListingFilters, ListingFilters, ProjectCards, ProjectOrganizer, ShortlistToggle, SwipeOpportunities } from './components/listings.jsx';
-import { ShareShift, ShiftFacts } from './components/shift-details.jsx';
+import { ShareShift, ShiftFacts, ShiftGreeter } from './components/shift-details.jsx';
+import { VenueArrival } from './components/venue-media.jsx';
+import { socialEnergyLabels } from '../shared/shifts.js';
 import { ShortlistDialog, useOpportunityChoices } from './shortlist.jsx';
 import { ServiceConfirmation } from './service-confirmation.jsx';
 import { OpportunityFeedback } from './service-feedback.jsx';
 import { applyVolunteerPreferences } from '../shared/volunteer-preferences.js';
 import { Deadline, EmptyProjects, ErrorNotice, LoadState, fieldName, kindName, listingTypeName, officialUrl, useLoad } from './ui.jsx';
 import { OfferResponse, ShiftResponse } from './volunteering.jsx';
+import { ShiftSignup } from './shift-welcome.jsx';
+import { ActiveShiftCard } from './shift-practice.jsx';
 
 const ProjectMap = lazy(() => import('./components/project-map.jsx'));
 const directoryViews = [
@@ -77,7 +81,7 @@ function PassStatus({ title, onUndo }) {
   );
 }
 
-export function HomePage({ user, sessionReady }) {
+export function HomePage({ user, shiftGuest, sessionReady }) {
   const load = useLoad('/projects');
   const params = new URLSearchParams(window.location.search);
   const giving = params.get('give') === '1';
@@ -178,6 +182,7 @@ export function HomePage({ user, sessionReady }) {
       </section>
       <FeaturedOpportunities projects={candidates} />
       <section id="projects" ref={directory} className="catalog-section container" aria-label="Service opportunities" tabIndex={-1}>
+        {!giving && <ActiveShiftCard attendee={user || shiftGuest} />}
         {giving && <div className="catalog-preferences">
           <div>
             <h2>Projects accepting donations</h2>
@@ -407,8 +412,14 @@ export function ProjectPage({ slug, user, sessionReady }) {
             {project.schedule && <p className="project-schedule">{project.schedule}</p>}
             {!project.shift && project.effortMinutes && <p className="project-schedule">About {project.effortMinutes} minutes</p>}
             <p>{project.summary}</p>
-            {project.shift && <dl className="project-facts shift-detail-facts"><ShiftFacts shift={project.shift} /></dl>}
-            {project.shift && !project.demo && <ShiftResponse project={project} user={user} sessionReady={sessionReady} />}
+            {project.shift ? <>
+              <dl className="project-facts shift-detail-facts"><ShiftFacts shift={project.shift} socialEnergy={project.socialEnergy}
+                detail separateArrival={Boolean(project.venue)} /></dl>
+              {project.venue && <VenueArrival venue={project.venue} welcome={project.shift.welcome} />}
+              <ShiftGreeter project={project} />
+            </> : project.socialEnergy && <p className="shift-status">{socialEnergyLabels[project.socialEnergy]}</p>}
+            {project.shift && !project.demo && (project.shift.welcome ? <ShiftSignup project={project} user={user} />
+              : <ShiftResponse project={project} user={user} sessionReady={sessionReady} />)}
             {project.open && <div className="project-card-actions">
               {shortlist.passed.includes(project.id) && <PassStatus title={project.title} onUndo={() => shortlist.undoPass(project.id)} />}
               <ShortlistToggle project={project} saved={saved}
@@ -478,7 +489,7 @@ export function ProjectPage({ slug, user, sessionReady }) {
                   href={`/?view=map&city=${encodeURIComponent(project.mapLocation.id)}#projects`}>
                   <MapPin size={16} aria-hidden="true" /> View {project.mapLocation.label} on the map
                 </a>}
-                {project.image && <img className="project-detail-image" src={project.image.url} alt={project.image.alt} decoding="async" />}
+                {project.image && !project.shift?.welcome && <img className="project-detail-image" src={project.image.url} alt={project.image.alt} decoding="async" />}
               </section>
             </div>
             <aside className="support-panel" aria-labelledby="support-heading">

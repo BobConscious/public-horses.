@@ -232,7 +232,7 @@ function PlaceMap({ places, getProjectHref, shiftStatuses }) {
                       {status && <ShiftStatus status={status} />}
                       <dl className="project-facts">
                         <div><dt>Where</dt><dd>{project.location}</dd></div>
-                        <ShiftFacts shift={project.shift} />
+                        <ShiftFacts shift={project.shift} socialEnergy={project.socialEnergy} />
                       </dl>
                       <ShareShift project={project} />
                     </div>}

@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, Sprout, X } from 'lucide-react';
 import { fields, listingTypes, supportKinds } from '../../shared/catalog.js';
 import { opportunityMode } from '../../shared/volunteering.js';
+import { socialEnergyLabels } from '../../shared/shifts.js';
 import { dateLabel, fieldName, kindName, listingTypeName } from '../ui.jsx';
 import { Button } from './controls.jsx';
 import { ShareShift, ShiftFacts, ShiftStatus } from './shift-details.jsx';
@@ -90,6 +91,7 @@ export function ProjectOrganizer({ project, links = true }) {
 
 export function ProjectCard({ project, heading: Heading = 'h2', links = true, compact = false, helpAction = false, actions, matchReasons, shiftStatus }) {
   const share = links && project.open && project.shift;
+  const leadAction = helpAction && project.shift?.welcome;
   return (
     <article className="project-card">
       <div className="project-card-meta">
@@ -105,6 +107,7 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true, co
         </a> : project.title}
       </Heading>
       <p className="project-byline">By <ProjectOrganizer project={project} links={links} /></p>
+      {leadAction && actions && <div className="project-card-actions">{actions}</div>}
       <div className="project-card-summary">
         <p className="project-summary">{project.summary}</p>
         {project.image && <img className="project-card-image" src={project.image.url} alt={project.image.alt} loading="lazy" decoding="async" />}
@@ -112,16 +115,17 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true, co
       {shiftStatus && <ShiftStatus status={shiftStatus} />}
       <dl className="project-facts">
         {project.location && <div><dt>Where</dt><dd>{project.location}</dd></div>}
-        {project.shift ? <ShiftFacts shift={project.shift} /> : <>
+        {project.shift ? <ShiftFacts shift={project.shift} socialEnergy={project.socialEnergy} /> : <>
           {!compact && project.schedule && <div><dt>When</dt><dd>{project.schedule}</dd></div>}
           {project.effortMinutes && <div><dt>Time needed</dt><dd>About {project.effortMinutes} min</dd></div>}
+          {project.socialEnergy && <div><dt>Social setting</dt><dd>{socialEnergyLabels[project.socialEnergy]}</dd></div>}
         </>}
         <div><dt>Ways to help</dt><dd>{project.needs.map(({ type }) => kindName(type)).join(', ')}</dd></div>
         {!project.shift && !compact && project.endsAt && !project.demo && <div><dt>Listing closes</dt><dd><time dateTime={project.endsAt}>{dateLabel(project.endsAt)}</time></dd></div>}
       </dl>
       {matchReasons?.length > 0 && <p className="match-reasons"><strong>Why it matches</strong>{matchReasons.join(' · ')}</p>}
-      {(actions || share) && <div className="project-card-actions">
-        {actions}{share && <ShareShift project={project} />}
+      {((!leadAction && actions) || share) && <div className="project-card-actions">
+        {!leadAction && actions}{share && <ShareShift project={project} />}
       </div>}
     </article>
   );

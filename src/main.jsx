@@ -1,6 +1,6 @@
-import { lazy, StrictMode, Suspense, useState } from 'react';
+import { lazy, StrictMode, Suspense, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Menu, X } from 'lucide-react';
+import { HandHeart, Menu, Sprout, UsersRound, X } from 'lucide-react';
 import { api } from './http.js';
 import { AboutPage } from './about.jsx';
 import { AccountPage } from './auth.jsx';
@@ -11,6 +11,8 @@ import { ConcernDesk } from './service-feedback.jsx';
 import { Onboarding } from './onboarding.jsx';
 import { Review, Workspace } from './workspace.jsx';
 import { VolunteerPage } from './volunteering.jsx';
+import { ShiftPassPage } from './shift-welcome.jsx';
+import { CommunityPage } from './practice-community.jsx';
 import { ErrorNotice, LoadState, useLoad } from './ui.jsx';
 import './tokens.css';
 import './styles.css';
@@ -25,16 +27,31 @@ function Wordmark() {
   );
 }
 
+function PrimaryNavigation({ path, bottom = false }) {
+  const links = [
+    { label: 'Serve', href: '/#projects', icon: HandHeart, active: path === '/' || /^\/(?:shifts|volunteer|projects\/)/u.test(path) },
+    { label: 'Garden', href: '/garden', icon: Sprout, active: path === '/garden' },
+    { label: 'Community', href: '/community', icon: UsersRound, active: path === '/community' || path.startsWith('/profiles/') },
+  ];
+  return <nav className={bottom ? 'primary-nav primary-nav-bottom' : 'primary-nav primary-nav-header'}
+    aria-label={bottom ? 'Bottom navigation' : 'Main navigation'}>
+    {links.map(({ label, href, icon: Icon, active }) => <a key={href} href={href} aria-current={active ? 'page' : undefined}>
+      {bottom && <Icon size={20} strokeWidth={1.7} aria-hidden="true" />} {label}
+    </a>)}
+  </nav>;
+}
+
 async function signOutLocal(user) {
   await api('/session', { method: 'DELETE' });
   clearSupportAttempts(user.id);
   window.location.assign('/');
 }
 
-function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal }) {
+function Header({ path, user, guest, signedIn = Boolean(user), onSignOut = signOutLocal }) {
   const [expanded, setExpanded] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState(null);
+  const menuButton = useRef(null);
 
   async function signOut() {
     if (signingOut) return;
@@ -49,20 +66,33 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
   }
 
   function current(route) {
-    return path === route || route === '/' && /^\/(projects|profiles)\//.test(path) ? 'page' : undefined;
+    return path === route ? 'page' : undefined;
   }
 
   return (
-    <header className="site-header">
+    <header className="site-header" onKeyDown={(event) => {
+      if (event.key === 'Escape' && expanded) {
+        setExpanded(false);
+        menuButton.current?.focus();
+      }
+    }}>
       <a href="#main" className="skip-link">Skip to content</a>
       <div className="header-inner container">
         <Wordmark />
-        <nav className="site-navigation" id="site-navigation" data-expanded={expanded} aria-label="Main navigation">
+        <PrimaryNavigation path={path} />
+        <div className="header-account">
+          <button ref={menuButton} type="button" className="mobile-menu" aria-controls="site-navigation" aria-expanded={expanded}
+            aria-label={expanded ? 'Close menu' : 'Open menu'} onClick={() => setExpanded(!expanded)}>
+            {expanded ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </button>
+          {signedIn ? <Button variant="outline" disabled={signingOut} onClick={signOut}>Sign out</Button>
+            : <Button href="/sign-in" variant="outline" aria-current={current('/sign-in')}>Sign in</Button>}
+        </div>
+        <nav className="site-navigation" id="site-navigation" data-expanded={expanded} aria-label="Account and site tools">
           <div className="nav-pages">
-            <a href="/#projects" aria-current={current('/')}>Projects</a>
             {user && <a href="/volunteer" aria-current={current('/volunteer')}>Matches</a>}
             <a href="/about" aria-current={current('/about')}>About</a>
-            <a href="/garden" aria-current={current('/garden')}>My garden</a>
+            {(user || guest) && <a href="/shifts" aria-current={current('/shifts')}>My shifts</a>}
             {user && <a href="/onboarding?path=help" aria-current={path === '/onboarding' && new URLSearchParams(window.location.search).get('path') === 'help' ? 'page' : undefined}>
               My profile
             </a>}
@@ -74,14 +104,6 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
             {!user && <Button href="/onboarding">Get started</Button>}
           </div>
         </nav>
-        <div className="header-account">
-          <button type="button" className="mobile-menu" aria-controls="site-navigation" aria-expanded={expanded}
-            aria-label={expanded ? 'Close menu' : 'Open menu'} onClick={() => setExpanded(!expanded)}>
-            {expanded ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </button>
-          {signedIn ? <Button variant="outline" disabled={signingOut} onClick={signOut}>Sign out</Button>
-            : <Button href="/sign-in" variant="outline" aria-current={current('/sign-in')}>Sign in</Button>}
-        </div>
       </div>
       {error && <div className="container"><ErrorNotice error={error} /></div>}
     </header>
@@ -113,16 +135,16 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   const projectPath = /^\/projects\/([a-z0-9-]+)$/.exec(path);
   const profilePath = /^\/profiles\/([a-z0-9-]+)$/.exec(path);
   const isAuthPage = path === '/sign-in' || path === '/sign-up';
-  const guestClerkSession = clerkSessionId === null;
   const clerkSignedIn = typeof clerkSessionId === 'string';
-  const session = useLoad(guestClerkSession ? null : '/session');
+  const session = useLoad('/session');
   const sessionMatches = !clerkSignedIn || session.data?.clerkSessionId === clerkSessionId;
   const user = sessionMatches ? session.data?.user ?? null : null;
-  const sessionReady = guestClerkSession || Boolean(session.data);
+  const shiftGuest = sessionMatches && session.data?.shiftGuest;
+  const sessionReady = Boolean(session.data);
   const memberUnavailable = clerkSignedIn && sessionReady && !user;
   const loadingMember = !sessionReady && (path === '/garden' || isAuthPage && clerkSignedIn);
   let page;
-  if (path === '/') page = <HomePage user={user} sessionReady={sessionReady} />;
+  if (path === '/') page = <HomePage user={user} shiftGuest={shiftGuest} sessionReady={sessionReady} />;
   else if (path === '/about') page = <AboutPage />;
   else if (path === '/design-system') page = (
     <Suspense fallback={<p className="loading container" role="status">Loading the UI library…</p>}>
@@ -131,7 +153,9 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   );
   else if (projectPath) page = <ProjectPage slug={projectPath[1]} user={user} sessionReady={sessionReady} />;
   else if (profilePath) page = <ProfilePage slug={profilePath[1]} />;
-  else if (path === '/garden') page = <Garden user={user} />;
+  else if (path === '/garden') page = <Garden user={user || shiftGuest} />;
+  else if (path === '/community') page = <CommunityPage attendee={user || shiftGuest} />;
+  else if (path === '/shifts') page = <ShiftPassPage guest={shiftGuest} />;
   else if (path === '/workspace') page = <Workspace user={user} sessionReady={sessionReady} />;
   else if (path === '/onboarding') page = <Onboarding user={user} sessionReady={sessionReady} />;
   else if (path === '/volunteer') page = <VolunteerPage user={user} sessionReady={sessionReady} />;
@@ -142,7 +166,7 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
 
   return (
     <>
-      <Header path={path} user={user} signedIn={clerkSignedIn || Boolean(user)} onSignOut={onSignOut} />
+      <Header path={path} user={user} guest={shiftGuest} signedIn={clerkSignedIn || Boolean(user)} onSignOut={onSignOut} />
       {session.data?.demo && <p className="demo-notice"><span className="container">Demo preview. Listings and profiles are examples. <a href="/experience">Try the interactive demo</a></span></p>}
       {path === '/garden' && sessionReady && !memberUnavailable ? page : (
         <main id="main" className="site-main">
@@ -152,6 +176,7 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
         </main>
       )}
       <Footer path={path} />
+      <PrimaryNavigation path={path} bottom />
     </>
   );
 }

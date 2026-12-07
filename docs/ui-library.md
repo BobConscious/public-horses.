@@ -35,6 +35,9 @@ Import controls from [controls.jsx](../src/components/controls.jsx), listings fr
 - **Listing and organizer.** Keep the organizer link and project link distinct. Add a useful image description when a listing includes an image.
 - **Draft and review.** Keep the current status visible. Label actions `Save draft`, `Submit for review`, `Request changes`, or `Publish project` as appropriate.
 - **Feedback.** Put the error beside its field when possible. Keep the visitor’s input when they can fix the error.
+- **Primary navigation.** Use Serve, Garden, and Community. Keep account and organizer tools in the header menu.
+- **Shift welcome.** Put the meeting point, clothing, experience, and hard stop together. Use the same arrival details on the listing and shift pass.
+- **Practice.** Keep the audio button with the active shift. Keep the watering reflection and optional source in the seed dialog. Keep event invitations collapsed in Community.
 
 ## Verification
 
