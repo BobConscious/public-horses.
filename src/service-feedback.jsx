@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { signInLink } from './auth.jsx';
 import { Button, Field, Notice } from './components/controls.jsx';
 import { useApi } from './http.js';
@@ -154,13 +155,14 @@ function MemberOpportunityFeedback({ project }) {
 }
 
 export function OpportunityFeedback({ project, user, sessionReady }) {
+  const { t } = useTranslation();
   if (project.demo) return null;
   return (
     <section className="workspace-panel opportunity-feedback" aria-labelledby="opportunity-feedback-title">
-      <h2 id="opportunity-feedback-title">Feedback and concerns</h2>
+      <h2 id="opportunity-feedback-title">{t('feedback.heading')}</h2>
       {user ? <MemberOpportunityFeedback key={user.id} project={project} />
-        : sessionReady ? <Button variant="outline" href={signInLink('/projects/' + project.slug)}>Sign in to share feedback</Button>
-          : <p className="loading" role="status">Checking your session…</p>}
+        : sessionReady ? <Button variant="outline" href={signInLink('/projects/' + project.slug)}>{t('feedback.signIn')}</Button>
+          : <p className="loading" role="status">{t('site.checkSession')}</p>}
     </section>
   );
 }

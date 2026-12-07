@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, Sprout, X } from 'lucide-react';
 import { fields, listingTypes, supportKinds } from '../../shared/catalog.js';
@@ -7,7 +8,7 @@ import { Button } from './controls.jsx';
 import { ShareShift, ShiftFacts, ShiftStatus } from './shift-details.jsx';
 import './listings.css';
 
-const fieldOptions = [{ id: 'all', label: 'All flowers' }, ...fields];
+const fieldOptions = [{ id: 'all' }, ...fields];
 export const initialListingFilters = Object.freeze({ query: '', type: 'all', field: 'all', help: 'all', mode: '', maxMinutes: '' });
 
 export function filterListings(projects, { query, type, field, help = 'all', mode = '', maxMinutes = '' }) {
@@ -21,15 +22,17 @@ export function filterListings(projects, { query, type, field, help = 'all', mod
     if (!terms.length) return true;
     const words = [
       project.title, project.profile?.name ?? project.organization, project.location,
-      project.summary, project.volunteerFit, fieldName(project.field), listingTypeName(project.listingType),
+      project.summary, project.volunteerFit, fieldName(project.field), fields.find(({ id }) => id === project.field)?.label,
+      listingTypeName(project.listingType), listingTypes.find(({ id }) => id === project.listingType)?.label,
       project.schedule, project.mapLocation?.label, project.shift?.crew, project.shift?.bring,
-      ...project.needs.map(({ type: kind, detail }) => `${kindName(kind)} ${detail}`),
+      ...project.needs.flatMap(({ type: kind, detail }) => [kindName(kind), supportKinds.find(({ id }) => id === kind)?.label, detail]),
     ].join(' ').toLowerCase();
     return terms.every((term) => words.includes(term));
   });
 }
 
 export function ListingFilters({ filters, onChange, children, compact = false }) {
+  const { t } = useTranslation();
   const searchId = useId();
   const moreId = useId();
   const searchInput = useRef(null);
@@ -42,39 +45,39 @@ export function ListingFilters({ filters, onChange, children, compact = false })
 
   return (
     <div className={compact ? 'catalog-controls catalog-controls-compact' : 'catalog-controls'}>
-      <label className="search-label" htmlFor={searchId}>Search projects</label>
+      <label className="search-label" htmlFor={searchId}>{t('catalog.search')}</label>
       <div className="search-box">
         <Search size={17} strokeWidth={1.8} aria-hidden="true" />
         <input ref={searchInput} id={searchId} type="search" value={filters.query}
-          onChange={(event) => onChange({ ...filters, query: event.target.value })} placeholder="Try a task or city" />
-        {filters.query && <button type="button" aria-label="Clear search" onClick={clearSearch}><X size={16} aria-hidden="true" /></button>}
+          onChange={(event) => onChange({ ...filters, query: event.target.value })} placeholder={t('catalog.searchHint')} />
+        {filters.query && <button type="button" aria-label={t('catalog.clearSearch')} onClick={clearSearch}><X size={16} aria-hidden="true" /></button>}
       </div>
       {compact && <Button variant="outline" className="catalog-more-filters" aria-controls={moreId}
         aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        Filters {expanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+        {t('catalog.filters')} {expanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
       </Button>}
       <div id={moreId} className="catalog-filter-fields" data-expanded={expanded}>
         <label className="catalog-select-label">
-          Listing type
+          {t('catalog.listingType')}
           <select value={filters.type} onChange={(event) => onChange({ ...filters, type: event.target.value })}>
-            <option value="all">All listings</option>
-            {listingTypes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            <option value="all">{t('catalog.allListings')}</option>
+            {listingTypes.map(({ id }) => <option key={id} value={id}>{listingTypeName(id)}</option>)}
           </select>
         </label>
         <label className="catalog-select-label">
-          Ways to help
+          {t('catalog.ways')}
           <select value={filters.help ?? 'all'} onChange={(event) => onChange({ ...filters, help: event.target.value })}>
-            <option value="all">All ways to help</option>
-            {supportKinds.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            <option value="all">{t('catalog.allWays')}</option>
+            {supportKinds.map(({ id }) => <option key={id} value={id}>{kindName(id)}</option>)}
           </select>
         </label>
         {children}
         <fieldset className="field-filters">
-          <legend>Filter by flower</legend>
+          <legend>{t('catalog.filterFlower')}</legend>
           <div className="field-options">
-            {fieldOptions.map(({ id, label }) => (
+            {fieldOptions.map(({ id }) => (
               <button key={id} type="button" aria-pressed={filters.field === id}
-                onClick={() => onChange({ ...filters, field: id })}>{label}</button>
+                onClick={() => onChange({ ...filters, field: id })}>{id === 'all' ? t('catalog.allFlowers') : fieldName(id)}</button>
             ))}
           </div>
         </fieldset>
@@ -89,12 +92,13 @@ export function ProjectOrganizer({ project, links = true }) {
 }
 
 export function ProjectCard({ project, heading: Heading = 'h2', links = true, compact = false, helpAction = false, actions, matchReasons, shiftStatus }) {
+  const { t } = useTranslation();
   const share = links && project.open && project.shift;
   return (
     <article className="project-card">
       <div className="project-card-meta">
         <p className="project-card-seed">
-          <span>Seed to plant</span>
+          <span>{t('card.seed')}</span>
           <strong><Sprout size={15} aria-hidden="true" /> {fieldName(project.field)}</strong>
         </p>
         <p className="project-card-type">{listingTypeName(project.listingType)}</p>
@@ -104,22 +108,22 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true, co
           {project.title} <ArrowRight size={20} aria-hidden="true" />
         </a> : project.title}
       </Heading>
-      <p className="project-byline">By <ProjectOrganizer project={project} links={links} /></p>
+      <p className="project-byline">{t('card.by')} <ProjectOrganizer project={project} links={links} /></p>
       <div className="project-card-summary">
         <p className="project-summary">{project.summary}</p>
         {project.image && <img className="project-card-image" src={project.image.url} alt={project.image.alt} loading="lazy" decoding="async" />}
       </div>
       {shiftStatus && <ShiftStatus status={shiftStatus} />}
       <dl className="project-facts">
-        {project.location && <div><dt>Where</dt><dd>{project.location}</dd></div>}
+        {project.location && <div><dt>{t('card.where')}</dt><dd>{project.location.toLowerCase() === 'online' ? t('mode.online') : project.location}</dd></div>}
         {project.shift ? <ShiftFacts shift={project.shift} /> : <>
-          {!compact && project.schedule && <div><dt>When</dt><dd>{project.schedule}</dd></div>}
-          {project.effortMinutes && <div><dt>Time needed</dt><dd>About {project.effortMinutes} min</dd></div>}
+          {!compact && project.schedule && <div><dt>{t('card.when')}</dt><dd>{project.schedule}</dd></div>}
+          {project.effortMinutes && <div><dt>{t('card.timeNeeded')}</dt><dd>{t('card.aboutTime', { minutes: project.effortMinutes })}</dd></div>}
         </>}
-        <div><dt>Ways to help</dt><dd>{project.needs.map(({ type }) => kindName(type)).join(', ')}</dd></div>
-        {!project.shift && !compact && project.endsAt && !project.demo && <div><dt>Listing closes</dt><dd><time dateTime={project.endsAt}>{dateLabel(project.endsAt)}</time></dd></div>}
+        <div><dt>{t('catalog.ways')}</dt><dd>{project.needs.map(({ type }) => kindName(type)).join(', ')}</dd></div>
+        {!project.shift && !compact && project.endsAt && !project.demo && <div><dt>{t('card.closes')}</dt><dd><time dateTime={project.endsAt}>{dateLabel(project.endsAt)}</time></dd></div>}
       </dl>
-      {matchReasons?.length > 0 && <p className="match-reasons"><strong>Why it matches</strong>{matchReasons.join(' · ')}</p>}
+      {matchReasons?.length > 0 && <p className="match-reasons"><strong>{t('card.matches')}</strong>{matchReasons.join(' · ')}</p>}
       {(actions || share) && <div className="project-card-actions">
         {actions}{share && <ShareShift project={project} />}
       </div>}
@@ -128,19 +132,21 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true, co
 }
 
 export function OpportunityHelpLink({ project, fromShortlist = false }) {
+  const { t } = useTranslation();
   return (
     <Button href={`/projects/${encodeURIComponent(project.slug)}${fromShortlist ? '?from=shortlist' : ''}`}>
-      See how to help <ArrowRight size={17} aria-hidden="true" />
+      {t('card.help')} <ArrowRight size={17} aria-hidden="true" />
     </Button>
   );
 }
 
 export function ShortlistToggle({ project, saved, onToggle }) {
+  const { t } = useTranslation();
   return (
     <Button variant="outline" className="shortlist-save" data-saved={saved}
-      aria-label={saved ? `Saved. Remove ${project.title} from shortlist` : `Save ${project.title} to shortlist`}
+      aria-label={t(saved ? 'shortlist.unsaveNamed' : 'shortlist.saveNamed', { title: project.title })}
       onClick={onToggle}>
-      {saved ? <BookmarkCheck size={17} aria-hidden="true" /> : <Bookmark size={17} aria-hidden="true" />} {saved ? 'Saved' : 'Save'}
+      {saved ? <BookmarkCheck size={17} aria-hidden="true" /> : <Bookmark size={17} aria-hidden="true" />} {saved ? t('shortlist.saved') : t('shortlist.save')}
     </Button>
   );
 }
@@ -148,6 +154,7 @@ export function ShortlistToggle({ project, saved, onToggle }) {
 const decisionDistance = 62;
 
 export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrowseAll, shiftStatuses }) {
+  const { t } = useTranslation();
   const list = useRef(null);
   const listId = useId();
   const finished = useRef(null);
@@ -223,40 +230,40 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
   return (
     <div className="swipe-deck">
       {activeProject && <div className="swipe-navigation">
-        <Button variant="outline" aria-label={`Pass ${activeProject.title}`} onClick={() => decide(false)}>
-          <ArrowLeft size={17} aria-hidden="true" /> Pass
+        <Button variant="outline" aria-label={t('swipe.passNamed', { title: activeProject.title })} onClick={() => decide(false)}>
+          <ArrowLeft size={17} aria-hidden="true" /> {t('swipe.pass')}
         </Button>
         <div className="swipe-browse-controls">
-          {projects.length > 1 && <Button variant="plain" aria-label="Previous opportunity" aria-controls={listId}
+          {projects.length > 1 && <Button variant="plain" aria-label={t('swipe.prev')} aria-controls={listId}
             aria-disabled={active === 0} onClick={() => move(active - 1)}>
             <ChevronUp size={17} aria-hidden="true" />
           </Button>}
           <p className="swipe-position" role="status" aria-atomic="true">
-            {remaining} left<span className="sr-only">, {activeProject.title}</span>
+            {t('swipe.remaining', { count: remaining })}<span className="sr-only">, {activeProject.title}</span>
           </p>
-          {projects.length > 1 && <Button variant="plain" aria-label="Next opportunity" aria-controls={listId}
+          {projects.length > 1 && <Button variant="plain" aria-label={t('swipe.next')} aria-controls={listId}
             aria-disabled={active === projects.length - 1} onClick={() => move(active + 1)}>
             <ChevronDown size={17} aria-hidden="true" />
           </Button>}
         </div>
-        <Button aria-label={`Save ${activeProject.title} to shortlist`} onClick={() => decide(true)}>
-          <Bookmark size={17} aria-hidden="true" /> Save
+        <Button aria-label={t('shortlist.saveNamed', { title: activeProject.title })} onClick={() => decide(true)}>
+          <Bookmark size={17} aria-hidden="true" /> {t('shortlist.save')}
         </Button>
       </div>}
       <div className="swipe-cue">
         {!showFeedback && activeProject && <p className="swipe-hint" data-ready={ready}>
-          {ready ? (drag < 0 ? 'Release to pass.' : 'Release to save.') : 'Swipe left to pass or right to save.'}
+          {ready ? (drag < 0 ? t('swipe.releasePass') : t('swipe.releaseSave')) : t('swipe.hint')}
         </p>}
         <p className={showFeedback ? 'swipe-feedback' : 'sr-only'} role="status" aria-atomic="true">
           {showFeedback && <>
             {feedback.saved ? <BookmarkCheck size={16} aria-hidden="true" /> : <ArrowLeft size={16} aria-hidden="true" />}
-            {feedback.saved ? 'Saved to shortlist' : 'Passed'}
+            {feedback.saved ? t('swipe.saved') : t('swipe.passed')}
             <span className="sr-only">, {feedback.title}</span>
           </>}
         </p>
       </div>
       {activeProject ? <ol id={listId} ref={list} className="swipe-track" role="list" tabIndex={0}
-        aria-label="Opportunity cards" onScroll={updateActive} onPointerDown={startSwipe} onPointerMove={dragSwipe}
+        aria-label={t('swipe.cards')} onScroll={updateActive} onPointerDown={startSwipe} onPointerMove={dragSwipe}
         onPointerUp={finishSwipe} onPointerCancel={finishSwipe} onLostPointerCapture={finishSwipe}>
         {projects.map((project, index) => {
           const dragging = index === active && drag !== 0;
@@ -269,17 +276,18 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
           );
         })}
       </ol> : <div className="empty-state swipe-complete">
-        <h2 ref={finished} tabIndex={-1}>You’re caught up</h2>
-        <p>Open Shortlist for saved opportunities or List to reconsider a pass.</p>
+        <h2 ref={finished} tabIndex={-1}>{t('swipe.complete')}</h2>
+        <p>{t('swipe.completeHint')}</p>
       </div>}
       {(!activeProject || remaining > projects.length) && <Button variant="plain" className="swipe-browse-all" onClick={onBrowseAll}>
-        Browse all listings <ArrowRight size={16} aria-hidden="true" />
+        {t('swipe.browse')} <ArrowRight size={16} aria-hidden="true" />
       </Button>}
     </div>
   );
 }
 
 export function FeaturedOpportunities({ projects }) {
+  const { t } = useTranslation();
   const featured = projects.filter(({ open }) => open).slice(0, 6);
   const strip = useRef(null);
   const listId = useId();
@@ -316,19 +324,19 @@ export function FeaturedOpportunities({ projects }) {
     <section className="featured-opportunities" aria-labelledby={headingId}>
       <div className="container">
         <div className="featured-opportunities-header">
-          <h2 id={headingId}>Featured opportunities</h2>
+          <h2 id={headingId}>{t('featured.title')}</h2>
           <div className="featured-opportunities-actions">
-            <a className="back-link" href="#projects">See all opportunities <ArrowRight size={16} aria-hidden="true" /></a>
+            <a className="back-link" href="#projects">{t('featured.all')} <ArrowRight size={16} aria-hidden="true" /></a>
             {scrollable && <div className="featured-opportunities-arrows">
-              <Button variant="outline" aria-controls={listId} aria-label="Previous featured opportunity" disabled={!edges.previous}
+              <Button variant="outline" aria-controls={listId} aria-label={t('featured.prev')} disabled={!edges.previous}
                 onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden="true" /></Button>
-              <Button variant="outline" aria-controls={listId} aria-label="Next featured opportunity" disabled={!edges.next}
+              <Button variant="outline" aria-controls={listId} aria-label={t('featured.next')} disabled={!edges.next}
                 onClick={() => step(1)}><ChevronRight size={18} aria-hidden="true" /></Button>
             </div>}
           </div>
         </div>
         <ul ref={strip} id={listId} className="featured-opportunities-strip" role="list" tabIndex={scrollable ? 0 : undefined}
-          aria-label="Featured opportunity cards">
+          aria-label={t('featured.cards')}>
           {featured.map((project) => <li key={project.id}><ProjectCard project={project} heading="h3" compact /></li>)}
         </ul>
       </div>

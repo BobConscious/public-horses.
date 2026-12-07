@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Droplet, Leaf, LockKeyhole, Plus, Sprout } from 'lucide-react';
 import { fields } from '../shared/catalog.js';
@@ -553,18 +554,19 @@ function MemberGarden({ boardHref, photosEnabled }) {
 }
 
 export default function Garden({ user, boardHref = '/#projects', photosEnabled = true }) {
+  const { t } = useTranslation();
   return (
     <main className="garden-page" data-member={Boolean(user)} id="main" tabIndex={-1}>
       <header className="garden-header">
         <div>
-          <h1>My garden</h1>
-          <p>We become gardeners of our own minds. Each act of service plants a seed for the world we want to be part of.</p>
+          <h1>{t('nav.garden')}</h1>
+          <p>{t('garden.intro')}</p>
         </div>
-        <span className="garden-privacy"><LockKeyhole size={15} aria-hidden="true" /> Private</span>
+        <span className="garden-privacy"><LockKeyhole size={15} aria-hidden="true" /> {t('garden.private')}</span>
       </header>
       {user ? <MemberGarden key={user.id} boardHref={boardHref} photosEnabled={photosEnabled} /> : (
-        <GardenNotice icon={Sprout} title="Sign in to see your garden">
-          <a className="garden-button garden-button--solid" href="/sign-in?next=%2Fgarden">Sign in <ArrowRight size={16} aria-hidden="true" /></a>
+        <GardenNotice icon={Sprout} title={t('garden.signIn')}>
+          <a className="garden-button garden-button--solid" href="/sign-in?next=%2Fgarden">{t('auth.signIn')} <ArrowRight size={16} aria-hidden="true" /></a>
         </GardenNotice>
       )}
     </main>

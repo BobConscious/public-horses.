@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { shiftStatusLabel, shiftWindow } from '../../shared/shifts.js';
@@ -32,7 +33,7 @@ function projectHref(project) {
   return `/projects/${encodeURIComponent(project.slug)}`;
 }
 
-function popupContent(place, getProjectHref, shiftStatuses) {
+function popupContent(place, getProjectHref, shiftStatuses, t, language) {
   const popup = document.createElement('div');
   popup.className = 'project-map__popup';
   const title = document.createElement('strong');
@@ -47,9 +48,10 @@ function popupContent(place, getProjectHref, shiftStatuses) {
     const item = document.createElement('li');
     item.append(link);
     if (project.shift) {
-      const lines = [project.summary, shiftWindow(project.shift), project.location,
-        project.shift.bring && `Bring ${project.shift.bring}`, project.shift.crew,
-        shiftStatusLabel[shiftStatuses?.get(project.id)]];
+      const status = shiftStatuses?.get(project.id);
+      const lines = [project.summary, shiftWindow(project.shift, language), project.location,
+        project.shift.bring && t('map.bring', { items: project.shift.bring }), project.shift.crew,
+        shiftStatusLabel[status] && t('shift.status.' + status)];
       for (const line of lines.filter(Boolean)) {
         const detail = document.createElement('span');
         detail.className = 'project-map__shift-line';
@@ -70,12 +72,12 @@ function openMarker(map, marker) {
   marker.openPopup();
 }
 
-function createMarker(map, place, { showCityLabel, onSelect, getProjectHref, shiftStatuses }) {
+function createMarker(map, place, { showCityLabel, onSelect, getProjectHref, shiftStatuses, t, language }) {
   const pin = document.createElement('button');
   pin.type = 'button';
   pin.className = 'project-map__pin-button';
   const count = place.projects.length;
-  pin.setAttribute('aria-label', `${place.label}, ${count} ${count === 1 ? 'listing' : 'listings'}`);
+  pin.setAttribute('aria-label', `${place.label}, ${t('catalog.count', { count })}`);
   pin.textContent = String(count);
   L.DomEvent.disableClickPropagation(pin);
 
@@ -83,7 +85,7 @@ function createMarker(map, place, { showCityLabel, onSelect, getProjectHref, shi
     keyboard: false,
     icon: L.divIcon({ html: pin, className: 'project-map__pin', iconSize: [44, 44], iconAnchor: [22, 22] }),
   });
-  marker.bindPopup(() => popupContent(place, getProjectHref, shiftStatuses), { maxWidth: 250, maxHeight: 174 });
+  marker.bindPopup(() => popupContent(place, getProjectHref, shiftStatuses, t, language), { maxWidth: 250, maxHeight: 174 });
   pin.addEventListener('click', (event) => {
     onSelect(place.id);
     openMarker(map, marker);
@@ -108,6 +110,8 @@ async function loadOutlines(map, path, options, signal) {
 }
 
 function PlaceMap({ places, getProjectHref, shiftStatuses }) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage;
   const headingId = useId();
   const areaId = useId();
   const canvas = useRef(null);
@@ -132,7 +136,6 @@ function PlaceMap({ places, getProjectHref, shiftStatuses }) {
       zoomControl: false,
       attributionControl: false,
     });
-    L.control.zoom({ position: 'bottomleft' }).addTo(instance);
     map.current = instance;
     instance.createPane('state-lines').style.zIndex = '410';
 
@@ -155,6 +158,12 @@ function PlaceMap({ places, getProjectHref, shiftStatuses }) {
   }, []);
 
   useEffect(() => {
+    const control = L.control.zoom({ position: 'bottomleft', zoomInTitle: t('map.zoomIn'), zoomOutTitle: t('map.zoomOut') });
+    control.addTo(map.current);
+    return () => control.remove();
+  }, [t]);
+
+  useEffect(() => {
     const instance = map.current;
     if (!instance) return;
 
@@ -163,7 +172,7 @@ function PlaceMap({ places, getProjectHref, shiftStatuses }) {
     const showCityLabel = places.length <= 6;
 
     for (const place of places) {
-      const marker = createMarker(instance, place, { showCityLabel, onSelect: setSelectedId, getProjectHref, shiftStatuses });
+      const marker = createMarker(instance, place, { showCityLabel, onSelect: setSelectedId, getProjectHref, shiftStatuses, t, language });
       marker.addTo(layer);
       nextMarkers.set(place.id, marker);
     }
@@ -175,7 +184,7 @@ function PlaceMap({ places, getProjectHref, shiftStatuses }) {
       layer.remove();
       markers.current.clear();
     };
-  }, [places, getProjectHref, shiftStatuses]);
+  }, [places, getProjectHref, shiftStatuses, t, language]);
 
   function resetView() {
     if (!map.current) return;
@@ -200,15 +209,15 @@ function PlaceMap({ places, getProjectHref, shiftStatuses }) {
     <section className="project-map" aria-labelledby={headingId}>
       <div className="project-map__bar">
         <div>
-          <h2 id={headingId}>Project map</h2>
-          <p>Pins mark city centers. Select a pin to see listings there.</p>
+          <h2 id={headingId}>{t('map.title')}</h2>
+          <p>{t('map.pinHint')}</p>
         </div>
-        <Button variant="outline" onClick={resetView}>Fit all pins</Button>
+        <Button variant="outline" onClick={resetView}>{t('map.fit')}</Button>
       </div>
-      <div className="project-map__canvas" ref={canvas} role="region" aria-label="Interactive map of project locations" />
-      <p className="project-map__credit">Made with <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
-      {outlineUnavailable && <p role="status">Map outlines could not load. You can browse the places below.</p>}
-      <h3>Places on this map</h3>
+      <div className="project-map__canvas" ref={canvas} role="region" aria-label={t('map.interactive')} />
+      <p className="project-map__credit">{t('map.credit')} <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
+      {outlineUnavailable && <p role="status">{t('map.outlineFailed')}</p>}
+      <h3>{t('map.places')}</h3>
       <ul className="project-map__places">
         {places.map((place, index) => {
           const expanded = selectedId === place.id;
@@ -220,7 +229,7 @@ function PlaceMap({ places, getProjectHref, shiftStatuses }) {
               <button className="project-map__place" type="button" aria-expanded={expanded}
                 aria-controls={id} onClick={() => togglePlace(place.id)}>
                 <span>{place.label}</span>
-                <span>{count} {count === 1 ? 'listing' : 'listings'}</span>
+                <span>{t('catalog.count', { count })}</span>
               </button>
               <ul className="project-map__projects" id={id} hidden={!expanded}>
                 {place.projects.map((project) => {
@@ -231,7 +240,7 @@ function PlaceMap({ places, getProjectHref, shiftStatuses }) {
                       <p>{project.summary}</p>
                       {status && <ShiftStatus status={status} />}
                       <dl className="project-facts">
-                        <div><dt>Where</dt><dd>{project.location}</dd></div>
+                        <div><dt>{t('card.where')}</dt><dd>{project.location}</dd></div>
                         <ShiftFacts shift={project.shift} />
                       </dl>
                       <ShareShift project={project} />

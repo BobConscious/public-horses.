@@ -92,6 +92,14 @@ Volunteers can save private preferences for how and where to help. **My profile*
 
 Use **Organizer setup** in **My projects** to choose an existing profile or create one. The guide opens the draft form with that profile selected. Approval makes the reviewed listing and profile public.
 
+## Languages
+
+Use the language control near **Sign in** to choose English, Russian, Ukrainian, Spanish, or Vietnamese. The site remembers your choice in this browser. On the first visit, it uses a supported browser language or English.
+
+The language setting covers the public service board, About, public profiles and gardens, and the volunteer shift request and receipt. Listings show the organizer’s own words. Shift times stay in the organizer’s time zone.
+
+Update translations in [src/locales](src/locales). Keep the keys and placeholders consistent across all five files. Run `npm test` and `npm run build` after a change.
+
 ## How the marketplace works
 
 1. **Post.** Create an individual or organization profile in the workspace. State the task, where and when to help, and what counts as complete. Use **Who might enjoy this?** to describe what helps and whether beginners are welcome. Provide an end date, official support links, and a private source for review.

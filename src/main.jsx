@@ -1,11 +1,13 @@
+import { useTranslation } from 'react-i18next';
 import { lazy, StrictMode, Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Menu, X } from 'lucide-react';
+import { LogIn, LogOut, Menu, X } from 'lucide-react';
 import { api } from './http.js';
 import { AboutPage } from './about.jsx';
 import { AccountPage } from './auth.jsx';
 import { HomePage, ProjectPage, clearSupportAttempts } from './catalog.jsx';
 import { Button } from './components/controls.jsx';
+import { LanguageSwitcher } from './components/language-switcher.jsx';
 import { ProfilePage } from './profiles.jsx';
 import { ConcernDesk } from './service-feedback.jsx';
 import { Onboarding } from './onboarding.jsx';
@@ -32,6 +34,7 @@ async function signOutLocal(user) {
 }
 
 function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal }) {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState(null);
@@ -54,33 +57,37 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
 
   return (
     <header className="site-header">
-      <a href="#main" className="skip-link">Skip to content</a>
+      <a href="#main" className="skip-link">{t('nav.skip')}</a>
       <div className="header-inner container">
         <Wordmark />
-        <nav className="site-navigation" id="site-navigation" data-expanded={expanded} aria-label="Main navigation">
+        <nav className="site-navigation" id="site-navigation" data-expanded={expanded} aria-label={t('nav.main')}>
           <div className="nav-pages">
-            <a href="/#projects" aria-current={current('/')}>Projects</a>
-            {user && <a href="/volunteer" aria-current={current('/volunteer')}>Matches</a>}
-            <a href="/about" aria-current={current('/about')}>About</a>
-            <a href="/garden" aria-current={current('/garden')}>My garden</a>
+            <a href="/#projects" aria-current={current('/')}>{t('nav.projects')}</a>
+            {user && <a href="/volunteer" aria-current={current('/volunteer')}>{t('nav.matches')}</a>}
+            <a href="/about" aria-current={current('/about')}>{t('nav.about')}</a>
+            <a href="/garden" aria-current={current('/garden')}>{t('nav.garden')}</a>
             {user && <a href="/onboarding?path=help" aria-current={path === '/onboarding' && new URLSearchParams(window.location.search).get('path') === 'help' ? 'page' : undefined}>
-              My profile
+              {t('nav.profile')}
             </a>}
-            {user && <a href="/workspace" aria-current={current('/workspace')}>My projects</a>}
-            {user?.reviewer && <a href="/review" aria-current={current('/review')}>Review</a>}
+            {user && <a href="/workspace" aria-current={current('/workspace')}>{t('nav.workspace')}</a>}
+            {user?.reviewer && <a href="/review" aria-current={current('/review')}>{t('nav.review')}</a>}
           </div>
           <div className="nav-actions">
-            <Button href="/?give=1#projects" variant="outline">Donate</Button>
-            {!user && <Button href="/onboarding">Get started</Button>}
+            <Button href="/?give=1#projects" variant="outline">{t('nav.donate')}</Button>
+            {!user && <Button href="/onboarding">{t('nav.start')}</Button>}
           </div>
         </nav>
         <div className="header-account">
+          <LanguageSwitcher />
           <button type="button" className="mobile-menu" aria-controls="site-navigation" aria-expanded={expanded}
-            aria-label={expanded ? 'Close menu' : 'Open menu'} onClick={() => setExpanded(!expanded)}>
+            aria-label={t(expanded ? 'nav.menuClose' : 'nav.menuOpen')} onClick={() => setExpanded(!expanded)}>
             {expanded ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
-          {signedIn ? <Button variant="outline" disabled={signingOut} onClick={signOut}>Sign out</Button>
-            : <Button href="/sign-in" variant="outline" aria-current={current('/sign-in')}>Sign in</Button>}
+          {signedIn ? <Button variant="outline" disabled={signingOut} onClick={signOut} title={t('auth.signOut')}>
+            <LogOut className="account-icon" size={19} aria-hidden="true" /><span className="account-label">{t('auth.signOut')}</span>
+          </Button> : <Button href="/sign-in" variant="outline" aria-current={current('/sign-in')} title={t('auth.signIn')}>
+            <LogIn className="account-icon" size={19} aria-hidden="true" /><span className="account-label">{t('auth.signIn')}</span>
+          </Button>}
         </div>
       </div>
       {error && <div className="container"><ErrorNotice error={error} /></div>}
@@ -89,15 +96,16 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
 }
 
 function Footer({ path }) {
+  const { t } = useTranslation();
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
         <Wordmark />
-        <nav aria-label="Footer navigation">
-          <a href="/#projects">Explore projects</a>
-          <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
-          <a href="/garden">My garden</a>
-          <a href="/workspace">Post an opportunity</a>
+        <nav aria-label={t('nav.footer')}>
+          <a href="/#projects">{t('nav.explore')}</a>
+          <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>{t('nav.about')}</a>
+          <a href="/garden">{t('nav.garden')}</a>
+          <a href="/workspace">{t('nav.post')}</a>
         </nav>
       </div>
     </footer>
@@ -105,10 +113,12 @@ function Footer({ path }) {
 }
 
 function NotFound() {
-  return <section className="page-panel container"><h1>Page not found</h1><p>Try the project directory.</p><a href="/#projects" className="button button-primary">Explore projects</a></section>;
+  const { t } = useTranslation();
+  return <section className="page-panel container"><h1>{t('site.missing')}</h1><p>{t('site.tryDirectory')}</p><a href="/#projects" className="button button-primary">{t('nav.explore')}</a></section>;
 }
 
 function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
+  const { t } = useTranslation();
   const path = window.location.pathname.replace(/\/$/, '') || '/';
   const projectPath = /^\/projects\/([a-z0-9-]+)$/.exec(path);
   const profilePath = /^\/profiles\/([a-z0-9-]+)$/.exec(path);
@@ -125,7 +135,7 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   if (path === '/') page = <HomePage user={user} sessionReady={sessionReady} />;
   else if (path === '/about') page = <AboutPage />;
   else if (path === '/design-system') page = (
-    <Suspense fallback={<p className="loading container" role="status">Loading the UI library…</p>}>
+    <Suspense fallback={<p className="loading container" role="status">{t('site.loadingLibrary')}</p>}>
       <DesignSystem />
     </Suspense>
   );
@@ -143,12 +153,12 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   return (
     <>
       <Header path={path} user={user} signedIn={clerkSignedIn || Boolean(user)} onSignOut={onSignOut} />
-      {session.data?.demo && <p className="demo-notice"><span className="container">Demo preview. Listings and profiles are examples. <a href="/experience">Try the interactive demo</a></span></p>}
+      {session.data?.demo && <p className="demo-notice"><span className="container">{t('site.demoNotice')} <a href="/experience">{t('site.tryDemo')}</a></span></p>}
       {path === '/garden' && sessionReady && !memberUnavailable ? page : (
         <main id="main" className="site-main">
           {session.error ? <div className="container page-panel"><LoadState state={session} /></div>
              : memberUnavailable ? <div className="container page-panel"><LoadState state={{ ...session, error: 'Your account could not load. Sign out and back in if this continues.' }} /></div>
-             : loadingMember ? <p className="loading container" role="status">Checking your session…</p> : page}
+             : loadingMember ? <p className="loading container" role="status">{t('site.checkSession')}</p> : page}
         </main>
       )}
       <Footer path={path} />
@@ -161,11 +171,12 @@ const DesignSystem = lazy(() => import('./design-system.jsx'));
 const DemoExperience = lazy(() => import('./demo/DemoExperience.jsx'));
 
 function LiveRoot() {
+  const { t } = useTranslation();
   const config = useLoad('/auth-config');
   if (config.data?.mode === 'local') return <App />;
   if (config.data?.mode === 'clerk' && typeof config.data.publishableKey === 'string' && config.data.publishableKey) {
     return (
-      <Suspense fallback={<p className="loading container" role="status">Loading sign-in…</p>}>
+      <Suspense fallback={<p className="loading container" role="status">{t('site.loadingSignIn')}</p>}>
         <ClerkApp App={App} publishableKey={config.data.publishableKey} />
       </Suspense>
     );
@@ -175,8 +186,9 @@ function LiveRoot() {
 }
 
 function Root() {
+  const { t } = useTranslation();
   if (window.location.pathname.replace(/\/$/, '') === '/experience') {
-    return <Suspense fallback={<p className="loading container" role="status">Opening the demo…</p>}><DemoExperience /></Suspense>;
+    return <Suspense fallback={<p className="loading container" role="status">{t('site.openingDemo')}</p>}><DemoExperience /></Suspense>;
   }
   return <LiveRoot />;
 }

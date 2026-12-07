@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Building2, ClipboardList, Compass, Sprout } from 'lucide-react';
 import { fields, supportKinds } from '../shared/catalog.js';
 import { serviceModes } from '../shared/volunteer-preferences.js';
@@ -13,20 +14,21 @@ import './onboarding.css';
 const helpPath = '/onboarding?path=help';
 const organizePath = '/onboarding?path=organize';
 const boardPath = '/#projects';
-const helpSteps = ['Your preferences', 'Find and record service'];
-const organizerSteps = ['Your organizer profile', 'Your first listing'];
+const helpSteps = ['setup.preferences', 'setup.record'];
+const organizerSteps = ['setup.organizerProfile', 'setup.firstListing'];
 
 function Guide({ title, steps, current = 0, children }) {
+  const { t } = useTranslation();
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [title]);
   return (
     <section className="setup-guide container" aria-labelledby="setup-heading">
-      {steps && <a className="back-link" href="/onboarding"><ArrowLeft size={16} aria-hidden="true" /> Setup choices</a>}
+      {steps && <a className="back-link" href="/onboarding"><ArrowLeft size={16} aria-hidden="true" /> {t('setup.choices')}</a>}
       {steps && (
-        <ol className="setup-steps" aria-label="Setup steps">
+        <ol className="setup-steps" aria-label={t('setup.steps')}>
           {steps.map((step, index) => (
             <li key={step} aria-current={index === current ? 'step' : undefined}>
-              <span aria-hidden="true">{index + 1}</span>{step}
+              <span aria-hidden="true">{index + 1}</span>{t(step)}
             </li>
           ))}
         </ol>
@@ -38,36 +40,37 @@ function Guide({ title, steps, current = 0, children }) {
 }
 
 function SetupChoices() {
+  const { t } = useTranslation();
   return (
-    <Guide title="Get started">
-      <p className="setup-intro">Choose what you want to do first. You can help and organize with the same account.</p>
+    <Guide title={t('nav.start')}>
+      <p className="setup-intro">{t('setup.intro')}</p>
       <div className="setup-choices">
         <a href={helpPath} className="setup-choice">
           <Compass size={25} aria-hidden="true" />
-          <span><strong>Find ways to help</strong><span>Explore service opportunities and set up your private profile.</span></span>
+          <span><strong>{t('setup.find')}</strong><span>{t('setup.findIntro')}</span></span>
           <ArrowRight size={20} aria-hidden="true" />
         </a>
         <a href={organizePath} className="setup-choice">
           <Building2 size={25} aria-hidden="true" />
-          <span><strong>Organize an opportunity</strong><span>Set up a profile for your organization or post as an individual.</span></span>
+          <span><strong>{t('setup.organize')}</strong><span>{t('setup.organizeIntro')}</span></span>
           <ArrowRight size={20} aria-hidden="true" />
         </a>
       </div>
-      <Button variant="plain" href={boardPath}>Browse as a guest</Button>
+      <Button variant="plain" href={boardPath}>{t('setup.guest')}</Button>
     </Guide>
   );
 }
 
 function GuestSetup({ organize }) {
+  const { t } = useTranslation();
   const path = organize ? organizePath : helpPath;
   return (
-    <Guide title={organize ? 'Set up as an organizer' : 'Find ways to help'} steps={organize ? organizerSteps : helpSteps}>
-      <p className="setup-intro">{organize ? 'Create an account to set up your organizer profile and draft an opportunity.'
-        : 'Browse and respond directly to an organizer. With an account, you can save preferences and record your service.'}</p>
+    <Guide title={t(organize ? 'setup.organizerTitle' : 'setup.find')} steps={organize ? organizerSteps : helpSteps}>
+      <p className="setup-intro">{t(organize ? 'setup.organizerAccount' : 'setup.volunteerAccount')}</p>
       <div className="form-actions">
-        {organize ? <Button href={signUpLink(path)}>Create an account</Button> : <Button href={boardPath}>Browse as a guest</Button>}
-        {!organize && <Button href={signUpLink(path)} variant="outline">Create an account</Button>}
-        <Button href={signInLink(path)} variant="plain">Sign in</Button>
+        {organize ? <Button href={signUpLink(path)}>{t('auth.createLink')}</Button> : <Button href={boardPath}>{t('setup.guest')}</Button>}
+        {!organize && <Button href={signUpLink(path)} variant="outline">{t('auth.createLink')}</Button>}
+        <Button href={signInLink(path)} variant="plain">{t('auth.signIn')}</Button>
       </div>
     </Guide>
   );

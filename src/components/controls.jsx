@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useId } from 'react';
 import './controls.css';
 
@@ -25,6 +26,7 @@ function FieldFeedback({ hint, error, hintId, errorId }) {
 
 export function Field({ label, as: Control = 'input', optional = false, hint, error, id, className,
   'aria-describedby': description, ...props }) {
+  const { t } = useTranslation();
   const generatedId = useId();
   const controlId = id ?? generatedId;
   const feedback = feedbackAttributes(controlId, description, hint, error);
@@ -32,7 +34,7 @@ export function Field({ label, as: Control = 'input', optional = false, hint, er
   return (
     <div className="form-field">
       <label htmlFor={controlId}>
-        <span>{label}{optional && <> <span className="optional">Optional</span></>}</span>
+        <span>{label}{optional && <> <span className="optional">{t('form.optional')}</span></>}</span>
       </label>
       <Control {...props} id={controlId} className={classes}
         aria-describedby={feedback.describedBy} aria-invalid={error ? true : props['aria-invalid']} />

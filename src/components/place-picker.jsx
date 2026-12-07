@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Field, Notice } from './controls.jsx';
 import './place-picker.css';
@@ -26,8 +27,8 @@ function loadPlaces() {
   return catalog;
 }
 
-export function PlacePicker({ value, onChange, disabled, label = 'City on the map', optional = true,
-  hint = 'Choose the nearest city for in-person help. Leave this blank for online or unconfirmed locations.' }) {
+export function PlacePicker({ value, onChange, disabled, label, optional = true, hint }) {
+  const { t } = useTranslation();
   const searchId = useId();
   const toggleRef = useRef(null);
   const searchRef = useRef(null);
@@ -81,33 +82,33 @@ export function PlacePicker({ value, onChange, disabled, label = 'City on the ma
 
   return (
     <fieldset className="place-picker" disabled={disabled}>
-      <legend>{label}{optional && <> <span className="optional">Optional</span></>}</legend>
-      <p className="field-hint">{hint}</p>
+      <legend>{label ?? t('places.defaultLabel')}{optional && <> <span className="optional">{t('form.optional')}</span></>}</legend>
+      <p className="field-hint">{hint ?? t('places.defaultHint')}</p>
       {value && <p role="status"><strong>{value.label}</strong></p>}
       <div className="form-actions">
         <Button variant="outline" ref={toggleRef} aria-expanded={expanded} aria-controls={expanded ? searchId : undefined}
           onClick={() => { if (expanded) closeSearch(); else setExpanded(true); }}>
-          {expanded ? 'Close city search' : value ? 'Change city' : 'Choose a city'}
+          {expanded ? t('places.close') : value ? t('places.change') : t('places.choose')}
         </Button>
-        {value && <Button variant="plain" onClick={() => select(null)}>Remove city</Button>}
+        {value && <Button variant="plain" onClick={() => select(null)}>{t('places.remove')}</Button>}
       </div>
       {expanded && (
         <div id={searchId} className="place-picker-search">
-          <Field label="Search cities" ref={searchRef} type="search" value={query} autoComplete="off" maxLength={96}
+          <Field label={t('places.search')} ref={searchRef} type="search" value={query} autoComplete="off" maxLength={96}
             onChange={(event) => setQuery(event.target.value)} onKeyDown={searchKeyDown}
-            hint="You can add a region or country to narrow the results." />
+            hint={t('places.hint')} />
           {loadFailed ? (
             <>
-              <Notice tone="error">Cities could not load. {optional ? 'Try again or save without a city.'
-                : 'Try again or select Any location above.'}</Notice>
-              <Button variant="outline" onClick={() => { setLoadFailed(false); searchRef.current?.focus(); }}>Retry city search</Button>
+              <Notice tone="error">{t('places.failed')} {optional ? t('places.tryOptional')
+                : t('places.tryAnywhere')}</Notice>
+              <Button variant="outline" onClick={() => { setLoadFailed(false); searchRef.current?.focus(); }}>{t('places.retry')}</Button>
             </>
-          ) : !places ? <p className="field-hint" role="status">Loading cities…</p> : key.length >= 2 && (
+          ) : !places ? <p className="field-hint" role="status">{t('places.loading')}</p> : key.length >= 2 && (
             <>
               <p className="field-hint" role="status">
-                {matches.length ? `${matches.length} ${matches.length === 1 ? 'city' : 'cities'} shown.` : 'No cities found. Try a nearby city.'}
+                {matches.length ? t('places.count', { count: matches.length }) : t('places.empty')}
               </p>
-              {matches.length > 0 && <ul className="place-picker-results" aria-label="Matching cities">
+              {matches.length > 0 && <ul className="place-picker-results" aria-label={t('places.results')}>
                 {matches.map(({ place }) => <li key={place.id}>
                   <Button variant="outline" onClick={() => select(place)}>{place.label}</Button>
                 </li>)}

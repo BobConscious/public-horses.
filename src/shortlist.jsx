@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from './components/controls.jsx';
 import { OpportunityHelpLink, ProjectCard } from './components/listings.jsx';
@@ -81,6 +82,7 @@ export function useOpportunityChoices() {
 }
 
 export function ShortlistDialog({ entries, stored, load, onRemove, onClose }) {
+  const { t } = useTranslation();
   const dialog = useRef(null);
   const title = useRef(null);
   const titleId = useId();
@@ -100,25 +102,25 @@ export function ShortlistDialog({ entries, stored, load, onRemove, onClose }) {
     <dialog ref={dialog} className="shortlist-dialog" aria-labelledby={titleId} onClose={onClose}>
       <header className="shortlist-header">
         <div>
-          <h2 id={titleId} ref={title} tabIndex={-1}>Your shortlist</h2>
-          <p>{stored ? 'Saved in this browser.' : 'Available until you leave this page.'}</p>
+          <h2 id={titleId} ref={title} tabIndex={-1}>{t('shortlist.heading')}</h2>
+          <p>{stored ? t('shortlist.stored') : t('shortlist.temporary')}</p>
         </div>
-        <Button variant="outline" onClick={() => dialog.current.close()}>Done</Button>
+        <Button variant="outline" onClick={() => dialog.current.close()}>{t('action.done')}</Button>
       </header>
       <div className="shortlist-items">
-        {!entries.length ? <p>Tap Save on an opportunity or swipe right to add it here.</p>
+        {!entries.length ? <p>{t('shortlist.hint')}</p>
           : !load.data ? <LoadState state={load} />
             : entries.map((entry) => {
               const project = projects.get(entry.id);
-              const removeButton = <Button variant="plain" aria-label={`Remove ${project?.title ?? entry.title} from shortlist`}
-                onClick={() => remove(entry.id)}>Remove</Button>;
+              const removeButton = <Button variant="plain" aria-label={t('shortlist.removeNamed', { title: project?.title ?? entry.title })}
+                onClick={() => remove(entry.id)}>{t('action.remove')}</Button>;
               return project?.open ? (
                 <ProjectCard key={entry.id} project={project} heading="h3" helpAction
                   actions={<><OpportunityHelpLink project={project} fromShortlist />{removeButton}</>} />
               ) : (
                 <article key={entry.id} className="project-card">
                   <h3>{entry.title}</h3>
-                  <p className="shortlist-unavailable">This opportunity has left the service board.</p>
+                  <p className="shortlist-unavailable">{t('shortlist.unavailable')}</p>
                   <div className="project-card-actions">{removeButton}</div>
                 </article>
               );

@@ -1,22 +1,28 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { fields, listingTypes, profileKinds, supportKinds } from '../shared/catalog.js';
 import { useApi } from './http.js';
 import { Button, Notice } from './components/controls.jsx';
+import { siteError, siteI18n } from './i18n.js';
 
 export function fieldName(id) {
-  return fields.find((field) => field.id === id)?.label ?? id;
+  const field = fields.find((entry) => entry.id === id);
+  return field ? siteI18n.t('flower.' + id) : id;
 }
 
 export function kindName(id) {
-  return supportKinds.find((kind) => kind.id === id)?.label ?? id;
+  const kind = supportKinds.find((entry) => entry.id === id);
+  return kind ? siteI18n.t('support.' + id) : id;
 }
 
 export function listingTypeName(id) {
-  return listingTypes.find((type) => type.id === id)?.label ?? 'Project';
+  const type = listingTypes.find((entry) => entry.id === id);
+  return siteI18n.t('listing.' + (type?.id ?? 'project'));
 }
 
 export function profileKindName(id) {
-  return profileKinds.find((kind) => kind.id === id)?.label ?? 'Profile';
+  const kind = profileKinds.find((entry) => entry.id === id);
+  return siteI18n.t('profile.' + (kind?.id ?? 'generic'));
 }
 
 export function useLoad(path) {
@@ -43,16 +49,18 @@ export function useLoad(path) {
 }
 
 export function ErrorNotice({ error }) {
+  const { t } = useTranslation();
   if (!error) return null;
-  return <Notice tone="error">{error.message ?? error}</Notice>;
+  return <Notice tone="error">{siteError(t, error)}</Notice>;
 }
 
 export function LoadState({ state }) {
-  if (!state.error) return <p className="loading" role="status">Loading…</p>;
+  const { t } = useTranslation();
+  if (!state.error) return <p className="loading" role="status">{t('site.loading')}</p>;
   return (
     <div className="empty-state">
       <ErrorNotice error={state.error} />
-      <Button variant="outline" onClick={state.reload}>Try again</Button>
+      <Button variant="outline" onClick={state.reload}>{t('action.tryAgain')}</Button>
     </div>
   );
 }
@@ -60,13 +68,14 @@ export function LoadState({ state }) {
 export function dateLabel(date) {
   const timestamp = Date.parse(`${date}T12:00:00Z`);
   return Number.isFinite(timestamp)
-    ? new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(timestamp)
+    ? new Intl.DateTimeFormat(siteI18n.resolvedLanguage, { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(timestamp)
     : date;
 }
 
 export function Deadline({ date }) {
+  const { t } = useTranslation();
   if (!date) return null;
-  return <span className="detail-meta">By <time dateTime={date}>{dateLabel(date)}</time></span>;
+  return <span className="detail-meta">{t('detail.deadline')} <time dateTime={date}>{dateLabel(date)}</time></span>;
 }
 
 export function officialUrl(value) {
@@ -80,11 +89,12 @@ export function officialUrl(value) {
 }
 
 export function EmptyProjects({ filtered, onReset }) {
+  const { t } = useTranslation();
   return (
     <div className="empty-state">
-      <h2>{filtered ? 'No matching opportunities' : 'No open opportunities yet'}</h2>
-      <p>{filtered ? 'Change a filter or search term.' : 'Opportunities appear here after review.'}</p>
-      {filtered && <Button variant="outline" onClick={onReset}>Clear filters</Button>}
+      <h2>{filtered ? t('catalog.noMatches') : t('catalog.none')}</h2>
+      <p>{filtered ? t('catalog.changeFilter') : t('catalog.afterReview')}</p>
+      {filtered && <Button variant="outline" onClick={onReset}>{t('catalog.clearFilters')}</Button>}
     </div>
   );
 }
