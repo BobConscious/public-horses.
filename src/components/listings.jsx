@@ -104,7 +104,7 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true, co
         <p className="project-card-type">{listingTypeName(project.listingType)}</p>
       </div>
       <Heading>
-        {links && !helpAction ? <a className="project-card-link" href={`/projects/${encodeURIComponent(project.slug)}`}>
+        {links && !helpAction ? <a className="project-card-link project-card-open" href={`/projects/${encodeURIComponent(project.slug)}`}>
           {project.title} <ArrowRight size={20} aria-hidden="true" />
         </a> : project.title}
       </Heading>
@@ -134,7 +134,7 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true, co
 export function OpportunityHelpLink({ project, fromShortlist = false }) {
   const { t } = useTranslation();
   return (
-    <Button href={`/projects/${encodeURIComponent(project.slug)}${fromShortlist ? '?from=shortlist' : ''}`}>
+    <Button className="project-card-open" href={`/projects/${encodeURIComponent(project.slug)}${fromShortlist ? '?from=shortlist' : ''}`}>
       {t('card.help')} <ArrowRight size={17} aria-hidden="true" />
     </Button>
   );
@@ -195,7 +195,7 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
 
   function startSwipe(event) {
     const track = event.currentTarget;
-    if (!event.isPrimary || event.pointerType === 'mouse' || event.target.closest('a, button, input, label')
+    if (!event.isPrimary || event.pointerType === 'mouse' || event.target.closest('a:not(.project-card-open), button, input, label')
       || !track.children[active]?.contains(event.target)) return;
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, projectId: activeProject.id };
   }

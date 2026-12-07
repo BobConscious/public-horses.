@@ -67,6 +67,8 @@
 
 .project-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 282px), 1fr)); gap: var(--space-4); }
 .project-card {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   padding: clamp(var(--space-4), 1.85vw, var(--space-6));
@@ -91,6 +93,17 @@
 }
 .project-card-link svg { vertical-align: -.11em; color: var(--forest); }
 .project-card-link:hover, .profile-link:hover { color: var(--forest); text-decoration-color: currentColor; }
+.project-card-open::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-panel);
+  content: '';
+}
+.project-card :is(a:not(.project-card-open), button, input, label) {
+  position: relative;
+  z-index: 2;
+}
 .project-byline { margin-top: var(--space-2); color: var(--muted); font-size: var(--text-control); }
 .profile-link { color: var(--ink); font-weight: 650; text-decoration: underline; text-decoration-color: var(--control-border); text-underline-offset: 3px; }
 .project-card-summary { display: flex; align-items: flex-start; gap: var(--space-3); margin-block: var(--space-3) var(--space-4); }
