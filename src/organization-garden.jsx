@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { serviceTime } from '../shared/shifts.js';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { Button, Checkbox, Field, Notice } from './components/controls.jsx';
 import { drawPlant } from './garden-world-art.js';
@@ -68,6 +69,7 @@ function volunteerLabel(count) {
 }
 
 function PublicGardenPlot({ plot, hasOpenListings }) {
+  const verified = plot.verifiedMinutes !== undefined;
   return (
     <li>
       <details className="organization-plot">
@@ -79,6 +81,7 @@ function PublicGardenPlot({ plot, hasOpenListings }) {
               <span className="organization-plot-meta">
                 <EventDate eventDate={plot.eventDate} startTime={plot.startTime} />
                 <span>{volunteerLabel(plot.volunteerCount)}</span>
+                {verified && <span>{serviceTime(plot.verifiedMinutes)} verified</span>}
               </span>
             </span>
             <ChevronDown size={19} aria-hidden="true" />
@@ -89,7 +92,7 @@ function PublicGardenPlot({ plot, hasOpenListings }) {
           {plot.volunteerCount > maxDrawnPlants && <p className="organization-garden-caption">The artwork groups plants for a large event.</p>}
           {plot.nextProjectSlug ? (
             <Button variant="outline" href={`/projects/${plot.nextProjectSlug}`}>
-              View the next opportunity <ArrowUpRight size={16} aria-hidden="true" />
+              {verified ? 'View the next crew shift' : 'View the next opportunity'} <ArrowUpRight size={16} aria-hidden="true" />
             </Button>
           ) : hasOpenListings && <Button variant="outline" href="#profile-projects">See open listings</Button>}
         </div>

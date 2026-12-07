@@ -108,6 +108,14 @@ For a recurring listing, record one plot per completed session. Include its star
 
 To accept donations, select **Funding** on the listing and provide the organization’s donation page link. After publication, visitors can use **Donate** to find that listing and give directly to the organizer.
 
+### Scheduled shifts
+
+Select **Schedule a volunteer shift** when you post. Enter the start, end, time zone, and what to bring. Add a crew name if people will serve together. Use that name on future shifts to link to the next one.
+
+Volunteers can share the shift or request a place. In **My projects**, open **Shift roster and impact** to confirm requests. After the shift ends, enter the minutes each person served and what the group accomplished.
+
+Download the impact report from the same panel. Volunteers with recorded attendance can download their own hours receipt from the shift or **Offers you sent**. An organization can also share the group outcome and totals in its public garden.
+
 ### Private concern reports
 
 Either participant can report a concern from the opportunity page. Reports can describe work that fell through. They go to an independent Public Horses steward. The person who reports it can read the steward’s reply on that page.

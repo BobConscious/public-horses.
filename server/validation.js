@@ -83,12 +83,12 @@ export function volunteerProfileInput(input) {
   };
 }
 
-export function volunteerOfferInput(type, input) {
+export function volunteerOfferInput(type, input, { scheduled = false } = {}) {
   requireThat(volunteerTypes.has(type), 400, 'Choose a Time or Skills request.');
   return {
     name: text(input.name, 'Name for the organizer', 80),
     email: emailAddress(input.email),
-    availability: text(input.availability, 'when you can help', 200),
+    availability: text(input.availability, 'when you can help', 200, { optional: scheduled }),
     note: text(input.note, 'Message for the organizer', 500, { optional: true }),
   };
 }
@@ -106,17 +106,65 @@ export function profileInput(input, kind = input.kind) {
   };
 }
 
+function instantForLocalTime(value, formatter) {
+  requireThat(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/u.test(value),
+    400, 'Enter a valid shift date and time.');
+  const wallTime = new Date(value + ':00Z');
+  requireThat(Number.isFinite(+wallTime) && wallTime.toISOString().slice(0, 16) === value,
+    400, 'Enter a valid shift date and time.');
+  function localTime(timestamp) {
+    const parts = Object.fromEntries(formatter.formatToParts(timestamp).map(({ type, value }) => [type, value]));
+    return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+  }
+  // Check offsets on both sides of a possible daylight saving change.
+  const offsets = new Set([-86400000, 0, 86400000].map((delta) => {
+    const sample = +wallTime + delta;
+    return Date.parse(localTime(sample) + ':00Z') - sample;
+  }));
+  const matches = [...offsets].map((offset) => +wallTime - offset).filter((timestamp) => localTime(timestamp) === value);
+  requireThat(matches.length === 1, 400, 'Choose a local time outside the daylight saving change.');
+  return new Date(matches[0]);
+}
+
+function shiftInput(input) {
+  if (input == null) return null;
+  requireThat(typeof input === 'object' && !Array.isArray(input), 400, 'Send shift details as an object.');
+  const { startLocal, endLocal } = input;
+  const timeZone = text(input.timeZone, 'Time zone', 80);
+  let formatter;
+  try {
+    formatter = new Intl.DateTimeFormat('en-GB', {
+      timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    });
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+  }
+  requireThat(formatter && /^[a-z]/iu.test(timeZone), 400, 'Choose a named time zone.');
+  const start = instantForLocalTime(startLocal, formatter);
+  const end = instantForLocalTime(endLocal, formatter);
+  const minutes = (end - start) / 60000;
+  requireThat(minutes > 0 && minutes <= 1440, 400, 'Set the shift end after the start and within 24 hours.');
+  return {
+    startLocal, endLocal, startsAt: start.toISOString(), endsAt: end.toISOString(), minutes,
+    timeZone: formatter.resolvedOptions().timeZone,
+    bring: text(input.bring, 'What to bring', 160, { optional: true }),
+    crew: text(input.crew, 'Crew name', 72, { optional: true }),
+  };
+}
+
 export function projectInput(input, today, { demo = false } = {}) {
-  const { field, endsAt, needs, listingType = 'project' } = input;
+  const { field, needs, listingType = 'project' } = input;
+  const shift = shiftInput(input.shift);
+  const endsAt = shift ? shift.startLocal.slice(0, 10) : input.endsAt;
   const serviceMode = input.serviceMode ?? '';
-  const acceptsOffers = input.acceptsOffers ?? false;
+  const acceptsOffers = shift ? true : input.acceptsOffers ?? false;
   requireThat(fields.has(field), 400, 'Choose a field.');
   requireThat(listingTypes.has(listingType), 400, 'Choose a listing type.');
   requireThat(typeof endsAt === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(endsAt), 400,
     'Choose a valid end date.');
   const date = new Date(endsAt + 'T00:00:00.000Z');
   requireThat(Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === endsAt
-    && endsAt >= today, 400, 'Choose an end date of today or later.');
+    && (shift || endsAt >= today), 400, 'Choose an end date of today or later.');
   requireThat(Array.isArray(needs) && needs.length >= 1 && needs.length <= needTypes.size, 400,
     'Add at least one way to help.');
   requireThat(modes.has(serviceMode), 400, 'Choose where people can help.');
@@ -130,8 +178,9 @@ export function projectInput(input, today, { demo = false } = {}) {
     location: text(input.location, 'Location', 96),
     placeId: serviceMode === 'online' ? null : projectPlaceId(input.placeId),
     serviceMode,
-    effortMinutes: optionalMinutes(input.effortMinutes),
+    effortMinutes: shift?.minutes ?? optionalMinutes(input.effortMinutes),
     acceptsOffers,
+    shift,
     summary: text(input.summary, 'Summary', 200),
     story: text(input.story, 'Story', 4000),
     volunteerFit: input.volunteerFit === undefined ? undefined
@@ -140,7 +189,7 @@ export function projectInput(input, today, { demo = false } = {}) {
       : text(input.completion, 'What counts as complete', 280, { optional: true }),
     field,
     listingType,
-    schedule: text(input.schedule, 'Schedule', 200, { optional: true }),
+    schedule: shift ? '' : text(input.schedule, 'Schedule', 200, { optional: true }),
     endsAt,
     proofUrl: httpsUrl(input.proofUrl, 'the source for review', demo),
     needs: needs.map((need) => {

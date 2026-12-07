@@ -43,7 +43,9 @@ const listingExamples = [
   {
     id: 'sample-seeds', slug: 'sample-seeds', title: 'Bring seeds to the neighborhood swap',
     listingType: 'event', field: 'happiness', location: 'Lancaster, Pennsylvania',
-    schedule: 'First Saturday of the month', summary: 'Share labeled seed packets and meet other neighborhood gardeners.',
+    shift: { startsAt: '2027-04-03T14:00:00.000Z', endsAt: '2027-04-03T15:00:00.000Z',
+      timeZone: 'America/New_York', crew: 'Seed swap crew', bring: 'Labeled seed packets' },
+    summary: 'Share labeled seed packets and meet other neighborhood gardeners.',
     profile: { slug: 'sample-may-lee', name: 'May Lee' },
     image: { url: '/art/about-garden-pond-840.webp', alt: 'Illustration of a garden path beside a lily pond' },
     needs: [{ type: 'supplies', detail: 'Bring labeled seed packets.' }, { type: 'skills', detail: 'Share a growing tip.' }],

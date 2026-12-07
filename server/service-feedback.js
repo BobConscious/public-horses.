@@ -10,6 +10,8 @@ const independentConcern = `EXISTS (
   AND steward.id NOT IN (c.reporter_id, p.owner_id)
   AND NOT EXISTS (SELECT 1 FROM service_feedback f WHERE f.project_id = p.id AND f.volunteer_id = steward.id)
   AND NOT EXISTS (SELECT 1 FROM seeds s WHERE s.project_id = p.id AND s.member_id = steward.id)
+  AND NOT EXISTS (SELECT 1 FROM volunteer_offers o
+    WHERE o.project_id = p.id AND o.member_id = steward.id AND o.confirmed_at IS NOT NULL)
 )`;
 
 function feedbackView(row) {

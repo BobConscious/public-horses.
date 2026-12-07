@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpDown, ArrowUpRight, Bookmark, CircleCheck, List, MapPin } from 'lucide-react';
 import { fields } from '../shared/catalog.js';
 import { serviceModes, volunteerKinds } from '../shared/volunteering.js';
@@ -6,12 +6,13 @@ import { useApi } from './http.js';
 import { signInLink } from './auth.jsx';
 import { Button, Field, Notice } from './components/controls.jsx';
 import { FeaturedOpportunities, filterListings, initialListingFilters, ListingFilters, ProjectCards, ProjectOrganizer, ShortlistToggle, SwipeOpportunities } from './components/listings.jsx';
+import { ShareShift, ShiftFacts } from './components/shift-details.jsx';
 import { ShortlistDialog, useOpportunityChoices } from './shortlist.jsx';
 import { ServiceConfirmation } from './service-confirmation.jsx';
 import { OpportunityFeedback } from './service-feedback.jsx';
 import { applyVolunteerPreferences } from '../shared/volunteer-preferences.js';
 import { Deadline, EmptyProjects, ErrorNotice, LoadState, fieldName, kindName, listingTypeName, officialUrl, useLoad } from './ui.jsx';
-import { OfferResponse } from './volunteering.jsx';
+import { OfferResponse, ShiftResponse } from './volunteering.jsx';
 
 const ProjectMap = lazy(() => import('./components/project-map.jsx'));
 const directoryViews = [
@@ -39,28 +40,28 @@ class MapBoundary extends Component {
     return (
       <>
         <p className="notice" role="status">The map could not load. Browse the matching projects below.</p>
-        <ProjectCards projects={this.props.projects} cardActions={this.props.cardActions} />
+        <ProjectCards projects={this.props.projects} cardActions={this.props.cardActions} shiftStatuses={this.props.shiftStatuses} />
       </>
     );
   }
 }
 
-function MapResults({ projects, cardActions }) {
+function MapResults({ projects, cardActions, shiftStatuses }) {
   const pinned = projects.filter(({ mapLocation }) => mapLocation);
   const unpinned = projects.filter(({ mapLocation }) => !mapLocation);
   return (
     <>
       {pinned.length > 0 ? (
-        <MapBoundary projects={pinned} cardActions={cardActions}>
+        <MapBoundary projects={pinned} cardActions={cardActions} shiftStatuses={shiftStatuses}>
           <Suspense fallback={<p className="loading" role="status">Loading map…</p>}>
-            <ProjectMap projects={pinned} />
+            <ProjectMap projects={pinned} shiftStatuses={shiftStatuses} />
           </Suspense>
         </MapBoundary>
       ) : <p className="notice">No matching listings have a map pin.</p>}
       {unpinned.length > 0 && (
         <section className="unmapped-listings" aria-labelledby="unmapped-heading">
           <h2 id="unmapped-heading">Listings without pins</h2>
-          <ProjectCards projects={unpinned} heading="h3" cardActions={cardActions} />
+          <ProjectCards projects={unpinned} heading="h3" cardActions={cardActions} shiftStatuses={shiftStatuses} />
         </section>
       )}
     </>
@@ -81,7 +82,9 @@ export function HomePage({ user, sessionReady }) {
   const params = new URLSearchParams(window.location.search);
   const giving = params.get('give') === '1';
   const personal = !giving && params.get('for') === 'me';
-  const saved = useLoad(personal && user ? '/mine/volunteer' : null);
+  const saved = useLoad(user ? '/mine/volunteer' : null);
+  const shiftStatuses = useMemo(() => new Map(user ? (saved.data?.offers ?? [])
+    .filter(({ shift }) => shift).map(({ projectId, shift }) => [projectId, shift.status]) : []), [saved.data, user]);
   const [filters, setFilters] = useState(initialListingFilters);
   const [view, setView] = useState(() => {
     const requested = new URLSearchParams(window.location.search).get('view');
@@ -239,10 +242,10 @@ export function HomePage({ user, sessionReady }) {
                 setFilters(initialListingFilters);
                 setDirectoryView(view, '');
               }} />
-            ) : view === 'map' ? <MapResults projects={matches} cardActions={saveAction} /> : view === 'swipe' ? (
+            ) : view === 'map' ? <MapResults projects={matches} cardActions={saveAction} shiftStatuses={shiftStatuses} /> : view === 'swipe' ? (
               <SwipeOpportunities key={matches.map(({ id }) => id).join(',')} projects={pending.slice(0, swipeLimit)}
-                remaining={pending.length} onSave={shortlist.save} onPass={shortlist.pass} onBrowseAll={browseAll} />
-            ) : <ProjectCards projects={listProjects} cardActions={saveAction} />}
+                remaining={pending.length} onSave={shortlist.save} onPass={shortlist.pass} onBrowseAll={browseAll} shiftStatuses={shiftStatuses} />
+            ) : <ProjectCards projects={listProjects} cardActions={saveAction} shiftStatuses={shiftStatuses} />}
           </div>
         </div>
       </section>
@@ -399,11 +402,13 @@ export function ProjectPage({ slug, user, sessionReady }) {
               {serviceMode && serviceMode.toLowerCase() !== project.location.toLowerCase() && <span>{serviceMode}</span>}
               <span>{listingTypeName(project.listingType)}</span>
               <span className="field-label">{fieldName(project.field)}</span>
-              {!project.demo && <Deadline date={project.endsAt} />}
+              {!project.demo && !project.shift && <Deadline date={project.endsAt} />}
             </div>
             {project.schedule && <p className="project-schedule">{project.schedule}</p>}
-            {project.effortMinutes && <p className="project-schedule">About {project.effortMinutes} minutes</p>}
+            {!project.shift && project.effortMinutes && <p className="project-schedule">About {project.effortMinutes} minutes</p>}
             <p>{project.summary}</p>
+            {project.shift && <dl className="project-facts shift-detail-facts"><ShiftFacts shift={project.shift} /></dl>}
+            {project.shift && !project.demo && <ShiftResponse project={project} user={user} sessionReady={sessionReady} />}
             {project.open && <div className="project-card-actions">
               {shortlist.passed.includes(project.id) && <PassStatus title={project.title} onUndo={() => shortlist.undoPass(project.id)} />}
               <ShortlistToggle project={project} saved={saved}
@@ -411,13 +416,18 @@ export function ProjectPage({ slug, user, sessionReady }) {
               {!fromShortlist && shortlist.entries.length > 0 && <Button variant="plain" href="/?shortlist=1#projects">
                 View shortlist
               </Button>}
+              {project.shift && <ShareShift project={project} />}
             </div>}
             {project.demo && <p className="project-example">Preview listing. Organizer action links are disabled.</p>}
             {!project.open && (
               <div className="closed-opportunity">
                 <Notice>{project.fulfilledAt
-                  ? 'The organizer marked this request fulfilled.' : 'This request is closed.'}</Notice>
-                <Button href="/#projects" variant="outline">Find another way to serve</Button>
+                  ? 'The organizer marked this request fulfilled.'
+                  : project.shift ? 'Signups for this shift are closed.' : 'This request is closed.'}</Notice>
+                {project.nextCrewShift ? <div className="shift-next">
+                  <strong>Next shift with this crew</strong>
+                  <p><a href={`/projects/${encodeURIComponent(project.nextCrewShift.slug)}`}>{project.nextCrewShift.title}</a></p>
+                </div> : <Button href="/#projects" variant="outline">Find another way to serve</Button>}
               </div>
             )}
           </section>
@@ -440,7 +450,7 @@ export function ProjectPage({ slug, user, sessionReady }) {
                   {project.needs.map((need) => {
                     const url = project.open && !project.demo ? officialUrl(need.url) : null;
                     const hostId = `${need.type}-response-host`;
-                    const availabilityHint = need.type === 'time' ? 'time-response-hint' : '';
+                    const availabilityHint = need.type === 'time' && !project.shift ? 'time-response-hint' : '';
                     const descriptionIds = availabilityHint ? `${hostId} ${availabilityHint}` : hostId;
                     const acceptsOffer = url && project.acceptsOffers && volunteerKinds.some(({ id }) => id === need.type);
                     return (
@@ -455,7 +465,7 @@ export function ProjectPage({ slug, user, sessionReady }) {
                           <p id={hostId}>Opens {new URL(url).host}</p>
                           {availabilityHint && <p id={availabilityHint}>Check current availability on the organizer’s page.</p>}
                         </div>}
-                        {acceptsOffer && <OfferResponse project={project} type={need.type} user={user} sessionReady={sessionReady} />}
+                        {acceptsOffer && !project.shift && <OfferResponse project={project} type={need.type} user={user} sessionReady={sessionReady} />}
                       </li>
                     );
                   })}

@@ -4,6 +4,7 @@ const sunset = readFileSync(new URL('./fixtures/city-sunset.webp', import.meta.u
 
 export function seedDemo(store) {
   const endsAt = store.demoEndDate();
+  const nextClass = store.demoEndDate(7);
   store.addDemoProjects([
     {
       id: 'demo-pantry',
@@ -124,7 +125,11 @@ export function seedDemo(store) {
       },
       listingType: 'volunteer',
       location: 'Kansas',
-      schedule: 'Saturdays at 9 a.m. · 45 minutes',
+      serviceMode: 'local',
+      shift: {
+        startLocal: `${nextClass}T09:00`, endLocal: `${nextClass}T09:45`,
+        timeZone: 'America/Chicago', bring: 'A water bottle', crew: 'Welcome crew',
+      },
       summary: 'Set out chairs and welcome people before a free class for older adults.',
       story: 'This fictional request shows how a community yoga group can ask for help with a chair yoga class. Help the teacher set out seats and show people where to go.',
       volunteerFit: 'If you like meeting new people and can spare 45 minutes, come help us set up. First-time volunteers are welcome.',
