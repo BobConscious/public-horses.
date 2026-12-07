@@ -7,7 +7,8 @@ test('sign-up starts the guide and both account actions retain approved destinat
   assert.deepEqual(authDestinations(''), {
     signIn: '/', signUp: '/onboarding', signInUrl: '/sign-in', signUpUrl: '/sign-up',
   });
-  for (const path of ['/projects/a-valid-project', '/onboarding?path=organize', '/onboarding?path=help', '/workspace', '/review']) {
+  for (const path of ['/projects/a-valid-project', '/projects/a-valid-project#shift-request',
+    '/onboarding?path=organize', '/onboarding?path=help', '/workspace', '/review']) {
     const query = '?next=' + encodeURIComponent(path);
     assert.deepEqual(authDestinations(query), {
       signIn: path, signUp: path, signInUrl: signInLink(path), signUpUrl: signUpLink(path),

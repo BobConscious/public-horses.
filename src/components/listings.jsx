@@ -4,6 +4,7 @@ import { fields, listingTypes, supportKinds } from '../../shared/catalog.js';
 import { opportunityMode } from '../../shared/volunteering.js';
 import { dateLabel, fieldName, kindName, listingTypeName } from '../ui.jsx';
 import { Button } from './controls.jsx';
+import { ShareShift, ShiftFacts, ShiftStatus } from './shift-details.jsx';
 import './listings.css';
 
 const fieldOptions = [{ id: 'all', label: 'All flowers' }, ...fields];
@@ -21,7 +22,7 @@ export function filterListings(projects, { query, type, field, help = 'all', mod
     const words = [
       project.title, project.profile?.name ?? project.organization, project.location,
       project.summary, project.volunteerFit, fieldName(project.field), listingTypeName(project.listingType),
-      project.schedule, project.mapLocation?.label,
+      project.schedule, project.mapLocation?.label, project.shift?.crew, project.shift?.bring,
       ...project.needs.map(({ type: kind, detail }) => `${kindName(kind)} ${detail}`),
     ].join(' ').toLowerCase();
     return terms.every((term) => words.includes(term));
@@ -87,7 +88,8 @@ export function ProjectOrganizer({ project, links = true }) {
   return <a className="profile-link" href={`/profiles/${encodeURIComponent(project.profile.slug)}`}>{project.profile.name}</a>;
 }
 
-export function ProjectCard({ project, heading: Heading = 'h2', links = true, compact = false, helpAction = false, actions, matchReasons }) {
+export function ProjectCard({ project, heading: Heading = 'h2', links = true, compact = false, helpAction = false, actions, matchReasons, shiftStatus }) {
+  const share = links && project.open && project.shift;
   return (
     <article className="project-card">
       <div className="project-card-meta">
@@ -107,15 +109,20 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true, co
         <p className="project-summary">{project.summary}</p>
         {project.image && <img className="project-card-image" src={project.image.url} alt={project.image.alt} loading="lazy" decoding="async" />}
       </div>
+      {shiftStatus && <ShiftStatus status={shiftStatus} />}
       <dl className="project-facts">
         {project.location && <div><dt>Where</dt><dd>{project.location}</dd></div>}
-        {!compact && project.schedule && <div><dt>When</dt><dd>{project.schedule}</dd></div>}
-        {project.effortMinutes && <div><dt>Time needed</dt><dd>About {project.effortMinutes} min</dd></div>}
+        {project.shift ? <ShiftFacts shift={project.shift} /> : <>
+          {!compact && project.schedule && <div><dt>When</dt><dd>{project.schedule}</dd></div>}
+          {project.effortMinutes && <div><dt>Time needed</dt><dd>About {project.effortMinutes} min</dd></div>}
+        </>}
         <div><dt>Ways to help</dt><dd>{project.needs.map(({ type }) => kindName(type)).join(', ')}</dd></div>
-        {!compact && project.endsAt && !project.demo && <div><dt>Listing closes</dt><dd><time dateTime={project.endsAt}>{dateLabel(project.endsAt)}</time></dd></div>}
+        {!project.shift && !compact && project.endsAt && !project.demo && <div><dt>Listing closes</dt><dd><time dateTime={project.endsAt}>{dateLabel(project.endsAt)}</time></dd></div>}
       </dl>
       {matchReasons?.length > 0 && <p className="match-reasons"><strong>Why it matches</strong>{matchReasons.join(' · ')}</p>}
-      {actions && <div className="project-card-actions">{actions}</div>}
+      {(actions || share) && <div className="project-card-actions">
+        {actions}{share && <ShareShift project={project} />}
+      </div>}
     </article>
   );
 }
@@ -140,7 +147,7 @@ export function ShortlistToggle({ project, saved, onToggle }) {
 
 const decisionDistance = 62;
 
-export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrowseAll }) {
+export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrowseAll, shiftStatuses }) {
   const list = useRef(null);
   const listId = useId();
   const finished = useRef(null);
@@ -181,7 +188,7 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
 
   function startSwipe(event) {
     const track = event.currentTarget;
-    if (!event.isPrimary || event.pointerType === 'mouse' || event.target.closest('a, button')
+    if (!event.isPrimary || event.pointerType === 'mouse' || event.target.closest('a, button, input, label')
       || !track.children[active]?.contains(event.target)) return;
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, projectId: activeProject.id };
   }
@@ -256,7 +263,8 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
           return (
             <li key={project.id} inert={active !== index} className={dragging ? 'swipe-dragging' : undefined}
               style={dragging ? { '--swipe-offset': `${Math.max(-44, Math.min(drag / 3, 44))}px` } : undefined}>
-              <ProjectCard project={project} helpAction actions={<OpportunityHelpLink project={project} />} />
+              <ProjectCard project={project} helpAction shiftStatus={shiftStatuses?.get(project.id)}
+                actions={<OpportunityHelpLink project={project} />} />
             </li>
           );
         })}
@@ -328,11 +336,11 @@ export function FeaturedOpportunities({ projects }) {
   );
 }
 
-export function ProjectCards({ projects, heading, links = true, cardActions }) {
+export function ProjectCards({ projects, heading, links = true, cardActions, shiftStatuses }) {
   return (
     <div className="project-cards">
       {projects.map((project) => <ProjectCard key={project.id} project={project} heading={heading} links={links}
-        actions={cardActions?.(project)} />)}
+        actions={cardActions?.(project)} shiftStatus={shiftStatuses?.get(project.id)} />)}
     </div>
   );
 }

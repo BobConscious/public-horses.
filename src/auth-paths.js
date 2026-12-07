@@ -1,4 +1,4 @@
-const resumePath = /^\/(?:onboarding|garden|workspace|review|concerns|volunteer|projects\/[a-z0-9-]+(?:#(?:time|skills)-offer)?)?$/u;
+const resumePath = /^\/(?:onboarding|garden|workspace|review|concerns|volunteer|projects\/[a-z0-9-]+(?:#(?:(?:time|skills)-offer|shift-request))?)?$/u;
 const setupPath = /^\/onboarding\?path=(?:help|organize)$/u;
 
 function accountLink(page, next) {

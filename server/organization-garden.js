@@ -59,8 +59,9 @@ export function createOrganizationGarden({ get, all, run, transaction, today }) 
 
   function ownerListing(owner, id) {
     const row = get(`SELECT p.id, l.profile_id ${organizationListings}
-      WHERE p.id = ? AND p.owner_id = ? AND ${gardenListing}`, id, owner);
-    requireThat(row, 404, 'Published organization listing not found.');
+      WHERE p.id = ? AND p.owner_id = ? AND ${gardenListing}
+      AND NOT EXISTS (SELECT 1 FROM project_shifts s WHERE s.project_id = p.id)`, id, owner);
+    requireThat(row, 404, 'Published listing for a manual garden plot not found.');
     return row;
   }
 

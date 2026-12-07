@@ -1,6 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
+import { shiftStatusLabel, shiftWindow } from '../../shared/shifts.js';
 import { Button } from './controls.jsx';
+import { ShareShift, ShiftFacts, ShiftStatus } from './shift-details.jsx';
 import 'leaflet/dist/leaflet.css';
 import './project-map.css';
 
@@ -30,7 +32,7 @@ function projectHref(project) {
   return `/projects/${encodeURIComponent(project.slug)}`;
 }
 
-function popupContent(place, getProjectHref) {
+function popupContent(place, getProjectHref, shiftStatuses) {
   const popup = document.createElement('div');
   popup.className = 'project-map__popup';
   const title = document.createElement('strong');
@@ -44,6 +46,17 @@ function popupContent(place, getProjectHref) {
     link.textContent = project.title;
     const item = document.createElement('li');
     item.append(link);
+    if (project.shift) {
+      const lines = [project.summary, shiftWindow(project.shift), project.location,
+        project.shift.bring && `Bring ${project.shift.bring}`, project.shift.crew,
+        shiftStatusLabel[shiftStatuses?.get(project.id)]];
+      for (const line of lines.filter(Boolean)) {
+        const detail = document.createElement('span');
+        detail.className = 'project-map__shift-line';
+        detail.textContent = line;
+        item.append(detail);
+      }
+    }
     list.append(item);
   }
   popup.append(list);
@@ -57,7 +70,7 @@ function openMarker(map, marker) {
   marker.openPopup();
 }
 
-function createMarker(map, place, { showCityLabel, onSelect, getProjectHref }) {
+function createMarker(map, place, { showCityLabel, onSelect, getProjectHref, shiftStatuses }) {
   const pin = document.createElement('button');
   pin.type = 'button';
   pin.className = 'project-map__pin-button';
@@ -70,7 +83,7 @@ function createMarker(map, place, { showCityLabel, onSelect, getProjectHref }) {
     keyboard: false,
     icon: L.divIcon({ html: pin, className: 'project-map__pin', iconSize: [44, 44], iconAnchor: [22, 22] }),
   });
-  marker.bindPopup(() => popupContent(place, getProjectHref), { maxWidth: 250, maxHeight: 174 });
+  marker.bindPopup(() => popupContent(place, getProjectHref, shiftStatuses), { maxWidth: 250, maxHeight: 174 });
   pin.addEventListener('click', (event) => {
     onSelect(place.id);
     openMarker(map, marker);
@@ -94,7 +107,7 @@ async function loadOutlines(map, path, options, signal) {
   if (!signal.aborted) L.geoJSON(outlines, { ...options, interactive: false }).addTo(map);
 }
 
-function PlaceMap({ places, getProjectHref }) {
+function PlaceMap({ places, getProjectHref, shiftStatuses }) {
   const headingId = useId();
   const areaId = useId();
   const canvas = useRef(null);
@@ -150,7 +163,7 @@ function PlaceMap({ places, getProjectHref }) {
     const showCityLabel = places.length <= 6;
 
     for (const place of places) {
-      const marker = createMarker(instance, place, { showCityLabel, onSelect: setSelectedId, getProjectHref });
+      const marker = createMarker(instance, place, { showCityLabel, onSelect: setSelectedId, getProjectHref, shiftStatuses });
       marker.addTo(layer);
       nextMarkers.set(place.id, marker);
     }
@@ -162,7 +175,7 @@ function PlaceMap({ places, getProjectHref }) {
       layer.remove();
       markers.current.clear();
     };
-  }, [places, getProjectHref]);
+  }, [places, getProjectHref, shiftStatuses]);
 
   function resetView() {
     if (!map.current) return;
@@ -210,7 +223,21 @@ function PlaceMap({ places, getProjectHref }) {
                 <span>{count} {count === 1 ? 'listing' : 'listings'}</span>
               </button>
               <ul className="project-map__projects" id={id} hidden={!expanded}>
-                {place.projects.map((project) => <li key={project.id}><a href={getProjectHref(project)}>{project.title}</a></li>)}
+                {place.projects.map((project) => {
+                  const status = shiftStatuses?.get(project.id);
+                  return <li key={project.id}>
+                    <a href={getProjectHref(project)}>{project.title}</a>
+                    {project.shift && <div className="project-map__shift">
+                      <p>{project.summary}</p>
+                      {status && <ShiftStatus status={status} />}
+                      <dl className="project-facts">
+                        <div><dt>Where</dt><dd>{project.location}</dd></div>
+                        <ShiftFacts shift={project.shift} />
+                      </dl>
+                      <ShareShift project={project} />
+                    </div>}
+                  </li>;
+                })}
               </ul>
             </li>
           );
@@ -220,8 +247,8 @@ function PlaceMap({ places, getProjectHref }) {
   );
 }
 
-export default function ProjectMap({ projects, getProjectHref = projectHref }) {
+export default function ProjectMap({ projects, getProjectHref = projectHref, shiftStatuses }) {
   const places = useMemo(() => groupPlaces(projects), [projects]);
   if (!places.length) return null;
-  return <PlaceMap places={places} getProjectHref={getProjectHref} />;
+  return <PlaceMap places={places} getProjectHref={getProjectHref} shiftStatuses={shiftStatuses} />;
 }

@@ -1,0 +1,15 @@
+.shift-management, .shift-report, .shift-report-result { display: grid; gap: var(--space-3); min-width: 0; }
+.shift-management .volunteer-offer-list { margin-top: 0; }
+.shift-management .volunteer-offer-list a { color: var(--forest); text-decoration: underline; }
+.shift-report { border-top: 1px solid var(--line); padding-top: var(--space-3); }
+.shift-report h4 { margin: 0; font: 700 var(--text-body)/1.4 var(--font-body); }
+.shift-report-result {
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+}
+.shift-report-result .project-facts { padding-top: 0; border: 0; }
+.shift-response { margin-top: var(--space-3); max-width: 42rem; }
+.shift-response .shift-response-state p { margin: var(--space-1) 0; color: var(--muted); }
+.shift-receipt { display: grid; gap: var(--space-2); justify-items: start; margin-top: var(--space-2); }

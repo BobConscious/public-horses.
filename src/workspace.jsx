@@ -9,10 +9,12 @@ import { Button, Checkbox, Field, Notice, StatusChip } from './components/contro
 import { PlacePicker } from './components/place-picker.jsx';
 import { ProfileEditor, ProfileList } from './profile-editor.jsx';
 import { ListingImageEditor, ReviewListingImage, useListingImage, usePrivateListingImage } from './listing-image-editor.jsx';
+import { ShiftFacts } from './components/shift-details.jsx';
 import { OrganizerConfirmations } from './service-confirmation.jsx';
 import { OrganizerFeedback } from './service-feedback.jsx';
 import { ManageGardenPlots } from './organization-garden.jsx';
 import { OrganizerOffers } from './volunteering.jsx';
+import { ManageShift } from './shift-management.jsx';
 import './workspace-queue.css';
 
 const editable = new Set(['draft', 'changes_requested']);
@@ -39,6 +41,7 @@ const workspaceMessages = {
   close: 'Opportunity closed. Find it under Past.',
   fulfill: 'Opportunity marked fulfilled. Find it under Past.',
 };
+const timeZones = ['UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])];
 
 function clearSetupDraftLink() {
   const url = new URL(window.location.href);
@@ -67,6 +70,7 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
   const [place, setPlace] = useState(details?.mapLocation ?? null);
   const [serviceMode, setServiceMode] = useState(details?.serviceMode ?? '');
   const [acceptsOffers, setAcceptsOffers] = useState(details?.acceptsOffers ?? false);
+  const [scheduled, setScheduled] = useState(Boolean(details?.shift));
   const [needs, setNeeds] = useState(() => copyFrom
     ? copyFrom.needs.map(({ type, detail }) => ({ type, detail, url: '' }))
     : project?.needs ?? []);
@@ -96,7 +100,9 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
       return;
     }
     const form = new FormData(event.currentTarget);
-    const body = { ...Object.fromEntries(form), needs,
+    const { startLocal, endLocal, timeZone, bring, crew, ...values } = Object.fromEntries(form);
+    const body = { ...values, needs,
+      shift: scheduled ? { startLocal, endLocal, timeZone, bring, crew } : null,
       placeId: serviceMode === 'online' ? null : place?.id ?? null, acceptsOffers: form.has('acceptsOffers'),
       image: image.imagePayload(), ...(project && { version: project.version }) };
     submitting.current = true;
@@ -131,18 +137,37 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
             {listingTypes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
           </Field>
         </div>
+        <Checkbox label="Schedule a volunteer shift" checked={scheduled} onChange={(event) => setScheduled(event.target.checked)}
+          hint="Set the hours for one shift. Volunteers can request a place on Public Horses." />
         <div className="form-columns">
           <Field label="Field" as="select" name="field" required defaultValue={details?.field ?? ''}>
             <option value="" disabled>Choose a field</option>
             {fields.map(({ id, label }) => <option value={id} key={id}>{label}</option>)}
           </Field>
-          <Field label="Last day to help" required type="date" name="endsAt" defaultValue={project?.endsAt} />
+          {!scheduled && <Field label="Last day to help" required type="date" name="endsAt" defaultValue={project?.endsAt} />}
         </div>
+        {scheduled && <fieldset className="needs-editor">
+          <legend>Shift details</legend>
+          <div className="form-columns">
+            <Field label="Shift starts" required type="datetime-local" name="startLocal" defaultValue={project?.shift?.startLocal} />
+            <Field label="Shift ends" required type="datetime-local" name="endLocal" defaultValue={project?.shift?.endLocal} />
+          </div>
+          <Field label="Time zone" required name="timeZone" list="shift-time-zones" maxLength={80}
+            defaultValue={details?.shift?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone}
+            hint="Use the shift location’s time zone, such as America/New_York." />
+          <datalist id="shift-time-zones">{timeZones.map((zone) => <option value={zone} key={zone} />)}</datalist>
+          <div className="form-columns">
+            <Field label="What to bring" optional name="bring" maxLength={160} defaultValue={details?.shift?.bring}
+              placeholder="Gloves and a water bottle" />
+            <Field label="Crew name" optional name="crew" maxLength={72} defaultValue={details?.shift?.crew}
+              hint="Use the same name on later shifts with this crew." />
+          </div>
+        </fieldset>}
         <div className="form-columns">
           <Field label="Location" required name="location" maxLength={96} defaultValue={details?.location}
             hint="Enter the public location or write Online." />
-          <Field label="Schedule" optional name="schedule" maxLength={200} defaultValue={project?.schedule}
-            hint="Give the date, start time, time zone, and time needed." />
+          {!scheduled && <Field label="Schedule" optional name="schedule" maxLength={200} defaultValue={project?.schedule}
+            hint="Give the date, start time, time zone, and time needed." />}
         </div>
         <div className="form-columns">
           <Field label="Where people can help" optional as="select" name="serviceMode" value={serviceMode}
@@ -150,11 +175,12 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
             <option value="">Choose a setting</option>
             {serviceModes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
           </Field>
-          <Field label="Estimated time in minutes" optional type="number" name="effortMinutes" min={1}
-            defaultValue={details?.effortMinutes ?? undefined} hint="An estimate helps volunteers find tasks they have time for." />
+          {!scheduled && <Field label="Estimated time in minutes" optional type="number" name="effortMinutes" min={1}
+            defaultValue={details?.effortMinutes ?? undefined} hint="An estimate helps volunteers find tasks they have time for." />}
         </div>
         {serviceMode !== 'online' && <PlacePicker value={place} onChange={setPlace} disabled={pending} />}
-        <Field label="Short summary" as="textarea" required name="summary" rows={2} maxLength={200} defaultValue={details?.summary} />
+        <Field label="Short summary" as="textarea" required name="summary" rows={2} maxLength={200} defaultValue={details?.summary}
+          hint={scheduled ? 'Describe the task volunteers will do.' : undefined} />
         <Field label="What counts as complete?" as="textarea" optional name="completion" rows={2} maxLength={280}
           defaultValue={details?.completion} hint="For example, set out 12 mats and greet people before class." />
         <Field label="Opportunity description" as="textarea" required name="story" rows={5} maxLength={4000} defaultValue={details?.story} />
@@ -166,7 +192,7 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
           {supportKinds.map(({ id, label }) => {
             const current = needs.find(({ type }) => type === id);
             const linkHint = id === 'funding' ? 'Use the HTTPS address where people can donate.'
-              : acceptsOffers && volunteerKinds.some((kind) => kind.id === id)
+              : (acceptsOffers || scheduled) && volunteerKinds.some((kind) => kind.id === id)
                 ? 'Use a page you manage to show task details and current availability.'
                 : 'People respond on this page. Use a page you manage and keep its details current.';
             return (
@@ -185,7 +211,7 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
             );
           })}
         </fieldset>
-        {hasVolunteerNeed && <Checkbox label="Receive volunteer offers in your workspace" name="acceptsOffers" checked={acceptsOffers}
+        {hasVolunteerNeed && !scheduled && <Checkbox label="Receive volunteer offers in your workspace" name="acceptsOffers" checked={acceptsOffers}
           onChange={(event) => setAcceptsOffers(event.target.checked)}
           hint="Use this for Time and Skills. Keep your official page current so volunteers can check availability." />}
         <Field label="Link that confirms the request" name="proofUrl" required type="url" placeholder="https://"
@@ -219,13 +245,15 @@ function WorkspaceCard({ project, projects, status, busy, profilesReady, onEdit,
         <StatusChip status={status} />
         {outcomeAt ? <span className="detail-meta">{status === 'fulfilled' ? 'Fulfilled' : 'Closed'} on{' '}
           <time dateTime={outcomeAt}>{dateLabel(outcomeAt.slice(0, 10))}</time>
-        </span> : status === 'expired' ? <span className="detail-meta">Deadline passed on{' '}
+        </span> : project.shift ? (status === 'expired' && <span className="detail-meta">Shift signups closed</span>)
+          : status === 'expired' ? <span className="detail-meta">Deadline passed on{' '}
           <time dateTime={project.endsAt}>{dateLabel(project.endsAt)}</time>
         </span> : <Deadline date={project.endsAt} />}
       </div>
       <h3 id={titleId}>{project.title}</h3>
       <p>{project.profile?.name ?? project.organization} · {listingLabel(project.listingType)} · {fieldName(project.field)}</p>
       {project.schedule && <p>{project.schedule}</p>}
+      {project.shift && <dl className="project-facts"><ShiftFacts shift={project.shift} /></dl>}
       {status === 'changes_requested' && project.reviewNote && (
         <p className="record-note"><strong>Reviewer note</strong><br />{project.reviewNote}</p>
       )}
@@ -256,11 +284,12 @@ function WorkspaceCard({ project, projects, status, busy, profilesReady, onEdit,
           <Button variant="plain" disabled={busy} onClick={() => onOutcome('close')}>Close opportunity</Button>
         </>}
       </div>
-      {project.offerCount > 0 && <details className="project-offers" onToggle={(event) => setOffersOpen(event.currentTarget.open)}>
+      {!project.shift && project.offerCount > 0 && <details className="project-offers" onToggle={(event) => setOffersOpen(event.currentTarget.open)}>
         <summary>{project.offerCount} volunteer {project.offerCount === 1 ? 'offer' : 'offers'}</summary>
         {offersOpen && <OrganizerOffers projectId={project.id} />}
       </details>}
-      {onBoard && project.profile?.kind === 'organization' && <ManageGardenPlots project={project} projects={projects} />}
+      {onBoard && project.shift && <ManageShift project={project} />}
+      {onBoard && !project.shift && project.profile?.kind === 'organization' && <ManageGardenPlots project={project} projects={projects} />}
     </article>
   );
 }
@@ -533,7 +562,7 @@ function ReviewCard({ project, onDecision, onRefresh }) {
       <h2>{project.title}</h2>
       <p>{listingLabel(project.listingType)} · {project.location} · {fieldName(project.field)}</p>
       {project.mapLocation && <p><strong>City on the map</strong> · {project.mapLocation.label}</p>}
-      <Deadline date={project.endsAt} />
+      {project.shift ? <dl className="project-facts"><ShiftFacts shift={project.shift} /></dl> : <Deadline date={project.endsAt} />}
       {project.schedule && <p>{project.schedule}</p>}
       <section className="review-profile" aria-label="Submitted organizer profile">
         <h3>Submitted profile</h3>

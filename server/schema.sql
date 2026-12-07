@@ -118,6 +118,25 @@ CREATE TABLE IF NOT EXISTS project_places (
   place_id TEXT NOT NULL CHECK (length(place_id) BETWEEN 1 AND 128)
 ) STRICT;
 
+CREATE TABLE IF NOT EXISTS project_shifts (
+  project_id TEXT PRIMARY KEY NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  start_local TEXT NOT NULL,
+  end_local TEXT NOT NULL,
+  starts_at TEXT NOT NULL,
+  ends_at TEXT NOT NULL CHECK (ends_at > starts_at),
+  time_zone TEXT NOT NULL,
+  bring TEXT NOT NULL,
+  crew TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS shift_reports (
+  project_id TEXT PRIMARY KEY NOT NULL REFERENCES project_shifts(project_id) ON DELETE CASCADE,
+  outcome TEXT NOT NULL CHECK (length(outcome) BETWEEN 1 AND 360),
+  visible INTEGER NOT NULL CHECK (visible IN (0, 1)),
+  version INTEGER NOT NULL CHECK (version >= 1),
+  recorded_at TEXT NOT NULL
+) STRICT;
+
 CREATE TABLE IF NOT EXISTS project_images (
   project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
   alt TEXT NOT NULL CHECK (length(alt) BETWEEN 1 AND 200),
@@ -142,6 +161,8 @@ CREATE TABLE IF NOT EXISTS volunteer_offers (
   availability TEXT NOT NULL,
   note TEXT NOT NULL,
   created_at TEXT NOT NULL,
+  confirmed_at TEXT,
+  served_minutes INTEGER CHECK (served_minutes IS NULL OR (served_minutes BETWEEN 0 AND 1440 AND confirmed_at IS NOT NULL)),
   UNIQUE (member_id, project_id, type)
 ) STRICT;
 CREATE INDEX IF NOT EXISTS volunteer_offers_by_project ON volunteer_offers(project_id, created_at);

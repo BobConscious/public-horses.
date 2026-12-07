@@ -149,6 +149,8 @@ export function createApi(store, { demo = false, secureCookies = false, clerk } 
 
   seedPhotoRoutes('/garden/:id/photos', 'volunteer');
   seedPhotoRoutes('/mine/service-confirmations/:id/photos', 'organizer');
+  api.put('/mine/projects/:id/shift/report', signedIn, json({ limit: '256kb', inflate: false }), (req, res) =>
+    res.json({ report: store.shifts.saveReport(req.member.id, req.params.id, body(req)) }));
   api.use(json({ limit: '24kb' }));
 
   api.get('/session', async (req, res) => {
@@ -187,6 +189,12 @@ export function createApi(store, { demo = false, secureCookies = false, clerk } 
   api.get('/mine/projects', signedIn, (req, res) => res.json({ projects: store.listOwned(req.member.id) }));
   api.get('/mine/projects/:id/offers', signedIn, (req, res) =>
     res.json({ offers: store.listProjectOffers(req.member.id, req.params.id) }));
+  api.get('/mine/projects/:id/shift', signedIn, (req, res) =>
+    res.json(store.shifts.forListing(req.member.id, req.params.id)));
+  api.put('/mine/projects/:id/shift/places/:offer', signedIn, (req, res) => {
+    store.shifts.confirmPlace(req.member.id, req.params.id, req.params.offer);
+    res.json({ ok: true });
+  });
   api.get('/mine/volunteer', signedIn, (req, res) => res.json({
     profile: store.volunteerProfile(req.member.id), offers: store.listVolunteerOffers(req.member.id),
   }));

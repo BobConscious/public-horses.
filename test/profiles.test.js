@@ -312,7 +312,8 @@ test('an organizer publishes a plot per completed session and exposes only the e
 });
 
 test('demo profiles stay private outside demo mode and keep their URLs across instances', () => {
-  const store = createStore(':memory:', { clock });
+  let stamp = clock();
+  const store = createStore(':memory:', { clock: () => stamp });
   const otherInstance = createStore(':memory:', { clock });
   try {
     seedDemo(store);
@@ -328,11 +329,21 @@ test('demo profiles stay private outside demo mode and keep their URLs across in
       assert.ok(page.projects.some(({ id }) => id === project.id));
     }
     const chairYoga = projects.find(({ slug }) => slug === 'help-set-up-chair-yoga');
+    assert.equal(chairYoga.shift.crew, 'Welcome crew');
+    assert.equal(chairYoga.shift.bring, 'A water bottle');
+    assert.equal(chairYoga.effortMinutes, 45);
+    assert.equal(chairYoga.acceptsOffers, false);
+    assert.deepEqual(otherInstance.getPublic(chairYoga.slug, true).shift, chairYoga.shift);
     const { garden } = store.getPublicProfile(chairYoga.profile.slug, true);
     assert.deepEqual(garden.map(({ volunteerCount }) => volunteerCount), [13, 8, 4]);
     assert.ok(garden.every(({ nextProjectSlug, outcome }) => nextProjectSlug === chairYoga.slug && outcome));
     assert.deepEqual(otherInstance.getPublicProfile(chairYoga.profile.slug, true).garden, garden);
+    stamp += 8 * 86_400_000;
+    assert.equal(store.getPublic(chairYoga.slug, true).open, false);
     seedDemo(store);
+    const renewed = store.getPublic(chairYoga.slug, true);
+    assert.equal(renewed.open, true);
+    assert.ok(renewed.shift.startsAt > chairYoga.shift.startsAt);
     assert.deepEqual(store.getPublicProfile(chairYoga.profile.slug, true).garden, garden);
     assert.throws(() => store.organizationGarden.forListing('demo-organizer', chairYoga.id), { status: 404 });
     assert.deepEqual(store.listPublic(), []);
