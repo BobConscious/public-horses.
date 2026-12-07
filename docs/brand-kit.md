@@ -4,7 +4,8 @@ Public Horses is a yogic volunteer platform. Where service is a practice.
 
 Individuals and organizations post specific ways to help. Supporters fulfill opportunities through the organizer.
 
-- **Name.** Use **Public Horses** in public copy. The shared village horse gives us an example of lifelong service.
+- **Name.** Use **Public Horses** in public copy. A public horse is someone who works for the benefit of their community.
+- **Mission.** Mobilizing compassion. Help people find real needs and organize to meet them.
 - **Slogan.** Where service is a practice.
 - **Short description.** Find a volunteer opportunity or post one for your community.
 - **Supporter path.** Find an opportunity. Help through the organizer. Record what you did and reflect on it.

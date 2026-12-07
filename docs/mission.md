@@ -4,11 +4,11 @@
 
 **Slogan.** Where service is a practice.
 
-**Mission.** Help people post and fulfill acts of service, and learn how service shapes the world they want to create.
+**Mission.** Mobilizing compassion. We help people find real needs and organize to meet them.
 
 **Vision.** People make service a lifelong practice. Community organizers can ask for specific help and get what they need.
 
-In the teaching, a village pooled its resources for a horse anyone could use. For yogis, becoming a public horse means spending our lives serving others. The board gives people a way to start.
+A public horse is someone who works for the benefit of their community. The name comes from a story about a village that pooled its resources for a horse anyone could use. It gives us a model for lifelong service.
 
 Service is one way to practice karma yoga. We bring care to the work without seeking a reward. Each act of service plants a seed for the world we want to be part of. Before watering a seed, return to your intention. Give thanks for what you and others brought to the work. Use the private journal to reflect on what you notice over time. [Public Horses course](https://www.yogastudiesinstitute.org/offers/LwbhTdqj) · [Bhagavad Gita 2.47](https://www.bhagavadgita.org.in/Chapters/2/47)
 

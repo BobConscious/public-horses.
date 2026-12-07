@@ -2,6 +2,8 @@
 
 Public Horses is a yogic volunteer platform. Where service is a practice.
 
+Mobilizing compassion is our mission. We help people find real needs and organize to meet them. A public horse is someone who works for the benefit of their community.
+
 Post a specific way to help or find an opportunity you can fulfill. Record your service and reflect on it in a private garden. A member can post and fulfill opportunities with one account.
 
 ## Mission and team
