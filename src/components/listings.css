@@ -41,6 +41,7 @@
 }
 
 .field-filters { margin: var(--space-6) 0 0; padding: 0; border: 0; min-width: 0; }
+@media (min-width: 771px) { .catalog-more-label + svg { display: none; } }
 .field-options { display: grid; gap: var(--space-1); }
 .field-filters button {
   display: flex;
@@ -69,17 +70,20 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  flex: 0 0 auto;
   min-height: var(--control-min);
-  margin-top: var(--space-6);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-3);
   border: 1.5px solid var(--ph-ink);
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--ink);
   font-weight: 600;
 }
-.catalog-more-filters[data-refined]::after { content: ''; width: 8px; height: 8px; background: var(--ph-terracotta); }
-.catalog-filter-fields { display: grid; gap: var(--space-4); margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--ph-card); }
+.catalog-search-row { display: flex; gap: var(--gap-related); align-items: stretch; }
+.catalog-search-row .search-box { flex: 1; min-width: 0; }
+.catalog-more-filters { position: relative; }
+.catalog-more-filters[data-refined]::after { content: ''; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: var(--ph-terracotta); }
+.catalog-filter-fields { display: grid; gap: var(--space-4); margin-top: var(--gap-related); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--ph-card); }
 .catalog-filter-fields[hidden] { display: none; }
 .catalog-filter-fields .catalog-fit-filters { display: grid; gap: var(--space-4); }
 
@@ -221,12 +225,15 @@
 }
 
 @media (max-width: 770px) {
-  .field-filters { margin-top: var(--space-4); margin-inline: -16px; min-width: 0; }
-  .field-filters legend { padding-inline: 16px; }
-  .field-options { display: flex; gap: var(--space-2); overflow-x: auto; padding: 2px 16px 4px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  /* Phones: one search row and one chip row, so listings start near the top. */
+  .search-label, .field-filters legend { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .catalog-more-filters { width: var(--control-min); padding: 0; justify-content: center; }
+  .catalog-more-label, .catalog-more-chevron { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .field-filters { margin: var(--gap-related) -16px 0; min-width: 0; }
+  .field-options { display: flex; gap: var(--gap-related); overflow-x: auto; padding: 0 16px 2px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; scrollbar-width: none; }
   .field-options::-webkit-scrollbar { display: none; }
-  .field-filters button { flex: 0 0 auto; scroll-snap-align: start; border-color: var(--line); background: var(--ph-card); }
-  .catalog-more-filters { margin-top: var(--space-3); }
+  .field-filters button { flex: 0 0 auto; gap: var(--gap-related); min-height: 40px; padding: 0 var(--space-3); scroll-snap-align: start; border-color: var(--line); background: var(--ph-card); font-size: 14px; }
+  .field-filters button .seed-icon { width: 18px; height: 18px; }
 }
 
 @media (max-width: 530px) {
