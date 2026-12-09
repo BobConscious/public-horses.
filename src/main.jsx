@@ -150,6 +150,7 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   else if (projectPath) page = <ProjectPage slug={projectPath[1]} user={user} sessionReady={sessionReady} />;
   else if (profilePath) page = <ProfilePage slug={profilePath[1]} />;
   else if (path === '/garden') page = <Garden user={user} />;
+  else if (path === '/garden/walk') page = <Suspense fallback={<p className="loading container" role="status">{t('site.loading')}</p>}><GardenWalk /></Suspense>;
   else if (path === '/workspace') page = <Workspace user={user} sessionReady={sessionReady} />;
   else if (path === '/onboarding') page = <Onboarding user={user} sessionReady={sessionReady} />;
   else if (path === '/volunteer') page = <VolunteerPage user={user} sessionReady={sessionReady} />;
@@ -178,6 +179,7 @@ const ClerkApp = lazy(() => import('./clerk.jsx'));
 const DesignSystem = lazy(() => import('./design-system.jsx'));
 const DemoExperience = lazy(() => import('./demo/DemoExperience.jsx'));
 const FeaturesPage = lazy(() => import('./features.jsx'));
+const GardenWalk = lazy(() => import('./garden-walk/GardenWalk.jsx'));
 
 function LiveRoot() {
   const { t } = useTranslation();
