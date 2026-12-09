@@ -368,5 +368,9 @@
   "dock.label": "Điều hướng ứng dụng",
   "dock.serve": "Phục vụ",
   "dock.garden": "Khu vườn",
-  "dock.more": "Thêm"
+  "dock.more": "Thêm",
+  "guide.prompt": "Chưa biết giúp thế nào?",
+  "guide.question": "Bạn muốn thấy điều gì nhiều hơn trong thế giới của mình?",
+  "guide.all": "Cho tôi xem tất cả",
+  "guide.close": "Đóng"
 }

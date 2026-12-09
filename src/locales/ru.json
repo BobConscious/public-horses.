@@ -368,5 +368,9 @@
   "dock.label": "Навигация приложения",
   "dock.serve": "Служить",
   "dock.garden": "Сад",
-  "dock.more": "Ещё"
+  "dock.more": "Ещё",
+  "guide.prompt": "Не знаешь, чем помочь?",
+  "guide.question": "Чего ты хочешь видеть больше в своём мире?",
+  "guide.all": "Показать всё",
+  "guide.close": "Закрыть"
 }
