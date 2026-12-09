@@ -166,7 +166,7 @@ export function HomePage({ user, sessionReady }) {
   return (
     <>
       <section className="garden-entrance" aria-labelledby="home-heading">
-        <CutScene name="home" className="garden-entrance-art" />
+        <CutScene name="home" className="garden-entrance-art" parallax />
         <div className="garden-entrance-copy container">
           <p className="garden-entrance-identity">{t('home.identity')}</p>
           <h1 id="home-heading">{t('home.slogan')}</h1>

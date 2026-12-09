@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { palette, shapes } from './cut-shapes.js';
 import './cut-paper.css';
 
@@ -11,15 +11,16 @@ export function CutShape({ name, color, className = '', style }) {
   );
 }
 
-// Each piece: [shape, color, left %, top %, width %, rotation deg]
+// Each piece: [shape, color, left %, top %, width %, rotation deg, parallax depth]
+// Depth moves a piece against the scroll: positive lags behind (far), negative runs ahead (near).
 const scenes = {
   home: { ground: palette.sand, pieces: [
-    ['sun', palette.ochre, 62, 8, 30, 0],
-    ['frond', palette.terracotta, -4, 14, 26, -12],
-    ['leaf', palette.olive, 84, 42, 15, 20],
-    ['leaf', palette.olive, 8, 58, 12, -28],
-    ['horse', palette.ultramarine, 20, 24, 58, 0],
-    ['spark', palette.ink, 6, 6, 8, 0],
+    ['sun', palette.ochre, 62, 8, 30, 0, 0.32],
+    ['frond', palette.terracotta, -4, 14, 26, -12, -0.1],
+    ['leaf', palette.olive, 84, 42, 15, 20, -0.24],
+    ['leaf', palette.olive, 8, 58, 12, -28, -0.3],
+    ['horse', palette.ultramarine, 20, 24, 58, 0, 0.12],
+    ['spark', palette.ink, 6, 6, 8, 0, 0.2],
   ] },
   garden: { ground: palette.sand, pieces: [
     ['sun', palette.ochre, 58, 6, 34, 0],
@@ -54,14 +55,40 @@ const scenes = {
   ] },
 };
 
-export function CutScene({ name, className = '', label }) {
+// Scroll moves the layers in held steps, like paper shifted by hand between frames.
+function useSteppedScroll(ref, enabled) {
+  useEffect(() => {
+    const node = ref.current;
+    if (!enabled || !node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const top = node.getBoundingClientRect().top;
+      const travel = Math.max(-400, Math.min(400, -top));
+      const step = Math.round(travel / 6) * 6;
+      node.style.setProperty('--cut-scroll', step + 'px');
+      node.style.setProperty('--cut-turn', String(step));
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
+  }, [ref, enabled]);
+}
+
+export function CutScene({ name, className = '', label, parallax = false }) {
   const scene = scenes[name] ?? scenes.home;
+  const ref = useRef(null);
+  useSteppedScroll(ref, parallax);
   return (
-    <div className={'cut-scene ' + className} style={{ background: scene.ground }}
+    <div ref={ref} className={'cut-scene ' + className} style={{ background: scene.ground }}
       role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
-      {scene.pieces.map(([shape, color, left, top, width, turn], index) => (
+      {scene.pieces.map(([shape, color, left, top, width, turn, depth = 0], index) => (
         <CutShape key={index} name={shape} color={color}
-          style={{ left: left + '%', top: top + '%', width: width + '%', transform: `rotate(${turn}deg)` }} />
+          style={{ left: left + '%', top: top + '%', width: width + '%',
+            transform: parallax && depth
+              ? `translateY(calc(var(--cut-scroll, 0px) * ${depth})) rotate(calc(${turn}deg + var(--cut-turn, 0) * ${depth * 0.04}deg))`
+              : `rotate(${turn}deg)` }} />
       ))}
     </div>
   );
