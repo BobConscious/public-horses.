@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from './components/controls.jsx';
 import { OpportunityHelpLink, ProjectCard } from './components/listings.jsx';
-import { Bookmark } from 'lucide-react';
+import { SavedIcon } from './components/cut-paper.jsx';
 import { LoadState, useLoad } from './ui.jsx';
 import './shortlist.css';
 
@@ -169,7 +169,7 @@ export function SavedButton() {
   return <>
     <Button ref={button} variant="outline" className="header-saved" aria-haspopup="dialog"
       aria-label={count ? t('shortlist.withCount', { count }) : t('shortlist.title')} onClick={() => show(true)}>
-      <Bookmark size={19} aria-hidden="true" />
+      <SavedIcon size={22} />
       {count > 0 && <span className="header-saved-count" aria-hidden="true">{count}</span>}
     </Button>
     {open && <SavedDialog shortlist={shortlist} onClose={() => show(false)} />}

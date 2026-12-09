@@ -59,6 +59,7 @@
   --leading-reading: 1.6;
   --radius-control: 4px;
   --radius-panel: 4px;
+  --header-compact: 56px;
   --radius-label: 0;
   --control-min: 44px;
   --shadow-lifted: 3px 3px 0 var(--ph-ink);

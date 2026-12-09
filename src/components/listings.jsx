@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, SlidersHorizontal, X } from 'lucide-react';
 import { fields, listingTypes, supportKinds } from '../../shared/catalog.js';
 import { opportunityMode } from '../../shared/volunteering.js';
 import { dateLabel, fieldName, kindName, listingTypeName } from '../ui.jsx';
 import { Button } from './controls.jsx';
 import { ShareShift, ShiftFacts, ShiftStatus } from './shift-details.jsx';
+import { SavedIcon } from './cut-paper.jsx';
 import { SeedIcon } from './seed-icon.jsx';
 import './listings.css';
 
@@ -153,7 +154,7 @@ export function ShortlistToggle({ project, saved, onToggle }) {
     <Button variant="outline" className="shortlist-save" data-saved={saved}
       aria-label={t(saved ? 'shortlist.unsaveNamed' : 'shortlist.saveNamed', { title: project.title })}
       onClick={onToggle}>
-      {saved ? <BookmarkCheck size={17} aria-hidden="true" /> : <Bookmark size={17} aria-hidden="true" />} {saved ? t('shortlist.saved') : t('shortlist.save')}
+      <SavedIcon size={18} className={saved ? 'saved-icon--kept' : ''} /> {saved ? t('shortlist.saved') : t('shortlist.save')}
     </Button>
   );
 }
@@ -254,7 +255,7 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
           </Button>}
         </div>
         <Button aria-label={t('shortlist.saveNamed', { title: activeProject.title })} onClick={() => decide(true)}>
-          <Bookmark size={17} aria-hidden="true" /> {t('shortlist.save')}
+          <SavedIcon size={18} /> {t('shortlist.save')}
         </Button>
       </div>}
       <div className="swipe-cue">
@@ -263,7 +264,7 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
         </p>}
         <p className={showFeedback ? 'swipe-feedback' : 'sr-only'} role="status" aria-atomic="true">
           {showFeedback && <>
-            {feedback.saved ? <BookmarkCheck size={16} aria-hidden="true" /> : <ArrowLeft size={16} aria-hidden="true" />}
+            {feedback.saved ? <SavedIcon size={16} /> : <ArrowLeft size={16} aria-hidden="true" />}
             {feedback.saved ? t('swipe.saved') : t('swipe.passed')}
             <span className="sr-only">, {feedback.title}</span>
           </>}

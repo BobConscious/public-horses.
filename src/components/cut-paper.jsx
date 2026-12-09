@@ -11,6 +11,11 @@ export function CutShape({ name, color, className = '', style }) {
   );
 }
 
+// Saved opportunities: a cut leaf you keep, in place of a generic bookmark. Takes the text color.
+export function SavedIcon({ size = 18, className = '' }) {
+  return <CutShape name="leaf" color="currentColor" className={'saved-icon ' + className} style={{ height: size, width: 'auto' }} />;
+}
+
 // Each piece: [shape, color, left %, top %, width %, rotation deg, parallax depth]
 // Depth moves a piece against the scroll: positive lags behind (far), negative runs ahead (near).
 const scenes = {
