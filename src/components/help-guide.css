@@ -1,0 +1,33 @@
+.help-guide-open { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; margin-bottom: var(--space-3); padding: 0 var(--space-3); border: 1.5px solid var(--ph-ink); border-radius: var(--radius-control); background: var(--ph-card); color: var(--ph-ink); font: 600 15px/1 var(--font-body); cursor: pointer; }
+.help-guide-open .seed-icon + .seed-icon { margin-inline-start: calc(var(--space-2) * -1); }
+
+.help-guide { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: var(--space-8) var(--space-4) var(--space-6); border: 0; background: var(--ph-paper); color: var(--ph-ink); box-sizing: border-box; }
+.help-guide[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-6); }
+.help-guide::backdrop { background: var(--ph-paper); }
+.help-guide h2 { max-width: 16ch; margin: 0; font-family: var(--font-display); font-weight: 500; font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 48 !important; font-size: clamp(32px, 8vw, 56px); line-height: var(--leading-heading); text-align: center; }
+.help-guide h2:focus { outline: none; }
+.help-guide-close { position: absolute; top: var(--space-3); right: var(--space-3); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid var(--ph-ink); border-radius: var(--radius-control); background: var(--ph-card); color: var(--ph-ink); cursor: pointer; }
+.help-guide-seeds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); width: min(100%, 560px); margin: 0; padding: 0; list-style: none; }
+.help-guide-seed { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--ph-ink); font: 600 14px/1.2 var(--font-body); cursor: pointer; }
+.help-guide-seed:focus-visible .help-guide-icon { background: var(--ph-sand); }
+@media (hover: hover) { .help-guide-seed:hover .help-guide-icon { background: var(--ph-sand); } }
+.help-guide-seed:focus-visible { outline: 2px solid var(--ph-ultramarine); outline-offset: 2px; }
+.help-guide-icon { display: grid; place-items: center; width: 88px; height: 88px; border-radius: var(--radius-control); animation: help-guide-boil 1.6s steps(1, end) infinite; animation-delay: var(--boil-delay, 0ms); }
+.help-guide-all { min-height: 44px; padding: 0 var(--space-3); border: 0; background: none; color: var(--ph-ink); font: 600 15px/1 var(--font-body); text-decoration: underline; text-decoration-color: var(--ph-ultramarine); text-underline-offset: 6px; cursor: pointer; }
+
+/* Slow stop-motion jitter: held frames, like cut paper nudged by hand. */
+@keyframes help-guide-boil {
+  0% { transform: rotate(-3deg) translate(0, 0); }
+  25% { transform: rotate(2deg) translate(1px, -1px); }
+  50% { transform: rotate(-1deg) translate(-1px, 1px); }
+  75% { transform: rotate(3deg) translate(1px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-guide-icon { animation: none; }
+}
+@media (max-width: 530px) {
+  .help-guide { padding-top: 72px; overflow-y: auto; }
+  .help-guide[open] { justify-content: flex-start; gap: var(--space-4); }
+  .help-guide-seeds { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .help-guide-icon { width: 72px; height: 72px; }
+}

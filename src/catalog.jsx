@@ -12,6 +12,7 @@ import { FeaturedOpportunities, filterListings, initialListingFilters, ListingFi
 import { SeedIcon } from './components/seed-icon.jsx';
 import { ShareShift, ShiftFacts } from './components/shift-details.jsx';
 import { useOpportunityChoices } from './shortlist.jsx';
+import { HelpGuide } from './components/help-guide.jsx';
 import { usePhone, viewChanged, viewRequest } from './use-phone.js';
 import { ServiceConfirmation } from './service-confirmation.jsx';
 import { OpportunityFeedback } from './service-feedback.jsx';
@@ -94,6 +95,7 @@ export function HomePage({ user, sessionReady }) {
   const allowedViews = phone ? phoneViews : wideViews;
   const [requestedView, setView] = useState(() => new URLSearchParams(window.location.search).get('view'));
   const view = allowedViews.includes(requestedView) ? requestedView : allowedViews[0];
+  const [guideOpen, setGuideOpen] = useState(false);
   const [city, setCity] = useState(() => new URLSearchParams(window.location.search).get('city') ?? '');
   const directory = useRef(null);
   const shortlist = useOpportunityChoices();
@@ -151,6 +153,13 @@ export function HomePage({ user, sessionReady }) {
     directory.current?.focus({ preventScroll: true });
   }
 
+  function chooseSeed(field) {
+    setGuideOpen(false);
+    setFilters({ ...initialListingFilters, field });
+    setDirectoryView(allowedViews[0], '');
+    requestAnimationFrame(() => directory.current?.scrollIntoView());
+  }
+
   function saveAction(project) {
     const saved = savedIds.has(project.id);
     return <>
@@ -190,6 +199,10 @@ export function HomePage({ user, sessionReady }) {
             <Button href="/#projects" variant="plain">{t('catalog.all')}</Button>
           </div>
         </div>}
+        {load.data && !needsPreferences && !giving && <button type="button" className="help-guide-open" aria-haspopup="dialog" onClick={() => setGuideOpen(true)}>
+          <SeedIcon field="nourishment" size={20} /><SeedIcon field="happiness" size={20} /><SeedIcon field="health" size={20} />
+          {t('guide.prompt')}
+        </button>}
         {load.data && !needsPreferences && <div className="catalog-toolbar">
           <div className="catalog-view" role="group" aria-label={t('catalog.view')}>
             {directoryViews.filter(({ id }) => allowedViews.includes(id)).map(({ id, Icon }) => (
@@ -244,6 +257,7 @@ export function HomePage({ user, sessionReady }) {
           </div>
         </div>
       </section>
+      {guideOpen && <HelpGuide onChoose={chooseSeed} onClose={() => setGuideOpen(false)} />}
     </>
   );
 }

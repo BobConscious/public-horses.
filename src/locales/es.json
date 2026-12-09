@@ -368,5 +368,9 @@
   "dock.label": "Navegación de la app",
   "dock.serve": "Servir",
   "dock.garden": "Jardín",
-  "dock.more": "Más"
+  "dock.more": "Más",
+  "guide.prompt": "¿No sabes cómo ayudar?",
+  "guide.question": "¿Qué quieres ver más en tu mundo?",
+  "guide.all": "Mostrarme todo",
+  "guide.close": "Cerrar"
 }
