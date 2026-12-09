@@ -1,9 +1,9 @@
-.library-page { padding-block: clamp(24px, 5vw, 66px) 76px; }
+.library-page { padding-block: clamp(24px, 5vw, 72px) 72px; }
 
 .library-cover {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(20px, 5vw, 64px);
+  gap: clamp(16px, 5vw, 72px);
   align-items: center;
   padding-bottom: var(--space-8);
   border-bottom: 1px solid var(--line);
@@ -30,7 +30,7 @@
 
 .library-plates, .library-logos figure { margin: 0; }
 
-.library-section { padding-block: clamp(28px, 5vw, 48px); scroll-margin-top: var(--space-4); }
+.library-section { padding-block: clamp(24px, 5vw, 48px); scroll-margin-top: var(--space-4); }
 .library-section + .library-section { border-top: 1px solid var(--line); }
 .library-section h2 { font-size: clamp(32px, 4vw, 48px); letter-spacing: -.01em; }
 .library-section > p { margin-top: var(--space-2); max-width: 62ch; color: var(--muted); }
@@ -74,7 +74,7 @@
 .library-swatches dd { margin: 0; color: var(--muted); font-size: var(--text-caption); }
 .library-swatches code { font-size: var(--text-caption); font-weight: 400; }
 .library-type, .library-halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-6); }
-.library-type > div, .library-panel { padding: clamp(16px, 3vw, 28px); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-panel); }
+.library-type > div, .library-panel { padding: clamp(16px, 3vw, 24px); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-panel); }
 .library-type p + p, .library-panel > p { color: var(--muted); margin-top: var(--space-2); }
 .library-display { font: 400 clamp(28px, 4vw, 43px)/1.05 var(--font-display); letter-spacing: -.01em; }
 .library-body-example { font-size: 1.125rem; }

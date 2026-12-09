@@ -15,6 +15,7 @@ Read the [brand guidelines](docs/brand-kit.md) and [UI library](docs/ui-library.
 - Never count, rank, or score the garden. Do not add points, streaks, totals, badges, or leaderboards anywhere.
 - Primary buttons are ultramarine with paper text. Never make a terracotta button, and never set ochre as text.
 - Headlines use Fraunces with SOFT 100, WONK 1, and opsz 48. Body text uses Inter Tight.
+- Group with space: smaller gaps inside a group, larger between groups and sections. Use only the spacing scale and the `--gap-*` tokens.
 - Use flat cut shapes. Do not use gradients, textures, outlines, botanical plates, or generated scenery.
 - Use at most one spark per layout. In the app, animate it only after a real member action.
 - Keep tradition-specific words and images, and the names of teachers or lineages, out of public copy.

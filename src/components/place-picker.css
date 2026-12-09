@@ -1,11 +1,11 @@
 .stack-form .place-picker {
-  padding: 13px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
 }
 
 .place-picker legend {
-  padding-inline: 5px;
+  padding-inline: 4px;
   font-size: var(--text-control);
   font-weight: 650;
 }
