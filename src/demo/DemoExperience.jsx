@@ -1,3 +1,4 @@
+import { CutScene } from '../components/cut-paper.jsx';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, HeartHandshake, List, MapPin, Map as MapIcon, Search, Sprout, X } from 'lucide-react';
 import { fields, supportKinds } from '../../shared/catalog.js';
@@ -40,8 +41,7 @@ function DemoHeader({ view, organizationGardenHref }) {
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="demo-wrap demo-header-row">
         <a href={demoHref()} className="demo-wordmark">
-          <img src="/horse-mark.svg" alt="" width="36" height="36" />
-          Public Horses
+          <img className="wordmark-lockup" src="/brand/lockup-ink.svg" height="32" alt="Public Horses" />
         </a>
         <nav aria-label="Main navigation" className="demo-navigation">
           {pages.map(([page, label]) => {
@@ -130,7 +130,7 @@ function Board({ projects, options, setOptions }) {
           </div>
         </div>
         <figure className="demo-hero-image">
-          <img src="/brand/botanical-swamp-magnolia.webp" alt="Mary Vaux Walcott’s study of swamp magnolia" fetchPriority="high" />
+          <CutScene name="home" />
           {featured && <figcaption><a href={projectHref(featured)}>
             <span><strong>{featured.title}</strong><small>{featured.profile.name}</small></span><ArrowRight size={18} aria-hidden="true" />
           </a></figcaption>}
@@ -304,7 +304,7 @@ function About() {
         <p>Find a specific way to help or post a need. After you serve, the private garden gives you a place to reflect on what you notice over time.</p>
         <Button href={boardAnchor}>Find an opportunity</Button>
       </div>
-      <img src="/art/about-horse-meadow-840.webp" alt="An illustration of two horses in a meadow" />
+      <CutScene name="tend" />
     </section>
   );
 }

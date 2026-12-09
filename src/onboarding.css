@@ -3,9 +3,9 @@
   padding-block: clamp(26px, 5vw, 64px) clamp(40px, 6vw, 78px);
   overflow-wrap: anywhere;
 }
-.setup-guide h1 { font-size: clamp(38px, 6vw, 66px); letter-spacing: -.055em; margin-block: var(--space-3) var(--space-4); }
+.setup-guide h1 { font-size: clamp(38px, 6vw, 66px); letter-spacing: -.01em; margin-block: var(--space-3) var(--space-4); }
 .setup-guide h1:focus { outline: none; }
-.setup-guide h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.025em; }
+.setup-guide h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.01em; }
 .setup-intro { color: var(--muted); max-width: 59ch; margin-block-end: var(--space-6); }
 .setup-steps, .setup-profiles { list-style: none; padding: 0; }
 .setup-steps { margin: var(--space-6) 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }

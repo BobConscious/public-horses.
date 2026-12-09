@@ -9,6 +9,7 @@ import { ServiceConfirmation } from './service-confirmation.jsx';
 import { SeedPhotoEditor, WateringPhotos } from './garden-photos.jsx';
 import GardenWorld from './garden-world.jsx';
 import { gardenPlots } from './garden-world-layout.js';
+import { CutScene } from './components/cut-paper.jsx';
 import './garden.css';
 
 const stages = ['Seed', 'Sprout', 'First leaves', 'In bloom'];
@@ -170,8 +171,7 @@ function PlantDetails({ seed, busy, photosEnabled, headingRef, onWater, onWatere
       {seed.confirmation?.status === 'confirmed' && <p className="garden-help">Organizer confirmed</p>}
       {seed.note && <p className="garden-reflection">{seed.note}</p>}
       <div className="garden-growth">
-        <div><strong>{stages[stage]}</strong><span>{stage} of 3 waterings</span></div>
-        <progress value={stage} max={3} aria-label="Waterings toward bloom" />
+        <div><strong>{stages[stage]}</strong></div>
       </div>
       {stage === 3 ? (
         <button className="garden-button garden-button--solid" type="button" onClick={onHarvest} disabled={busy}>
@@ -203,7 +203,6 @@ function SeedPouch({ seeds, selectedId, full, busy, headingRef, onPick }) {
       <div className="garden-panel__heading">
         <span className="garden-panel__icon"><Sprout size={18} aria-hidden="true" /></span>
         <h2 id="garden-pouch-title" tabIndex={-1} ref={headingRef}>Seed pouch</h2>
-        <span className="garden-panel__count">{seeds.length}</span>
       </div>
       {seeds.length > 0 ? (
         <>
@@ -500,7 +499,6 @@ function MemberGarden({ boardHref, photosEnabled }) {
         <section className="garden-beds" aria-labelledby="garden-beds-title">
           <header className="garden-beds__header">
             <h2 id="garden-beds-title">Garden beds</h2>
-            <span>{planted.length} of {gardenPlots.length} planted</span>
           </header>
           <GardenWorld canvasRef={canvasRef} plants={seedsByPlot} selectedSeed={selectedSeed} watering={watering}
             onPlot={usePlot} onJournal={openJournal} busy={busy} />
@@ -563,6 +561,7 @@ export default function Garden({ user, boardHref = '/#projects', photosEnabled =
           <p>{t('garden.intro')}</p>
         </div>
         <span className="garden-privacy"><LockKeyhole size={15} aria-hidden="true" /> {t('garden.private')}</span>
+        <CutScene name="garden" className="garden-header__art" />
       </header>
       {user ? <MemberGarden key={user.id} boardHref={boardHref} photosEnabled={photosEnabled} /> : (
         <GardenNotice icon={Sprout} title={t('garden.signIn')}>

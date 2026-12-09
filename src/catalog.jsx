@@ -1,3 +1,4 @@
+import { CutScene } from './components/cut-paper.jsx';
 import { useTranslation } from 'react-i18next';
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpDown, ArrowUpRight, Bookmark, CircleCheck, List, MapPin } from 'lucide-react';
@@ -164,7 +165,7 @@ export function HomePage({ user, sessionReady }) {
   return (
     <>
       <section className="garden-entrance" aria-labelledby="home-heading">
-        <img className="garden-entrance-art" src="/art/flower-garden.jpg" alt="" width="1200" height="801" fetchPriority="high" />
+        <CutScene name="home" className="garden-entrance-art" />
         <div className="garden-entrance-copy container">
           <p className="garden-entrance-identity">{t('home.identity')}</p>
           <h1 id="home-heading">{t('home.slogan')}</h1>

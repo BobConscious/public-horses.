@@ -1,24 +1,42 @@
+/* Public Horses cut-paper tokens. Source: docs/brand/tokens.json. Keep both in step. */
 :root {
-  --cream: #f6f1e5;
-  --paper: #fffcf3;
-  --ink: #21392d;
-  --forest: #224733;
-  --forest-dark: #173523;
-  --muted: #556358;
-  --accent: #9a4838;
-  --sage: #e6ebd8;
-  --line: #d9d6c7;
-  --on-forest: #fffdf4;
-  --control-border: #758371;
-  --notice-surface: #f0e9d6;
-  --notice-border: #e2d4b9;
-  --error-ink: #793623;
-  --error-surface: #f8e5df;
-  --error-border: #e7bcb0;
+  /* Brand palette */
+  --ph-paper: #F3EDE2;
+  --ph-card: #FBF7EF;
+  --ph-sand: #EADFCB;
+  --ph-ink: #1B1F3A;
+  --ph-muted: #4A4E66;
+  --ph-line: #D8CFBF;
+  --ph-ultramarine: #2340B0;
+  --ph-ultramarine-dark: #1F3AA2;
+  --ph-terracotta: #C8553D;
+  --ph-terracotta-text: #A9432E;
+  --ph-ochre: #E0A43A;
+  --ph-olive: #6B7A3A;
 
-  --font-display: Georgia, 'Palatino Linotype', serif;
+  /* Semantic roles used across the app */
+  --cream: var(--ph-paper);
+  --paper: var(--ph-card);
+  --ink: var(--ph-ink);
+  --forest: var(--ph-ultramarine);
+  --forest-dark: var(--ph-ultramarine-dark);
+  --muted: var(--ph-muted);
+  --accent: var(--ph-terracotta-text);
+  --sage: var(--ph-sand);
+  --line: var(--ph-line);
+  --on-forest: var(--ph-paper);
+  --control-border: #8A8578;
+  --notice-surface: var(--ph-sand);
+  --notice-border: var(--ph-line);
+  --error-ink: var(--ph-terracotta-text);
+  --error-surface: #F6E4DC;
+  --error-border: #E2B4A6;
+  --focus-ring: var(--ph-ink);
+
+  --font-display: 'Fraunces', 'Literata', Georgia, serif;
   --font-serif: var(--font-display);
-  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Inter Tight', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --display-axes: 'SOFT' 100, 'WONK' 1, 'opsz' 48;
   --text-body: 1rem;
   --text-control: .875rem;
   --text-caption: .8125rem;
@@ -29,8 +47,13 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-12: 48px;
-  --radius-control: 8px;
-  --radius-panel: 14px;
+  --space-18: 72px;
+  --radius-control: 4px;
+  --radius-panel: 4px;
+  --radius-label: 0;
   --control-min: 44px;
+  --shadow-lifted: 3px 3px 0 var(--ph-ink);
   --motion-control: 180ms;
+  --motion-loader-fps: 8;
+  --motion-reaction-fps: 12;
 }

@@ -1,3 +1,4 @@
+import { CutScene } from './components/cut-paper.jsx';
 import { useEffect, useState } from 'react';
 import { ArrowDownToLine, ArrowUpRight, CalendarDays, Leaf, MapPin, Search } from 'lucide-react';
 import { listingTypes } from '../shared/catalog.js';
@@ -13,16 +14,16 @@ const sections = [
 ];
 
 const marks = [
-  { file: 'lockup.svg', label: 'Full logo' },
-  { file: 'lockup-reverse.svg', label: 'Full logo on dark', dark: true },
-  { file: 'mark.svg', label: 'Horse mark', mark: true },
-  { file: 'mark-reverse.svg', label: 'Horse mark on dark', mark: true, dark: true },
+  { file: 'lockup-ink.svg', label: 'Full logo' },
+  { file: 'lockup-paper.svg', label: 'Full logo on ultramarine', dark: true },
+  { file: 'horse-blue.svg', label: 'Horse', mark: true },
+  { file: 'tile-blue.svg', label: 'App tile', mark: true },
 ];
 
 const colors = [
-  ['Forest', 'forest', 'Primary actions'], ['Cream', 'cream', 'Page background'], ['Paper', 'paper', 'Cards and forms'],
-  ['Ink', 'ink', 'Main text'], ['Muted', 'muted', 'Supporting text'], ['Sage', 'sage', 'Selected controls'],
-  ['Clay', 'accent', 'Focus ring'], ['Control border', 'control-border', 'Form boundaries'],
+  ['Paper', 'ph-paper', 'Page ground'], ['Card', 'ph-card', 'Cards and fields'], ['Sand', 'ph-sand', 'Garden ground'],
+  ['Ink', 'ph-ink', 'Text'], ['Muted', 'ph-muted', 'Supporting text'], ['Ultramarine', 'ph-ultramarine', 'Buttons, links, the horse'],
+  ['Terracotta', 'ph-terracotta', 'Warm accents, never buttons'], ['Ochre', 'ph-ochre', 'The sun. Never text.'], ['Olive', 'ph-olive', 'Leaves and seed tags'],
 ];
 const colorValues = Object.fromEntries(
   [...tokenSheet.matchAll(/--([a-z-]+):\s*(#[a-f0-9]{6});/giu)].map(([, name, value]) => [name, value]),
@@ -47,7 +48,6 @@ const listingExamples = [
       timeZone: 'America/New_York', crew: 'Seed swap crew', bring: 'Labeled seed packets' },
     summary: 'Share labeled seed packets and meet other neighborhood gardeners.',
     profile: { slug: 'sample-may-lee', name: 'May Lee' },
-    image: { url: '/art/about-garden-pond-840.webp', alt: 'Illustration of a garden path beside a lily pond' },
     needs: [{ type: 'supplies', detail: 'Bring labeled seed packets.' }, { type: 'skills', detail: 'Share a growing tip.' }],
   },
 ];
@@ -196,18 +196,12 @@ export default function DesignSystem() {
     <section className="library-cover" aria-labelledby="library-heading">
       <div>
         <h1 id="library-heading">Brand and UI library</h1>
-        <p>Botanical art sets the tone. Clear labels and practical actions help people find where they can help.</p>
+        <p>Cut paper sets the tone. Clear labels and practical actions help people find where they can help.</p>
         <nav className="library-links" aria-label="Library sections">
           {sections.map(([id, label]) => <a href={'#' + id} key={id}>{label}</a>)}
         </nav>
       </div>
-      <figure className="library-plates">
-        <div>
-          <img src="/brand/botanical-wake-robin.webp" alt="Botanical plate of a white wake robin flower and green leaves" width="620" height="900" />
-          <img src="/brand/botanical-swamp-magnolia.webp" alt="Botanical plate of a white swamp magnolia flower and green leaves" width="625" height="900" />
-        </div>
-        <figcaption>Mary Vaux Walcott, 1918. <a href="https://www.si.edu/object/wake-robin-trillium-grandiflorum%3Asaam_1970.355.17">Wake Robin</a> · <a href="https://www.si.edu/object/swamp-magnolia-magnolia-virginiana%3Asaam_1970.355.18">Swamp Magnolia</a></figcaption>
-      </figure>
+      <CutScene name="home" className="library-plates" />
     </section>
     <Identity />
     <Foundations />

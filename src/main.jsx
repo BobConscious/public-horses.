@@ -14,6 +14,7 @@ import { Onboarding } from './onboarding.jsx';
 import { Review, Workspace } from './workspace.jsx';
 import { VolunteerPage } from './volunteering.jsx';
 import { ErrorNotice, LoadState, useLoad } from './ui.jsx';
+import './fonts.css';
 import './tokens.css';
 import './styles.css';
 import Garden from './garden.jsx';
@@ -21,8 +22,7 @@ import Garden from './garden.jsx';
 function Wordmark() {
   return (
     <a href="/" className="wordmark">
-      <img className="wordmark-mark" src="/horse-mark.svg" width="34" height="34" alt="" />
-      Public Horses
+      <img className="wordmark-lockup" src="/brand/lockup-ink.svg" height="32" alt="Public Horses" />
     </a>
   );
 }

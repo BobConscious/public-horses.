@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { fields, listingTypes, profileKinds, supportKinds } from '../shared/catalog.js';
 import { useApi } from './http.js';
 import { Button, Notice } from './components/controls.jsx';
+import { CutLoader } from './components/cut-paper.jsx';
 import { siteError, siteI18n } from './i18n.js';
 
 export function fieldName(id) {
@@ -56,7 +57,7 @@ export function ErrorNotice({ error }) {
 
 export function LoadState({ state }) {
   const { t } = useTranslation();
-  if (!state.error) return <p className="loading" role="status">{t('site.loading')}</p>;
+  if (!state.error) return <CutLoader label={t('site.loading')} />;
   return (
     <div className="empty-state">
       <ErrorNotice error={state.error} />

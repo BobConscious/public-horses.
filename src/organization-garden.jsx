@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
-import { serviceTime } from '../shared/shifts.js';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { Button, Checkbox, Field, Notice } from './components/controls.jsx';
 import { drawPlant } from './garden-world-art.js';
@@ -75,7 +74,7 @@ function volunteerLabel(count) {
 }
 
 function PublicGardenPlot({ plot, hasOpenListings }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const verified = plot.verifiedMinutes !== undefined;
   return (
     <li>
@@ -87,8 +86,6 @@ function PublicGardenPlot({ plot, hasOpenListings }) {
               <strong>{plot.title}</strong>
               <span className="organization-plot-meta">
                 <EventDate eventDate={plot.eventDate} startTime={plot.startTime} />
-                <span>{t('garden.volunteers', { count: plot.volunteerCount })}</span>
-                {verified && <span>{t('shift.verified', { duration: serviceTime(plot.verifiedMinutes, i18n.resolvedLanguage) })}</span>}
               </span>
             </span>
             <ChevronDown size={19} aria-hidden="true" />

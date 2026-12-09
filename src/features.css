@@ -6,7 +6,7 @@
 
 .features-intro h1 {
   font-size: clamp(42px, 6vw, 72px);
-  letter-spacing: -.045em;
+  letter-spacing: -.01em;
   overflow-wrap: anywhere;
 }
 
@@ -95,7 +95,7 @@
 
 .features-section-heading h2 {
   font-size: clamp(28px, 4vw, 43px);
-  letter-spacing: -.025em;
+  letter-spacing: -.01em;
 }
 
 .features-section-heading a {
