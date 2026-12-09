@@ -1,0 +1,198 @@
+{
+  "title": "Tính năng",
+  "intro": "Tìm cách giúp đỡ, tổ chức một ca hoặc xem cộng đồng đã làm được gì.",
+  "browse": "Xem cơ hội",
+  "demo": "Thử bản mẫu",
+  "jump": "Trên trang này",
+  "pilotNote": "Các công cụ này có trong bản thử nghiệm riêng dành cho tình nguyện viên.",
+  "sections": {
+    "find": {
+      "title": "Tìm cơ hội",
+      "action": "Mở bảng cơ hội",
+      "features": {
+        "featured": [
+          "Cơ hội nổi bật",
+          "Xem trước một vài cơ hội đang mở rồi khám phá toàn bộ bảng."
+        ],
+        "filters": [
+          "Tìm kiếm và lọc",
+          "Tìm việc theo chủ đề, thời gian rảnh, hình thức hỗ trợ hoặc khả năng tham gia trực tuyến."
+        ],
+        "views": [
+          "Danh sách, thẻ và bản đồ",
+          "Xem danh sách, vuốt qua các thẻ hoặc tìm việc cần giúp theo thành phố."
+        ],
+        "shortlist": [
+          "Danh sách đã lưu",
+          "Lưu cơ hội trong trình duyệt này và quay lại khi bạn sẵn sàng chọn."
+        ],
+        "matching": [
+          "Cơ hội phù hợp",
+          "Lưu lựa chọn của bạn và xem vì sao một cơ hội phù hợp với cách bạn muốn giúp đỡ."
+        ],
+        "profiles": [
+          "Hồ sơ người tổ chức",
+          "Xem ai đăng yêu cầu, còn cơ hội nào đang mở và kết quả nào đã được công bố."
+        ]
+      }
+    },
+    "take-part": {
+      "title": "Tham gia",
+      "action": "Bắt đầu làm tình nguyện viên",
+      "features": {
+        "details": [
+          "Thông tin công việc",
+          "Trước khi trả lời, hãy xem việc cần làm, địa điểm, lịch và đối tượng phù hợp."
+        ],
+        "responses": [
+          "Cách phản hồi",
+          "Đề nghị góp thời gian, kỹ năng hoặc vật dụng nếu bài đăng có hỗ trợ. Bạn cũng có thể mở liên kết của người tổ chức."
+        ],
+        "shifts": [
+          "Ca có lịch cụ thể",
+          "Xin một chỗ vào giờ đã định và chia sẻ liên kết của ca với người khác."
+        ],
+        "giving": [
+          "Quyên góp trực tiếp",
+          "Từ bài đăng kêu gọi tài trợ, mở trang quyên góp của người tổ chức và đóng góp tại đó."
+        ]
+      }
+    },
+    "organize": {
+      "title": "Tổ chức và đăng cơ hội",
+      "action": "Mở khu vực tổ chức",
+      "features": {
+        "roles": [
+          "Một tài khoản cho hai vai trò",
+          "Đăng với tư cách cá nhân hoặc tổ chức và làm tình nguyện viên bằng cùng một tài khoản."
+        ],
+        "drafts": [
+          "Hướng dẫn thiết lập và bản nháp",
+          "Tạo hồ sơ người tổ chức và soạn yêu cầu trước khi gửi đi xét duyệt."
+        ],
+        "posting": [
+          "Yêu cầu cụ thể",
+          "Nêu điều bạn cần và khi nào xem như đã hoàn thành. Thêm ngày, thành phố, ảnh và liên kết phản hồi."
+        ],
+        "review": [
+          "Xét duyệt bài đăng",
+          "Người duyệt kiểm tra yêu cầu theo quy trình thông thường trước khi đưa lên bảng công khai."
+        ],
+        "manage": [
+          "Quản lý đề nghị và đóng yêu cầu",
+          "Xem các đề nghị giúp đỡ và đánh dấu hoàn thành khi nhu cầu đã được đáp ứng."
+        ],
+        "roster": [
+          "Danh sách ca và nhóm",
+          "Xác nhận chỗ và ghi nhận có mặt trong cùng một danh sách. Liên kết các ca lặp lại theo nhóm."
+        ]
+      }
+    },
+    "results": {
+      "title": "Ghi nhận và chia sẻ kết quả",
+      "features": {
+        "confirmations": [
+          "Xác nhận việc đã làm",
+          "Nhờ người tổ chức xác nhận việc bạn đã làm để cả hai bên có thông tin ghi nhận."
+        ],
+        "receipts": [
+          "Giấy xác nhận số giờ",
+          "Tải thông tin số giờ của ca sau khi người tổ chức ghi nhận bạn có mặt."
+        ],
+        "reports": [
+          "Báo cáo kết quả",
+          "Tải kết quả của ca và tổng thời gian phụng sự của cả nhóm."
+        ],
+        "organization": [
+          "Vườn công khai của tổ chức",
+          "Hiển thị hoạt động đã xong, số tình nguyện viên và cơ hội tiếp theo trên hồ sơ người tổ chức."
+        ]
+      }
+    },
+    "garden": {
+      "title": "Chăm sóc khu vườn",
+      "action": "Mở Vườn của tôi",
+      "features": {
+        "private": [
+          "Vườn phụng sự riêng tư",
+          "Ghi lại việc bạn đã giúp và gieo một hạt giống gắn với việc đó."
+        ],
+        "explore": [
+          "Đi dạo trong vườn",
+          "Khám phá các luống theo nhịp của bạn hoặc mở ngay một hạt giống từ danh sách."
+        ],
+        "growth": [
+          "Ý nguyện, tưới nước và thu hoạch",
+          "Chọn một phẩm chất bạn muốn nuôi dưỡng. Nhớ lại ý nguyện và bày tỏ lòng biết ơn khi chăm hạt giống."
+        ],
+        "journal": [
+          "Nhật ký riêng tư",
+          "Ghi lại điều bạn nhận ra sau khi giúp đỡ và đọc lại suy ngẫm khi cần."
+        ],
+        "photos": [
+          "Ảnh gắn với hạt giống",
+          "Thêm ảnh từ buổi làm việc hoặc nhận ảnh của người tổ chức sau khi họ xác nhận."
+        ]
+      }
+    },
+    "access": {
+      "title": "Truy cập và hỗ trợ",
+      "features": {
+        "feedback": [
+          "Phản hồi riêng tư",
+          "Tình nguyện viên và người tổ chức có thể gửi cho nhau một ghi chú riêng về trải nghiệm."
+        ],
+        "concerns": [
+          "Báo vấn đề cho người phụ trách độc lập",
+          "Gửi vấn đề cho người phụ trách của Public Horses và đọc phản hồi ngay trên trang cơ hội."
+        ],
+        "languages": [
+          "Năm ngôn ngữ",
+          "Dùng tiếng Anh, Nga, Ukraina, Tây Ban Nha hoặc Việt trên trang công khai và khi xin tham gia ca."
+        ],
+        "sample": [
+          "Bản mẫu tương tác",
+          "Thử các bài đăng, khu vườn và công cụ tổ chức bằng dữ liệu giả lập."
+        ]
+      }
+    },
+    "volunteer-pilot": {
+      "title": "Bản thử nghiệm tình nguyện",
+      "action": "Mở Ca của tôi",
+      "features": {
+        "venues": [
+          "Địa điểm đã lưu",
+          "Dùng lại ghim lối vào, ảnh, lưu ý về trang phục và lời chào khi đăng ca mới."
+        ],
+        "quick": [
+          "Tạo ca nhanh và nhập bằng giọng nói",
+          "Nói hoặc gõ thông tin để điền bản nháp ca. Kiểm tra trước khi đăng."
+        ],
+        "welcome": [
+          "Hướng dẫn cho ca đầu tiên",
+          "Xem nơi gặp, nên mặc gì, ai sẽ đón bạn và khi nào ca kết thúc."
+        ],
+        "pass": [
+          "Đăng ký với tư cách khách và thẻ ca",
+          "Xin chỗ bằng tên và số điện thoại. Quay lại Ca của tôi để xem xác nhận và hướng dẫn đến nơi."
+        ],
+        "buddy": [
+          "Rủ bạn và báo đã đến",
+          "Mời một người bạn, xin gặp tình nguyện viên có kinh nghiệm hoặc báo cho người đón khi bạn đến."
+        ],
+        "checkout": [
+          "Xác nhận bằng điện thoại hoặc qua người đón",
+          "Xác nhận từ hai điện thoại nếu trình duyệt nhận chuyển động. Người đón cũng có thể xác nhận từ danh sách."
+        ],
+        "practice": [
+          "Bài thực hành ngắn và nhóm địa phương",
+          "Nghe bài thực hành ngắn trước hoặc sau ca. Tìm sự kiện địa phương và vườn công khai trong mục Cộng đồng."
+        ],
+        "reminders": [
+          "Lời nhắc chăm vườn và lời mời",
+          "Xem khi nào có thể tưới hạt giống đã được xác nhận. Khi đạt mốc phụng sự, bạn có thể thấy lời mời riêng đến một sự kiện địa phương."
+        ]
+      }
+    }
+  }
+}

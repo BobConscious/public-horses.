@@ -65,6 +65,7 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
             <a href="/#projects" aria-current={current('/')}>{t('nav.projects')}</a>
             {user && <a href="/volunteer" aria-current={current('/volunteer')}>{t('nav.matches')}</a>}
             <a href="/about" aria-current={current('/about')}>{t('nav.about')}</a>
+            <a href="/features" aria-current={current('/features')}>{t('nav.features')}</a>
             <a href="/garden" aria-current={current('/garden')}>{t('nav.garden')}</a>
             {user && <a href="/onboarding?path=help" aria-current={path === '/onboarding' && new URLSearchParams(window.location.search).get('path') === 'help' ? 'page' : undefined}>
               {t('nav.profile')}
@@ -104,6 +105,7 @@ function Footer({ path }) {
         <nav aria-label={t('nav.footer')}>
           <a href="/#projects">{t('nav.explore')}</a>
           <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>{t('nav.about')}</a>
+          <a href="/features" aria-current={path === '/features' ? 'page' : undefined}>{t('nav.features')}</a>
           <a href="/garden">{t('nav.garden')}</a>
           <a href="/workspace">{t('nav.post')}</a>
         </nav>
@@ -118,7 +120,7 @@ function NotFound() {
 }
 
 function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const path = window.location.pathname.replace(/\/$/, '') || '/';
   const projectPath = /^\/projects\/([a-z0-9-]+)$/.exec(path);
   const profilePath = /^\/profiles\/([a-z0-9-]+)$/.exec(path);
@@ -134,6 +136,11 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   let page;
   if (path === '/') page = <HomePage user={user} sessionReady={sessionReady} />;
   else if (path === '/about') page = <AboutPage />;
+  else if (path === '/features') page = (
+    <Suspense fallback={<p className="loading container" role="status">{t('site.loading')}</p>}>
+      <FeaturesPage language={i18n.resolvedLanguage} />
+    </Suspense>
+  );
   else if (path === '/design-system') page = (
     <Suspense fallback={<p className="loading container" role="status">{t('site.loadingLibrary')}</p>}>
       <DesignSystem />
@@ -169,6 +176,7 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
 const ClerkApp = lazy(() => import('./clerk.jsx'));
 const DesignSystem = lazy(() => import('./design-system.jsx'));
 const DemoExperience = lazy(() => import('./demo/DemoExperience.jsx'));
+const FeaturesPage = lazy(() => import('./features.jsx'));
 
 function LiveRoot() {
   const { t } = useTranslation();

@@ -5,6 +5,7 @@ import { Button, Checkbox, Field } from '../components/controls.jsx';
 import { filterListings, initialListingFilters } from '../components/listings.jsx';
 import Garden from '../garden.jsx';
 import { ApiContext } from '../http.js';
+import en from '../locales/en.json';
 import { useLoad } from '../ui.jsx';
 import {
   actionLabels, dateOffset, demoDate, demoHref, demoMember, featuredProjectId, loadDemoState, makeSeed, places,
@@ -297,8 +298,9 @@ function About() {
     <section className="demo-wrap demo-inner-page demo-about">
       <div>
         <h1>Why Public Horses</h1>
-        <p>Public Horses is a yogic volunteer platform. Where service is a practice.</p>
-        <p>A village pooled its resources to care for a horse that anyone could use. The story gives us a model for lifelong service.</p>
+        <p>{en['about.mission']}</p>
+        <p>{en['about.lead']}</p>
+        <p>{en['about.definition']} {en['about.story']}</p>
         <p>Find a specific way to help or post a need. After you serve, the private garden gives you a place to reflect on what you notice over time.</p>
         <Button href={boardAnchor}>Find an opportunity</Button>
       </div>
