@@ -132,8 +132,8 @@ export function HomePage() {
         <h2 id="idea-volunteers">{t('idea.volunteers')}</h2>
         <IdeaSteps steps={volunteerSteps} />
         <div className="service-board-actions">
-          <Button href="/serve">{t('idea.volunteersCta')}</Button>
-          <Button variant="outline" href="/serve?guide=1">{t('guide.prompt')}</Button>
+          <Button variant="outline" href="/serve">{t('idea.volunteersCta')}</Button>
+          <Button variant="plain" href="/serve?guide=1">{t('guide.prompt')}</Button>
         </div>
       </section>
       <section className="idea-section container" aria-labelledby="idea-organizers">
@@ -142,7 +142,7 @@ export function HomePage() {
         <p className="idea-lede">{t('idea.organizersLine')}</p>
         <IdeaSteps steps={organizerSteps} />
         <div className="service-board-actions">
-          <Button href="/workspace">{t('home.post')}</Button>
+          <Button variant="outline" href="/workspace">{t('home.post')}</Button>
         </div>
       </section>
     </>
@@ -238,8 +238,9 @@ export function DirectoryPage({ user, sessionReady, mode = 'serve' }) {
             <Button href="/serve" variant="plain">{t('catalog.all')}</Button>
           </div>
         </div>}
-        {!phone && guideButton}
+        {!phone && (!load.data || needsPreferences) && guideButton}
         {load.data && !needsPreferences && <div className="catalog-toolbar">
+          {!phone && guideButton}
           <nav className="catalog-view" aria-label={t('catalog.view')}>
             {directoryViews.filter(({ id }) => id !== 'swipe').map(({ id, Icon }) => (
               <Button key={id} variant="plain" href={id === 'map' ? '/map' : '/serve'} aria-current={view === id ? 'page' : undefined}>

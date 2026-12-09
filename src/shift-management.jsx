@@ -37,8 +37,8 @@ function ShiftReportForm({ project, path, roster, saved }) {
   }
 
   function download() {
-    downloadShiftText(project.slug, 'impact-report', [
-      'Public Horses | Shift impact report',
+    downloadShiftText(project.slug, 'service-report', [
+      'Public Horses | What got done',
       project.title,
       project.profile.name,
       project.location,
@@ -51,7 +51,7 @@ function ShiftReportForm({ project, path, roster, saved }) {
   }
 
   return <div className="shift-report">
-    <h4>Attendance and impact</h4>
+    <h4>Attendance and what got done</h4>
     <form className="stack-form" onSubmit={save}>
       {attendees.length ? <fieldset className="shift-attendance" disabled={pending}>
         <legend>Time served</legend>
@@ -68,15 +68,15 @@ function ShiftReportForm({ project, path, roster, saved }) {
         defaultChecked={saved?.visible ?? false} disabled={pending} />}
       <ErrorNotice error={error} />
       {feedback && <Notice>{feedback}</Notice>}
-      <div className="form-actions"><Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save impact report'}</Button></div>
+      <div className="form-actions"><Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save what got done'}</Button></div>
     </form>
-    {report && <section className="shift-report-result" aria-label="Saved impact report">
+    {report && <section className="shift-report-result" aria-label="Saved report">
       <dl className="project-facts">
         <div><dt>Attended</dt><dd>{report.volunteerCount}</dd></div>
         <div><dt>Verified time</dt><dd>{serviceTime(report.verifiedMinutes)}</dd></div>
       </dl>
       <div className="form-actions">
-        <Button variant="outline" onClick={download}>Download impact report</Button>
+        <Button variant="outline" onClick={download}>Download report</Button>
         {report.visible && <Button variant="plain" href={`/profiles/${encodeURIComponent(project.profile.slug)}#organization-garden`}>
           View organization garden
         </Button>}
@@ -153,7 +153,7 @@ function ShiftManagement({ project }) {
 export function ManageShift({ project }) {
   const [open, setOpen] = useState(false);
   return <details className="project-offers" onToggle={(event) => setOpen(event.currentTarget.open)}>
-    <summary>Shift roster and impact <span className="field-hint">· {project.offerCount} {project.offerCount === 1 ? 'request' : 'requests'}</span></summary>
+    <summary>Shift roster and what got done <span className="field-hint">· {project.offerCount} {project.offerCount === 1 ? 'request' : 'requests'}</span></summary>
     {open && <ShiftManagement project={project} />}
   </details>;
 }

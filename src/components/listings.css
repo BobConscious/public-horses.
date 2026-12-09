@@ -87,7 +87,9 @@
 .catalog-filter-fields[hidden] { display: none; }
 .catalog-filter-fields .catalog-fit-filters { display: grid; gap: var(--space-4); }
 
-.project-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 282px), 1fr)); gap: var(--space-4); }
+.project-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr)); align-items: start; gap: var(--space-4); }
+.project-cards .project-card :is(h2, h3) { font-size: clamp(22px, 1.7vw, 26px); }
+.project-cards .project-facts { margin-top: 0; }
 .project-card {
   position: relative;
   isolation: isolate;

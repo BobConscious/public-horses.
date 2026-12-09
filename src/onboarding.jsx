@@ -211,7 +211,7 @@ function PrepareListing({ profile }) {
         <h2>{profile.name}</h2>
         <p>{profile.kind === 'organization' ? 'Organization profile' : 'Individual organizer profile'} selected</p>
         {profile.location && <p>{profile.location}</p>}
-        <p>A separate reviewer checks your opportunity and its profile. Approval makes the reviewed versions public.</p>
+        <p>A separate reviewer checks your ask and its profile. Approval makes the reviewed versions public.</p>
       </div>
       <div className="setup-destinations">
         <section>
@@ -259,7 +259,7 @@ function OrganizerGuide({ query }) {
   }
 
   return (
-    <Guide title="Who will post the opportunity?" steps={organizerSteps}>
+    <Guide title="Who will post the ask?" steps={organizerSteps}>
       <p className="setup-intro">{profiles.length ? 'Use one of your profiles or create another. Your account can help and organize.'
         : 'Choose an organization or post as an individual. Both use the same account.'}</p>
       {profiles.length > 0 && (

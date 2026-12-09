@@ -202,7 +202,7 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true, co
 export function OpportunityHelpLink({ project, fromShortlist = false }) {
   const { t } = useTranslation();
   return (
-    <Button className="project-card-open" href={`/projects/${encodeURIComponent(project.slug)}${fromShortlist ? '?from=shortlist' : ''}`}>
+    <Button variant="outline" className="project-card-open" href={`/projects/${encodeURIComponent(project.slug)}${fromShortlist ? '?from=shortlist' : ''}`}>
       {t('card.help')} <ArrowRight size={17} aria-hidden="true" />
     </Button>
   );

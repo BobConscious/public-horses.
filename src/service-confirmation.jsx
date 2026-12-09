@@ -58,7 +58,7 @@ export function ServiceConfirmation({ seed, onUpdate }) {
     <details className="service-confirmation">
       <summary>Ask organizer to confirm</summary>
       <form className="stack-form" onSubmit={send}>
-        <p>The organizer sees your account name, how you helped, and the note below. They can send you private feedback on this opportunity.</p>
+        <p>The organizer sees your account name, how you helped, and the note below. They can send you private feedback on this ask.</p>
         <p>If they confirm your service, they can share photos with you in your garden.</p>
         <p>Your garden stays private.</p>
         <Field label="Note for the organizer" name="note" as="textarea" required rows={3} maxLength={300} disabled={pending}

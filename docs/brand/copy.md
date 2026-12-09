@@ -7,9 +7,9 @@
 - About line: Where service is a practice
 - Belief: Give the world you want to experience.
 - Belief, supporting line: Every time you do, you plant a seed, inside you and out, and watch that kindness flower.
-- Name (homepage opener): A public horse works for the benefit of all beings. Like a horse that pulls for the whole village, a public horse carries what needs carrying. Public Horses is a community of people pumped about that idea.
-- Volunteers: Cultivate your kindness garden. Button: See opportunities →
-- Organizers: Post your opportunities to the global community. It's easy, and impact tracking is baked in.
+- Name (homepage opener): A public horse works for the good of everyone. Like a horse that pulls for the whole village, a public horse carries what needs carrying. Public Horses is a community of people pumped about that idea.
+- Volunteers: Cultivate your kindness garden. Button: See ways to serve →
+- Organizers: Post your asks to the whole community. It's easy, and we keep track of what got done.
 
 ## Home hero
 - Eyebrow: Mobilizing compassion
