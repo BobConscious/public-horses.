@@ -6,7 +6,7 @@ import { opportunityMode } from '../../shared/volunteering.js';
 import { dateLabel, fieldName, kindName, listingTypeName } from '../ui.jsx';
 import { Button } from './controls.jsx';
 import { ShareShift, ShiftFacts, ShiftStatus } from './shift-details.jsx';
-import { SavedIcon } from './cut-paper.jsx';
+import { SavedIcon, Spark } from './cut-paper.jsx';
 import { SeedIcon } from './seed-icon.jsx';
 import './listings.css';
 
@@ -170,6 +170,7 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
   const [position, setPosition] = useState(0);
   const [drag, setDrag] = useState(0);
   const [feedback, setFeedback] = useState(null);
+  const [sparkAt, setSparkAt] = useState(0);
   const active = position < projects.length ? position : 0;
   const activeProject = projects[active];
   const sequence = projects.map(({ id }) => id).join(',');
@@ -194,8 +195,16 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
     if (card) track.scrollTop = card.offsetTop;
   }
 
+  useEffect(() => {
+    if (!sparkAt) return undefined;
+    const done = setTimeout(() => setSparkAt(0), 900);
+    return () => clearTimeout(done);
+  }, [sparkAt]);
+
   function decide(saved) {
     setFeedback({ saved, title: activeProject.title });
+    // Saving is a real member action, so the spark plays once.
+    if (saved) setSparkAt(Date.now());
     if (active + 1 === remaining) setPosition(0);
     if (saved) onSave(activeProject);
     else onPass(activeProject.id);
@@ -237,6 +246,7 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
 
   return (
     <div className="swipe-deck">
+      {sparkAt > 0 && <Spark play={sparkAt} className="swipe-spark" />}
       {activeProject && <div className="swipe-navigation">
         <Button variant="outline" aria-label={t('swipe.passNamed', { title: activeProject.title })} onClick={() => decide(false)}>
           <ArrowLeft size={17} aria-hidden="true" /> {t('swipe.pass')}

@@ -152,6 +152,8 @@
 .swipe-navigation .button[aria-disabled='true'] { opacity: .55; cursor: default; }
 .swipe-position, .swipe-hint, .swipe-feedback { color: var(--muted); font-size: var(--text-caption); text-align: center; }
 .swipe-position { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.swipe-deck { position: relative; }
+.swipe-spark { position: absolute; z-index: 3; top: 50%; left: 50%; width: 96px; height: 96px; translate: -50% -50%; pointer-events: none; }
 .swipe-cue { min-height: var(--space-6); margin-bottom: var(--space-2); }
 .swipe-hint { display: none; }
 .swipe-hint[data-ready='true'], .swipe-feedback { color: var(--forest); font-weight: 650; }
