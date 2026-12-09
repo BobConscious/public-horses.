@@ -364,5 +364,9 @@
   "setup.organizerProfile": "Ваш профиль организатора",
   "setup.firstListing": "Ваше первое объявление",
   "swipe.completeHintPhone": "Открой Сохранённые, чтобы увидеть сохранённое, или попробуй Карту.",
-  "swipe.review": "Снова посмотреть пропущенное"
+  "swipe.review": "Снова посмотреть пропущенное",
+  "dock.label": "Навигация приложения",
+  "dock.serve": "Служить",
+  "dock.garden": "Сад",
+  "dock.more": "Ещё"
 }

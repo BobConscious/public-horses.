@@ -33,7 +33,6 @@ p { line-height: var(--leading-ui); }
 .wordmark { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font: 500 25px/1 var(--font-display); letter-spacing: -.01em; }
 .wordmark-mark { flex: 0 0 auto; }
 .wordmark-lockup { display: block; height: 32px; width: auto; min-width: 140px; }
-.wordmark-horse { display: none; height: 28px; width: auto; }
 .site-navigation { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 12px; }
 .nav-pages, .nav-actions, .header-account { display: flex; gap: 24px; align-items: center; white-space: nowrap; }
 .nav-pages { flex-wrap: wrap; row-gap: 8px; }
@@ -261,15 +260,23 @@ p { line-height: var(--leading-ui); }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-/* Phones: the header stays on screen and shrinks to the horse, Saved, and menu once you scroll. */
+/* Phones: a thumb dock replaces the top bar. More opens the menu as a sheet above it. */
+.dock, .dock-scrim { display: none; }
 @media (max-width: 770px) {
-  .site-header { position: sticky; top: 0; z-index: 20; }
-  .site-header[data-compact] .header-inner { min-height: var(--header-compact); }
-  .site-header[data-compact] .wordmark-lockup { display: none; }
-  .site-header[data-compact] .wordmark-horse { display: block; }
-  .site-header[data-compact] .header-account .button,
-  .site-header[data-compact] .mobile-menu { min-height: 44px; height: 44px; }
-  .site-navigation[data-expanded='true'] { max-height: calc(100dvh - var(--header-compact)); overflow-y: auto; }
-  .catalog-toolbar { top: var(--header-compact); }
-  .catalog-section { scroll-margin-top: var(--header-compact); }
+  body { padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom)); }
+  .header-inner { min-height: var(--dock-height); }
+  .catalog-toolbar { display: none; }
+  .dock { position: fixed; z-index: 30; inset: auto 0 0; display: flex; padding: 0 var(--space-1) env(safe-area-inset-bottom); background: var(--ph-card); border-top: 1.5px solid var(--ph-ink); }
+  .dock-item { flex: 1; min-width: 0; height: var(--dock-height); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); padding: 0; border: 0; background: none; color: var(--muted); font: 500 12px/1 var(--font-body); text-decoration: none; cursor: pointer; }
+  .dock-item[aria-current='page'] { color: var(--ph-ink); font-weight: 700; }
+  .dock-item[aria-current='page'] .dock-label { text-decoration: underline 3px var(--ph-ultramarine); text-underline-offset: 6px; }
+  .dock-item:focus-visible { outline: 2px solid var(--ph-ultramarine); outline-offset: -4px; }
+  .dock-icon { position: relative; height: 26px; display: grid; place-items: center; }
+  .dock-icon .cut-shape { height: 22px; width: auto; }
+  .dock-icon--leaf .cut-shape { transform: rotate(20deg); }
+  .dock-icon .header-saved-count { top: -4px; right: -14px; }
+  .dock-scrim { display: block; position: fixed; z-index: 24; inset: 0; border: 0; padding: 0; background: rgb(27 31 58 / .35); }
+  .site-navigation[data-expanded='true'] { position: fixed; z-index: 25; inset: auto 0 calc(var(--dock-height) + env(safe-area-inset-bottom)); top: auto; max-height: 70dvh; overflow-y: auto; border-top: 1.5px solid var(--ph-ink); border-bottom: 0; }
+  .nav-account { justify-self: start; padding: var(--space-1) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 }
+

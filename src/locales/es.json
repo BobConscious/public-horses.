@@ -364,5 +364,9 @@
   "setup.organizerProfile": "Tu perfil de organizador",
   "setup.firstListing": "Tu primer anuncio",
   "swipe.completeHintPhone": "Abre Guardadas para ver lo que guardaste, o prueba el Mapa.",
-  "swipe.review": "Ver de nuevo lo que pasaste"
+  "swipe.review": "Ver de nuevo lo que pasaste",
+  "dock.label": "Navegación de la app",
+  "dock.serve": "Servir",
+  "dock.garden": "Jardín",
+  "dock.more": "Más"
 }

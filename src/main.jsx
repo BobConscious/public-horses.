@@ -10,6 +10,9 @@ import { Button } from './components/controls.jsx';
 import { LanguageSwitcher } from './components/language-switcher.jsx';
 import { ProfilePage } from './profiles.jsx';
 import { SavedButton } from './shortlist.jsx';
+import { usePhone, viewChanged, viewRequest } from './use-phone.js';
+import { CutShape } from './components/cut-paper.jsx';
+import { palette } from './components/cut-shapes.js';
 import { ConcernDesk } from './service-feedback.jsx';
 import { Onboarding } from './onboarding.jsx';
 import { Review, Workspace } from './workspace.jsx';
@@ -24,26 +27,8 @@ function Wordmark() {
   return (
     <a href="/" className="wordmark">
       <img className="wordmark-lockup" src="/brand/lockup-ink.svg" height="32" alt="Public Horses" />
-      <img className="wordmark-horse" src="/brand/horse-ink.svg" height="28" alt="Public Horses" />
     </a>
   );
-}
-
-// True once the page has scrolled past `offset`. Phones use it to shrink the sticky header.
-function useScrolledPast(offset) {
-  const [past, setPast] = useState(false);
-  useEffect(() => {
-    let frame = 0;
-    function check() {
-      frame = 0;
-      setPast(window.scrollY > offset);
-    }
-    function schedule() { if (!frame) frame = requestAnimationFrame(check); }
-    check();
-    window.addEventListener('scroll', schedule, { passive: true });
-    return () => { window.removeEventListener('scroll', schedule); cancelAnimationFrame(frame); };
-  }, [offset]);
-  return past;
 }
 
 async function signOutLocal(user) {
@@ -57,7 +42,7 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
   const [expanded, setExpanded] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState(null);
-  const compact = useScrolledPast(24);
+  const phone = usePhone();
 
   async function signOut() {
     if (signingOut) return;
@@ -76,22 +61,25 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
   }
 
   return (
-    <header className="site-header" data-compact={compact || undefined}>
+    <header className="site-header">
       <a href="#main" className="skip-link">{t('nav.skip')}</a>
       <div className="header-inner container">
         <Wordmark />
         <nav className="site-navigation" id="site-navigation" data-expanded={expanded} aria-label={t('nav.main')}>
           <div className="nav-pages">
-            <a href="/#projects" aria-current={current('/')}>{t('nav.projects')}</a>
+            {!phone && <a href="/#projects" aria-current={current('/')}>{t('nav.projects')}</a>}
             {user && <a href="/volunteer" aria-current={current('/volunteer')}>{t('nav.matches')}</a>}
             <a href="/about" aria-current={current('/about')}>{t('nav.about')}</a>
             <a href="/features" aria-current={current('/features')}>{t('nav.features')}</a>
-            <a href="/garden" aria-current={current('/garden')}>{t('nav.garden')}</a>
+            {!phone && <a href="/garden" aria-current={current('/garden')}>{t('nav.garden')}</a>}
             {user && <a href="/onboarding?path=help" aria-current={path === '/onboarding' && new URLSearchParams(window.location.search).get('path') === 'help' ? 'page' : undefined}>
               {t('nav.profile')}
             </a>}
             {user && <a href="/workspace" aria-current={current('/workspace')}>{t('nav.workspace')}</a>}
             {user?.reviewer && <a href="/review" aria-current={current('/review')}>{t('nav.review')}</a>}
+            {phone && (signedIn
+              ? <button type="button" className="nav-account" disabled={signingOut} onClick={signOut}>{t('auth.signOut')}</button>
+              : <a href="/sign-in" aria-current={current('/sign-in')}>{t('auth.signIn')}</a>)}
           </div>
           <div className="nav-actions">
             <Button href="/?give=1#projects" variant="outline">{t('nav.donate')}</Button>
@@ -99,7 +87,7 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
           </div>
           <LanguageSwitcher className="site-language--menu" />
         </nav>
-        <div className="header-account">
+        {!phone && <div className="header-account">
           <button type="button" className="mobile-menu" aria-controls="site-navigation" aria-expanded={expanded}
             aria-label={t(expanded ? 'nav.menuClose' : 'nav.menuOpen')} onClick={() => setExpanded(!expanded)}>
             {expanded ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
@@ -110,11 +98,72 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
             <LogIn className="account-icon" size={19} aria-hidden="true" /><span className="account-label">{t('auth.signIn')}</span>
           </Button>}
           <SavedButton />
-        </div>
+        </div>}
       </div>
       {error && <div className="container"><ErrorNotice error={error} /></div>}
+      {phone && <Dock path={path} more={expanded} onMore={setExpanded} />}
     </header>
   );
+}
+
+function readView() {
+  return new URLSearchParams(window.location.search).get('view') === 'map' ? 'map' : 'swipe';
+}
+
+// Phones: the main places sit under the thumb, like an app's tab bar.
+function Dock({ path, more, onMore }) {
+  const { t } = useTranslation();
+  const [view, setView] = useState(readView);
+  const home = path === '/';
+
+  useEffect(() => {
+    const onChange = (event) => setView(event.detail === 'map' ? 'map' : 'swipe');
+    window.addEventListener(viewChanged, onChange);
+    return () => window.removeEventListener(viewChanged, onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!more) return undefined;
+    const onKey = (event) => { if (event.key === 'Escape') onMore(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [more, onMore]);
+
+  function openView(nextView) {
+    return (event) => {
+      onMore(false);
+      if (!home) return;
+      event.preventDefault();
+      window.dispatchEvent(new CustomEvent(viewRequest, { detail: nextView }));
+    };
+  }
+
+  const serveActive = home && view !== 'map' && !more;
+  const mapActive = home && view === 'map' && !more;
+  const gardenActive = path.startsWith('/garden') && !more;
+  return <>
+    {more && <button type="button" className="dock-scrim" aria-label={t('nav.menuClose')} onClick={() => onMore(false)} />}
+    <nav className="dock" aria-label={t('dock.label')}>
+      <a className="dock-item" href="/#projects" aria-current={serveActive ? 'page' : undefined} onClick={openView('swipe')}>
+        <span className="dock-icon"><CutShape name="horse" color={palette.ink} /></span>
+        <span className="dock-label">{t('dock.serve')}</span>
+      </a>
+      <a className="dock-item" href="/?view=map#projects" aria-current={mapActive ? 'page' : undefined} onClick={openView('map')}>
+        <span className="dock-icon"><CutShape name="sun" color={palette.ochre} /></span>
+        <span className="dock-label">{t('catalog.map')}</span>
+      </a>
+      <a className="dock-item" href="/garden" aria-current={gardenActive ? 'page' : undefined}>
+        <span className="dock-icon dock-icon--leaf"><CutShape name="leaf" color={palette.olive} /></span>
+        <span className="dock-label">{t('dock.garden')}</span>
+      </a>
+      <SavedButton dock />
+      <button type="button" className="dock-item" aria-controls="site-navigation" aria-expanded={more}
+        aria-current={more ? 'page' : undefined} onClick={() => onMore(!more)}>
+        <span className="dock-icon">{more ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}</span>
+        <span className="dock-label">{t('dock.more')}</span>
+      </button>
+    </nav>
+  </>;
 }
 
 function Footer({ path }) {

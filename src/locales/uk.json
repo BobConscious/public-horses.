@@ -364,5 +364,9 @@
   "setup.organizerProfile": "Ваш профіль організатора",
   "setup.firstListing": "Ваше перше оголошення",
   "swipe.completeHintPhone": "Відкрий Збережене, щоб побачити збережене, або спробуй Мапу.",
-  "swipe.review": "Знову переглянути пропущене"
+  "swipe.review": "Знову переглянути пропущене",
+  "dock.label": "Навігація застосунку",
+  "dock.serve": "Служити",
+  "dock.garden": "Сад",
+  "dock.more": "Більше"
 }
