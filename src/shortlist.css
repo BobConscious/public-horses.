@@ -23,7 +23,7 @@
   border-bottom: 1px solid var(--line);
   background: var(--cream);
 }
-.shortlist-header h2 { font-size: clamp(30px, 6vw, 40px); letter-spacing: -.04em; }
+.shortlist-header h2 { font-size: clamp(30px, 6vw, 40px); letter-spacing: -.01em; }
 .shortlist-header h2:focus { outline: none; }
 .shortlist-header p { margin-top: var(--space-1); color: var(--muted); font-size: var(--text-control); }
 .shortlist-items { display: grid; gap: var(--space-3); padding: clamp(var(--space-4), 4vw, var(--space-6)); }

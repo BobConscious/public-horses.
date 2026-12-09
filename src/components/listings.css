@@ -84,7 +84,7 @@
 .project-card-seed strong { display: flex; align-items: center; gap: var(--space-1); color: var(--forest); font-size: var(--text-control); }
 .project-card-seed svg { flex: 0 0 auto; }
 .project-card-type { max-width: 52%; text-align: end; color: var(--forest); font-weight: 650; }
-.project-card :is(h2, h3) { font-size: clamp(25px, 2.35vw, 33px); letter-spacing: -.036em; }
+.project-card :is(h2, h3) { font-size: clamp(25px, 2.35vw, 33px); letter-spacing: -.01em; }
 .project-card-link {
   text-decoration: underline;
   text-decoration-color: var(--control-border);
@@ -174,7 +174,7 @@
   gap: var(--space-2) var(--space-4);
 }
 .featured-opportunities-header { margin-bottom: var(--space-4); }
-.featured-opportunities-header h2 { font-size: clamp(27px, 3.1vw, 42px); letter-spacing: -.045em; }
+.featured-opportunities-header h2 { font-size: clamp(27px, 3.1vw, 42px); letter-spacing: -.01em; }
 .featured-opportunities-actions .back-link { align-self: center; }
 .featured-opportunities-arrows { display: flex; gap: var(--space-2); }
 .featured-opportunities-arrows .button { padding-inline: 12px; }

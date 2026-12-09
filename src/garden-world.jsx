@@ -53,9 +53,6 @@ export default function GardenWorld({ canvasRef, plants, selectedSeed, watering,
     }
     const terrain = document.createElement('canvas');
     paintTerrain(terrain);
-    const meadow = new Image();
-    meadow.onload = () => paintTerrain(terrain, meadow);
-    meadow.src = '/art/garden/watercolor-meadow.webp';
     const compact = window.matchMedia('(max-width: 650px)');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const person = player.current;
@@ -132,7 +129,6 @@ export default function GardenWorld({ canvasRef, plants, selectedSeed, watering,
     window.addEventListener('blur', stopInput);
     return () => {
       cancelAnimationFrame(frame);
-      meadow.onload = null;
       window.removeEventListener('blur', stopInput);
       keys.current.clear();
     };

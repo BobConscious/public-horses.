@@ -5,7 +5,7 @@
   border-block-start: 1px solid var(--line);
   scroll-margin-block-start: var(--space-3);
 }
-.organization-garden h2 { font-size: clamp(29px, 3.5vw, 42px); letter-spacing: -.035em; margin-bottom: var(--space-2); }
+.organization-garden h2 { font-size: clamp(29px, 3.5vw, 42px); letter-spacing: -.01em; margin-bottom: var(--space-2); }
 .organization-garden > .button { margin-block-start: var(--space-4); }
 .organization-garden-caption, .organization-plot-meta { color: var(--muted); font-size: var(--text-control); }
 .organization-garden-plots, .organization-garden-records { list-style: none; margin: var(--space-4) 0 0; padding: 0; }
@@ -18,7 +18,7 @@
   display: block;
   position: relative;
   isolation: isolate;
-  background: linear-gradient(125deg, #faf4d185, #eeebc953 85%), url('/art/garden/watercolor-meadow.webp') center / cover, #b2bd8d;
+  background: var(--ph-sand);
 }
 .organization-plot-art::before {
   content: "";
@@ -26,12 +26,11 @@
   z-index: -1;
   inset: 19% 7% 12%;
   border-radius: 44% 48% 43% 38% / 29% 43% 29% 37%;
-  background: radial-gradient(ellipse at 57% 39%, #fff0c9c4, #e4c392ba 62%, #aa865977 90%);
-  box-shadow: 0 8px 14px #4d533657, inset 0 0 2px 1px #9a80555e;
+  background: var(--ph-paper);
 }
 .organization-plot-art canvas { display: block; width: 100%; height: auto; }
 .organization-plot-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-4); }
-.organization-plot-summary strong { display: block; font: 400 1.29rem/1.16 var(--font-display); overflow-wrap: anywhere; }
+.organization-plot-summary strong { display: block; font: 500 1.29rem/1.16 var(--font-display); overflow-wrap: anywhere; }
 .organization-plot-summary svg { flex: 0 0 auto; color: var(--forest); }
 .organization-plot[open] .organization-plot-summary svg { transform: rotate(180deg); }
 .organization-plot-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-block-start: var(--space-2); }

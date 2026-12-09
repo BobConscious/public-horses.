@@ -18,7 +18,7 @@
 .project-map__bar h2 {
   margin: 0;
   font-size: clamp(1.5rem, 2.6vw, 2.125rem);
-  letter-spacing: -0.035em;
+  letter-spacing: -.01em;
 }
 
 .project-map p { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-control); }
@@ -31,7 +31,7 @@
   height: clamp(290px, 49vh, 470px);
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
-  background: #eef0e5;
+  background: #F3EDE2;
   color: var(--ink);
   font-family: var(--font-body);
 }
@@ -72,7 +72,7 @@
   font-size: var(--text-control);
   font-weight: 750;
   cursor: pointer;
-  box-shadow: 0 1px 3px #21392d55;
+  box-shadow: none;
 }
 
 .project-map__pin-button:hover { background: var(--forest-dark); }

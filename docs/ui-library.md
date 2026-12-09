@@ -40,3 +40,7 @@ Import controls from [controls.jsx](../src/components/controls.jsx), listings fr
 ## Verification
 
 Run `npm test` and `npm run build`. Check the changed component in `/design-system` and in a page that uses it. Check narrow and wide layouts, keyboard focus, and any empty or error states.
+
+## Cut paper
+
+Use `CutScene`, `CutShape`, `Spark`, and `CutLoader` from [cut-paper.jsx](../src/components/cut-paper.jsx). Shapes come from [cut-shapes.js](../src/components/cut-shapes.js), which mirrors [docs/brand/shapes](brand/shapes/). `LoadState` shows the cut-paper loader after 400 ms. Animate `Spark` only after a real member action.
