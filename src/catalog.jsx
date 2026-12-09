@@ -238,8 +238,9 @@ export function DirectoryPage({ user, sessionReady, mode = 'serve' }) {
             <Button href="/serve" variant="plain">{t('catalog.all')}</Button>
           </div>
         </div>}
-        {!phone && guideButton}
+        {!phone && (!load.data || needsPreferences) && guideButton}
         {load.data && !needsPreferences && <div className="catalog-toolbar">
+          {!phone && guideButton}
           <nav className="catalog-view" aria-label={t('catalog.view')}>
             {directoryViews.filter(({ id }) => id !== 'swipe').map(({ id, Icon }) => (
               <Button key={id} variant="plain" href={id === 'map' ? '/map' : '/serve'} aria-current={view === id ? 'page' : undefined}>
