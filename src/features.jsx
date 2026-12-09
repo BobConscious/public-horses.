@@ -6,7 +6,7 @@ import './features.css';
 const copy = import.meta.glob('./feature-copy/*.json', { eager: true, import: 'default' });
 
 const groups = [
-  { id: 'find', href: '/#projects' },
+  { id: 'find', href: '/serve' },
   { id: 'take-part', href: '/onboarding?path=help' },
   { id: 'organize', href: '/workspace' },
   { id: 'results' },
@@ -34,7 +34,7 @@ export default function FeaturesPage({ language, pilot = false }) {
           <h1>{text.title}</h1>
           <p>{text.intro}</p>
           <div className="features-actions">
-            <Button href="/#projects">{text.browse} <ArrowRight size={17} aria-hidden="true" /></Button>
+            <Button href="/serve">{text.browse} <ArrowRight size={17} aria-hidden="true" /></Button>
             <Button href="/experience" variant="outline">{text.demo}</Button>
           </div>
         </div>

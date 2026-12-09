@@ -13,8 +13,8 @@ The full designed guidelines are in [the guidelines PDF](brand/Public-Horses-Bra
 | Descriptor | The yogic volunteer platform |
 | About line | Where service is a practice |
 | Purpose | Create a culture of compassion. |
-| Belief | Give the world you want to live in. |
-| Belief, supporting line | Serve with a sincere heart and a clear view, and you'll watch that world take root, around you and in you. |
+| Belief | Give the world you want to experience. |
+| Belief, supporting line | Every time you do, you plant a seed, inside you and out, and watch that kindness flower. |
 | Vision | Needs met before they have to be asked. People make service a lifelong practice. |
 
 The tagline leads. The descriptor explains the platform. The About line appears on the About page.

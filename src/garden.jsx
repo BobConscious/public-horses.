@@ -552,7 +552,7 @@ function MemberGarden({ boardHref, photosEnabled }) {
   );
 }
 
-export default function Garden({ user, boardHref = '/#projects', photosEnabled = true }) {
+export default function Garden({ user, boardHref = '/serve', photosEnabled = true }) {
   const { t } = useTranslation();
   return (
     <main className="garden-page" data-member={Boolean(user)} id="main" tabIndex={-1}>

@@ -13,7 +13,7 @@ import './onboarding.css';
 
 const helpPath = '/onboarding?path=help';
 const organizePath = '/onboarding?path=organize';
-const boardPath = '/#projects';
+const boardPath = '/serve';
 const helpSteps = ['setup.preferences', 'setup.record'];
 const organizerSteps = ['setup.organizerProfile', 'setup.firstListing'];
 
@@ -184,7 +184,7 @@ function VolunteerGuide({ user, step }) {
           <h2>Projects</h2>
           <p>Explore by list, swipe, or map. Save a listing to your shortlist or use the organizer’s response link.</p>
           <div className="form-actions">
-            {profile && <Button href="/?for=me#projects">Browse with my preferences</Button>}
+            {profile && <Button href="/serve?for=me">Browse with my preferences</Button>}
             <Button href={boardPath} variant={profile ? 'plain' : 'primary'}>Browse all projects</Button>
           </div>
         </section>

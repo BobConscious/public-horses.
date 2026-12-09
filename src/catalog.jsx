@@ -1,4 +1,5 @@
-import { CutScene } from './components/cut-paper.jsx';
+import { CutScene, CutShape } from './components/cut-paper.jsx';
+import { palette } from './components/cut-shapes.js';
 import { useTranslation } from 'react-i18next';
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpDown, ArrowUpRight, CircleCheck, List, MapPin } from 'lucide-react';
@@ -8,12 +9,12 @@ import { useApi } from './http.js';
 import { formError } from './i18n.js';
 import { signInLink } from './auth.jsx';
 import { Button, Field, Notice } from './components/controls.jsx';
-import { FeaturedOpportunities, filterListings, initialListingFilters, ListingFilters, ProjectCards, ProjectOrganizer, ShortlistToggle, SwipeOpportunities } from './components/listings.jsx';
+import { filterListings, initialListingFilters, ListingFilters, ProjectCards, ProjectOrganizer, ShortlistToggle, SwipeOpportunities } from './components/listings.jsx';
 import { SeedIcon } from './components/seed-icon.jsx';
 import { ShareShift, ShiftFacts } from './components/shift-details.jsx';
 import { useOpportunityChoices } from './shortlist.jsx';
 import { HelpGuide } from './components/help-guide.jsx';
-import { usePhone, viewChanged, viewRequest } from './use-phone.js';
+import { usePhone } from './use-phone.js';
 import { ServiceConfirmation } from './service-confirmation.jsx';
 import { OpportunityFeedback } from './service-feedback.jsx';
 import { applyVolunteerPreferences } from '../shared/volunteer-preferences.js';
@@ -26,10 +27,6 @@ const directoryViews = [
   { id: 'swipe', Icon: ArrowUpDown },
   { id: 'map', Icon: MapPin },
 ];
-const swipeLimit = 5;
-// Phones get swipe and map. Wider screens get list and map.
-const phoneViews = ['swipe', 'map'];
-const wideViews = ['list', 'map'];
 class MapBoundary extends Component {
   state = { failed: false };
 
@@ -81,7 +78,79 @@ function PassStatus({ title, onUndo }) {
   );
 }
 
-export function HomePage({ user, sessionReady }) {
+// Home: what we believe first, then how it works for volunteers, then for organizers.
+const values = ['proactive', 'courageous', 'joyful', 'sincere'];
+const volunteerSteps = [['find', 'sun', palette.ochre], ['serve', 'horse', palette.ultramarine], ['cultivate', 'leaf', palette.olive]];
+const organizerSteps = [['ask', 'frond', palette.terracotta], ['review', 'leaf', palette.ultramarine], ['confirm', 'sun', palette.terracotta]];
+
+function IdeaSteps({ steps }) {
+  const { t } = useTranslation();
+  return (
+    <ol className="idea-steps">
+      {steps.map(([id, shape, color]) => (
+        <li key={id}>
+          <CutShape name={shape} color={color} className={'idea-step-shape idea-step-shape--' + shape} />
+          <div>
+            <h3>{t('idea.step.' + id)}</h3>
+            <p>{t('idea.step.' + id + 'Text')}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function HomePage() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <section className="garden-entrance" aria-labelledby="home-heading">
+        <CutScene name="home" className="garden-entrance-art" parallax />
+        <div className="garden-entrance-copy container">
+          <p className="garden-entrance-identity">{t('home.identity')}</p>
+          <h1 id="home-heading">{t('home.slogan')}</h1>
+          <p>{t('home.intro')}</p>
+          <div className="service-board-actions">
+            <Button href="/serve">{t('home.find')}</Button>
+            <Button variant="outline" href="/workspace">{t('home.post')}</Button>
+          </div>
+        </div>
+      </section>
+      <section className="idea-section idea-belief container" aria-labelledby="idea-belief">
+        <p className="idea-eyebrow">{t('idea.nameEyebrow')}</p>
+        <h2 id="idea-belief">{t('idea.purpose')}</h2>
+        <p className="idea-lede">{t('idea.nameLine')}</p>
+        <p className="idea-eyebrow">{t('idea.eyebrow')}</p>
+        <p className="idea-belief-line">{t('idea.belief')}</p>
+        <p className="idea-lede">{t('idea.beliefLine')}</p>
+        <ul className="idea-values">
+          {values.map((id) => <li key={id}><strong>{t('idea.value.' + id)}</strong> {t('idea.value.' + id + 'Text')}</li>)}
+        </ul>
+      </section>
+      <section className="idea-section container" aria-labelledby="idea-volunteers">
+        <p className="idea-eyebrow">{t('idea.volunteersEyebrow')}</p>
+        <h2 id="idea-volunteers">{t('idea.volunteers')}</h2>
+        <IdeaSteps steps={volunteerSteps} />
+        <div className="service-board-actions">
+          <Button href="/serve">{t('idea.volunteersCta')}</Button>
+          <Button variant="outline" href="/serve?guide=1">{t('guide.prompt')}</Button>
+        </div>
+      </section>
+      <section className="idea-section container" aria-labelledby="idea-organizers">
+        <p className="idea-eyebrow">{t('idea.organizersEyebrow')}</p>
+        <h2 id="idea-organizers">{t('idea.organizers')}</h2>
+        <p className="idea-lede">{t('idea.organizersLine')}</p>
+        <IdeaSteps steps={organizerSteps} />
+        <div className="service-board-actions">
+          <Button href="/workspace">{t('home.post')}</Button>
+        </div>
+      </section>
+    </>
+  );
+}
+
+// Serve (/serve) and Map (/map). On phones each is a full-screen experience above the dock.
+export function DirectoryPage({ user, sessionReady, mode = 'serve' }) {
   const { t } = useTranslation();
   const load = useLoad('/projects');
   const params = new URLSearchParams(window.location.search);
@@ -92,10 +161,8 @@ export function HomePage({ user, sessionReady }) {
     .filter(({ shift }) => shift).map(({ projectId, shift }) => [projectId, shift.status]) : []), [saved.data, user]);
   const [filters, setFilters] = useState(initialListingFilters);
   const phone = usePhone();
-  const allowedViews = phone ? phoneViews : wideViews;
-  const [requestedView, setView] = useState(() => new URLSearchParams(window.location.search).get('view'));
-  const view = allowedViews.includes(requestedView) ? requestedView : allowedViews[0];
-  const [guideOpen, setGuideOpen] = useState(false);
+  const view = mode === 'map' ? 'map' : phone ? 'swipe' : 'list';
+  const [guideOpen, setGuideOpen] = useState(() => params.get('guide') === '1');
   const [city, setCity] = useState(() => new URLSearchParams(window.location.search).get('city') ?? '');
   const directory = useRef(null);
   const shortlist = useOpportunityChoices();
@@ -117,48 +184,33 @@ export function HomePage({ user, sessionReady }) {
   const passedMatches = matches.filter(({ id }) => passedOrder.has(id)).map(({ id }) => id);
   const listProjects = [...matches].sort((a, b) => (passedOrder.get(a.id) ?? -1) - (passedOrder.get(b.id) ?? -1));
 
+  // Phones: hide the site header and footer so swiping or the map fills the screen.
   useEffect(() => {
-    if (window.location.hash === '#projects') directory.current?.scrollIntoView();
-  }, [load.data]);
+    if (!phone) return undefined;
+    document.body.classList.add('immersive');
+    return () => document.body.classList.remove('immersive');
+  }, [phone]);
 
-  function setDirectoryView(nextView, nextCity) {
-    setView(nextView);
+  function setDirectoryCity(nextCity) {
     setCity(nextCity);
     const url = new URL(window.location.href);
-    if (nextView === allowedViews[0]) url.searchParams.delete('view');
-    else url.searchParams.set('view', nextView);
     if (nextCity) url.searchParams.set('city', nextCity);
     else url.searchParams.delete('city');
-    url.hash = 'projects';
     window.history.replaceState(window.history.state, '', url);
-    window.dispatchEvent(new CustomEvent(viewChanged, { detail: nextView }));
-  }
-
-  function changeView(nextView) {
-    if (nextView !== view) setDirectoryView(nextView, selectedCity);
-    directory.current?.scrollIntoView();
-  }
-
-  // The phone dock asks for Swipe or Map.
-  const requestView = useRef(changeView);
-  requestView.current = changeView;
-  useEffect(() => {
-    const onRequest = (event) => requestView.current(event.detail);
-    window.addEventListener(viewRequest, onRequest);
-    return () => window.removeEventListener(viewRequest, onRequest);
-  }, []);
-
-  function browseAll() {
-    changeView(allowedViews[0]);
-    directory.current?.focus({ preventScroll: true });
   }
 
   function chooseSeed(field) {
     setGuideOpen(false);
     setFilters({ ...initialListingFilters, field });
-    setDirectoryView(allowedViews[0], '');
-    requestAnimationFrame(() => directory.current?.scrollIntoView());
+    setDirectoryCity('');
   }
+
+  const guideButton = load.data && !needsPreferences && !giving && (
+    <button type="button" className="help-guide-open" aria-haspopup="dialog" onClick={() => setGuideOpen(true)}>
+      <SeedIcon field="nourishment" size={20} /><SeedIcon field="happiness" size={20} /><SeedIcon field="health" size={20} />
+      {t('guide.prompt')}
+    </button>
+  );
 
   function saveAction(project) {
     const saved = savedIds.has(project.id);
@@ -171,62 +223,45 @@ export function HomePage({ user, sessionReady }) {
 
   return (
     <>
-      <section className="garden-entrance" aria-labelledby="home-heading">
-        <CutScene name="home" className="garden-entrance-art" parallax />
-        <div className="garden-entrance-copy container">
-          <p className="garden-entrance-identity">{t('home.identity')}</p>
-          <h1 id="home-heading">{t('home.slogan')}</h1>
-          <p>{t('home.intro')}</p>
-          <div className="service-board-actions">
-            <Button href="#projects">{t('home.find')}</Button>
-            <Button variant="outline" href="/workspace">{t('home.post')}</Button>
-          </div>
-        </div>
-      </section>
-      {!phone && <FeaturedOpportunities projects={candidates} />}
-      <section id="projects" ref={directory} className="catalog-section container" aria-label={t('catalog.label')} tabIndex={-1}>
+      <section id="projects" ref={directory} className="catalog-section container" data-view={view} aria-label={t('catalog.label')} tabIndex={-1}>
         {giving && <div className="catalog-preferences">
           <div>
             <h2>{t('catalog.donationTitle')}</h2>
             <p>{t('catalog.donationText')}</p>
           </div>
-          <Button href="/#projects" variant="plain">{t('catalog.all')}</Button>
+          <Button href="/serve" variant="plain">{t('catalog.all')}</Button>
         </div>}
         {personal && !needsPreferences && <div className="catalog-preferences">
           <p>{profile ? t('catalog.usingPreferences') : t('catalog.savePreferences')}</p>
           <div className="form-actions">
             <Button href="/onboarding?path=help" variant="outline">{t('nav.profile')}</Button>
-            <Button href="/#projects" variant="plain">{t('catalog.all')}</Button>
+            <Button href="/serve" variant="plain">{t('catalog.all')}</Button>
           </div>
         </div>}
-        {load.data && !needsPreferences && !giving && <button type="button" className="help-guide-open" aria-haspopup="dialog" onClick={() => setGuideOpen(true)}>
-          <SeedIcon field="nourishment" size={20} /><SeedIcon field="happiness" size={20} /><SeedIcon field="health" size={20} />
-          {t('guide.prompt')}
-        </button>}
+        {!phone && guideButton}
         {load.data && !needsPreferences && <div className="catalog-toolbar">
-          <div className="catalog-view" role="group" aria-label={t('catalog.view')}>
-            {directoryViews.filter(({ id }) => allowedViews.includes(id)).map(({ id, Icon }) => (
-              <Button key={id} variant="plain" aria-pressed={view === id} aria-controls="catalog-results"
-                onClick={() => changeView(id)}>
+          <nav className="catalog-view" aria-label={t('catalog.view')}>
+            {directoryViews.filter(({ id }) => id !== 'swipe').map(({ id, Icon }) => (
+              <Button key={id} variant="plain" href={id === 'map' ? '/map' : '/serve'} aria-current={view === id ? 'page' : undefined}>
                 <Icon size={16} aria-hidden="true" /> {t('catalog.' + id)}
               </Button>
             ))}
-          </div>
+          </nav>
           <p className="result-count" role="status">{t('catalog.count', { count: matches.length })}</p>
         </div>}
         <div className="catalog-layout">
-          <ListingFilters filters={filters} onChange={setFilters} active={Boolean(selectedCity)}>
+          <ListingFilters filters={filters} onChange={setFilters} active={Boolean(selectedCity)} immersive={phone} lead={phone && guideButton}>
             <div className="catalog-fit-filters">
               <Field as="select" label={t('catalog.whereHelp')} value={filters.mode} onChange={(event) => {
                 const mode = event.target.value;
                 setFilters({ ...filters, mode });
-                if (mode === 'online' && selectedCity) setDirectoryView(view, '');
+                if (mode === 'online' && selectedCity) setDirectoryCity('');
               }}>
                 <option value="">{t('catalog.anywhere')}</option>
                 {serviceModes.map(({ id }) => <option key={id} value={id}>{t('mode.' + id)}</option>)}
               </Field>
               {cities.length > 0 && filters.mode !== 'online' && <Field as="select" label={t('catalog.city')} value={selectedCity}
-                onChange={(event) => setDirectoryView(view, event.target.value)}>
+                onChange={(event) => setDirectoryCity(event.target.value)}>
                 <option value="">{t('catalog.allCities')}</option>
                 {cities.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
               </Field>}
@@ -246,13 +281,12 @@ export function HomePage({ user, sessionReady }) {
               : !matches.length && profile && !filtered ? <p>{t('catalog.noPreferenceMatch')}</p> : matches.length === 0 ? (
               <EmptyProjects filtered={filtered} onReset={() => {
                 setFilters(initialListingFilters);
-                setDirectoryView(view, '');
+                setDirectoryCity('');
               }} />
             ) : view === 'map' ? <MapResults projects={matches} cardActions={saveAction} shiftStatuses={shiftStatuses} /> : view === 'swipe' ? (
-              <SwipeOpportunities key={matches.map(({ id }) => id).join(',')} projects={phone ? pending : pending.slice(0, swipeLimit)}
+              <SwipeOpportunities key={matches.map(({ id }) => id).join(',')} projects={pending}
                 remaining={pending.length} onSave={shortlist.save} onPass={shortlist.pass} shiftStatuses={shiftStatuses}
-                onBrowseAll={phone ? undefined : browseAll}
-                onReview={phone && passedMatches.length ? () => shortlist.undoPasses(passedMatches) : undefined} />
+                onReview={passedMatches.length ? () => shortlist.undoPasses(passedMatches) : undefined} />
             ) : <ProjectCards projects={listProjects} cardActions={saveAction} shiftStatuses={shiftStatuses} />}
           </div>
         </div>
@@ -354,7 +388,7 @@ function SupportForm({ project, user }) {
         <div className="form-actions">
           <Button href="/garden">{t('record.openGarden')}</Button>
           <Button href="/garden#service-journal" variant="outline">{t('record.journal')}</Button>
-          <Button href="/#projects" variant="outline">{t('detail.another')}</Button>
+          <Button href="/serve" variant="outline">{t('detail.another')}</Button>
         </div>
         <ServiceConfirmation seed={saved} onUpdate={setSaved} />
       </div>
@@ -403,7 +437,7 @@ export function ProjectPage({ slug, user, sessionReady }) {
   const serviceMode = serviceModes.find(({ id }) => id === project?.serviceMode);
   return (
     <div className="detail-page container">
-      <a href={fromShortlist ? '/?shortlist=1#projects' : '/#projects'} className="back-link">
+      <a href={fromShortlist ? '/serve?shortlist=1' : '/serve'} className="back-link">
         <ArrowLeft size={17} aria-hidden="true" /> {fromShortlist ? t('shortlist.back') : t('board.name')}
       </a>
       {!project ? <LoadState state={load} /> : (
@@ -427,7 +461,7 @@ export function ProjectPage({ slug, user, sessionReady }) {
               {shortlist.passed.includes(project.id) && <PassStatus title={project.title} onUndo={() => shortlist.undoPass(project.id)} />}
               <ShortlistToggle project={project} saved={saved}
                 onToggle={() => saved ? shortlist.remove(project.id) : shortlist.save(project)} />
-              {!fromShortlist && shortlist.entries.length > 0 && <Button variant="plain" href="/?shortlist=1#projects">
+              {!fromShortlist && shortlist.entries.length > 0 && <Button variant="plain" href="/serve?shortlist=1">
                 {t('shortlist.view')}
               </Button>}
               {project.shift && <ShareShift project={project} />}
@@ -441,7 +475,7 @@ export function ProjectPage({ slug, user, sessionReady }) {
                 {project.nextCrewShift ? <div className="shift-next">
                   <strong>{t('detail.nextShift')}</strong>
                   <p><a href={`/projects/${encodeURIComponent(project.nextCrewShift.slug)}`}>{project.nextCrewShift.title}</a></p>
-                </div> : <Button href="/#projects" variant="outline">{t('detail.another')}</Button>}
+                </div> : <Button href="/serve" variant="outline">{t('detail.another')}</Button>}
               </div>
             )}
           </section>
@@ -489,7 +523,7 @@ export function ProjectPage({ slug, user, sessionReady }) {
                 <h2 id="story-heading">{t('detail.about')}</h2>
                 {project.story.split(/\n+/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
                 {project.mapLocation && <a className="back-link project-map-link"
-                  href={`/?view=map&city=${encodeURIComponent(project.mapLocation.id)}#projects`}>
+                  href={`/map?city=${encodeURIComponent(project.mapLocation.id)}`}>
                   <MapPin size={16} aria-hidden="true" /> {t('detail.map', { city: project.mapLocation.label })}
                 </a>}
                 {project.image && <img className="project-detail-image" src={project.image.url} alt={project.image.alt} decoding="async" />}

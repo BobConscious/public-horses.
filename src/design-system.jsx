@@ -113,7 +113,7 @@ function Controls() {
         <h3>Buttons and links</h3>
         <p>Use a primary button for the main action. Use links to move between pages.</p>
         <div className="library-actions">
-          <Button href="/#projects">Browse projects</Button>
+          <Button href="/serve">Browse projects</Button>
           <Button href="/about" variant="outline">About Public Horses</Button>
           <Button href="/garden" variant="plain">My garden</Button>
           <Button disabled>Saving…</Button>
