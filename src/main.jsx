@@ -9,6 +9,7 @@ import { HomePage, ProjectPage, clearSupportAttempts } from './catalog.jsx';
 import { Button } from './components/controls.jsx';
 import { LanguageSwitcher } from './components/language-switcher.jsx';
 import { ProfilePage } from './profiles.jsx';
+import { SavedButton } from './shortlist.jsx';
 import { ConcernDesk } from './service-feedback.jsx';
 import { Onboarding } from './onboarding.jsx';
 import { Review, Workspace } from './workspace.jsx';
@@ -89,6 +90,7 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
           </Button> : <Button href="/sign-in" variant="outline" aria-current={current('/sign-in')} title={t('auth.signIn')}>
             <LogIn className="account-icon" size={19} aria-hidden="true" /><span className="account-label">{t('auth.signIn')}</span>
           </Button>}
+          <SavedButton />
         </div>
       </div>
       {error && <div className="container"><ErrorNotice error={error} /></div>}

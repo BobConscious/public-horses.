@@ -362,5 +362,7 @@
   "setup.preferences": "Ваши предпочтения",
   "setup.record": "Найти и записать доброе дело",
   "setup.organizerProfile": "Ваш профиль организатора",
-  "setup.firstListing": "Ваше первое объявление"
+  "setup.firstListing": "Ваше первое объявление",
+  "swipe.completeHintPhone": "Открой Сохранённые, чтобы увидеть сохранённое, или попробуй Карту.",
+  "swipe.review": "Снова посмотреть пропущенное"
 }

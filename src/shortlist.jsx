@@ -2,11 +2,14 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from './components/controls.jsx';
 import { OpportunityHelpLink, ProjectCard } from './components/listings.jsx';
-import { LoadState } from './ui.jsx';
+import { Bookmark } from 'lucide-react';
+import { LoadState, useLoad } from './ui.jsx';
 import './shortlist.css';
 
 const storageKey = 'ph-opportunity-choices';
 const legacyStorageKey = 'ph-shortlist';
+// Tells other parts of this page, such as the header cart, that choices changed.
+const changeEvent = 'ph-opportunity-choices';
 
 function readStored(key) {
   try {
@@ -40,8 +43,13 @@ export function useOpportunityChoices() {
     function sync(event) {
       if (event.key === storageKey || event.key === legacyStorageKey || event.key === null) setChoices(readChoices());
     }
+    function syncHere() { setChoices(readChoices()); }
     window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
+    window.addEventListener(changeEvent, syncHere);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener(changeEvent, syncHere);
+    };
   }, [stored]);
 
   function update(change) {
@@ -49,6 +57,7 @@ export function useOpportunityChoices() {
     if (stored) {
       try {
         window.localStorage.setItem(storageKey, JSON.stringify(next));
+        window.dispatchEvent(new Event(changeEvent));
       } catch {
         setStored(false);
       }
@@ -78,7 +87,11 @@ export function useOpportunityChoices() {
     update((current) => ({ ...current, passed: current.passed.filter((item) => item !== id) }));
   }
 
-  return { ...choices, stored, save, remove, pass, undoPass };
+  function undoPasses(ids) {
+    update((current) => ({ ...current, passed: current.passed.filter((item) => !ids.includes(item)) }));
+  }
+
+  return { ...choices, stored, save, remove, pass, undoPass, undoPasses };
 }
 
 export function ShortlistDialog({ entries, stored, load, onRemove, onClose }) {
@@ -128,4 +141,37 @@ export function ShortlistDialog({ entries, stored, load, onRemove, onClose }) {
       </div>
     </dialog>
   );
+}
+
+function SavedDialog({ shortlist, onClose }) {
+  const load = useLoad('/projects');
+  return <ShortlistDialog entries={shortlist.entries} stored={shortlist.stored} load={load}
+    onRemove={shortlist.remove} onClose={onClose} />;
+}
+
+// Saved opportunities live in the header, top right, like a cart.
+export function SavedButton() {
+  const { t } = useTranslation();
+  const shortlist = useOpportunityChoices();
+  const button = useRef(null);
+  const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).get('shortlist') === '1');
+  const count = shortlist.entries.length;
+
+  function show(next) {
+    setOpen(next);
+    const url = new URL(window.location.href);
+    if (next) url.searchParams.set('shortlist', '1');
+    else url.searchParams.delete('shortlist');
+    window.history.replaceState(window.history.state, '', url);
+    if (!next) button.current?.focus({ preventScroll: true });
+  }
+
+  return <>
+    <Button ref={button} variant="outline" className="header-saved" aria-haspopup="dialog"
+      aria-label={count ? t('shortlist.withCount', { count }) : t('shortlist.title')} onClick={() => show(true)}>
+      <Bookmark size={19} aria-hidden="true" />
+      {count > 0 && <span className="header-saved-count" aria-hidden="true">{count}</span>}
+    </Button>
+    {open && <SavedDialog shortlist={shortlist} onClose={() => show(false)} />}
+  </>;
 }

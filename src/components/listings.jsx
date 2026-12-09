@@ -160,7 +160,7 @@ export function ShortlistToggle({ project, saved, onToggle }) {
 
 const decisionDistance = 62;
 
-export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrowseAll, shiftStatuses }) {
+export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrowseAll, onReview, shiftStatuses }) {
   const { t } = useTranslation();
   const list = useRef(null);
   const listId = useId();
@@ -284,9 +284,10 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
         })}
       </ol> : <div className="empty-state swipe-complete">
         <h2 ref={finished} tabIndex={-1}>{t('swipe.complete')}</h2>
-        <p>{t('swipe.completeHint')}</p>
+        <p>{onBrowseAll ? t('swipe.completeHint') : t('swipe.completeHintPhone')}</p>
+        {onReview && <Button variant="outline" onClick={onReview}>{t('swipe.review')}</Button>}
       </div>}
-      {(!activeProject || remaining > projects.length) && <Button variant="plain" className="swipe-browse-all" onClick={onBrowseAll}>
+      {onBrowseAll && (!activeProject || remaining > projects.length) && <Button variant="plain" className="swipe-browse-all" onClick={onBrowseAll}>
         {t('swipe.browse')} <ArrowRight size={16} aria-hidden="true" />
       </Button>}
     </div>

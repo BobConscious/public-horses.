@@ -362,5 +362,7 @@
   "setup.preferences": "Tùy chọn của bạn",
   "setup.record": "Tìm và ghi lại việc tình nguyện",
   "setup.organizerProfile": "Hồ sơ người tổ chức của bạn",
-  "setup.firstListing": "Tin đăng đầu tiên của bạn"
+  "setup.firstListing": "Tin đăng đầu tiên của bạn",
+  "swipe.completeHintPhone": "Mở Đã lưu để xem những gì bạn đã lưu, hoặc thử Bản đồ.",
+  "swipe.review": "Xem lại những gì đã bỏ qua"
 }
