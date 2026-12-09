@@ -178,14 +178,14 @@ Use cut-paper compositions first. Use real photos only of real service, supplied
   - Between groups in a component (header, summary, facts, actions): 16 px.
   - Between sections of a page: 48 px or more.
   - Never give every row the same gap. If two things belong together, the gap between them is smaller than the gap around them.
-- **One line, not three:** merge small labels into one line where you can. A card opens with one meta line, such as the seed icon, "Health · Volunteer opportunity", then the title.
+- **One line, not three:** merge small labels into one line where you can. A card opens with one meta line, such as the seed icon, "Health · Volunteer", then the title.
 - **Line height:** headlines 1.08, interface text 1.5, long reading 1.6. Small captions never go above 1.5.
 - **Tokens:** use `--gap-inside`, `--gap-related`, `--gap-group`, and `--gap-section` in CSS, never raw pixel values.
 
 ## Components
 
 - **Buttons:** one primary button per screen.
-  - Primary: ultramarine fill, paper text, 12 by 20 px padding.
+  - Primary: ultramarine fill, paper text, 12 by 16 px padding, at least 44 px tall.
   - Secondary: paper with a 1.5 px ink border.
   - Quiet: ultramarine text only.
 - **Button states:**
@@ -202,7 +202,7 @@ Use cut-paper compositions first. Use real photos only of real service, supplied
 
 ## Behavior
 
-The interface stays still and calm. Motion answers a member's action and never asks for attention.
+The interface stays calm. Motion mostly answers a member's action. One exception: a choice screen, such as the seed picker, may let its pieces boil gently while it waits, because play invites the choice. Never loop motion on reading screens, listings, or forms.
 
 | Moment | What happens | What it says |
 | --- | --- | --- |

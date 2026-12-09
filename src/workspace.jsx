@@ -37,9 +37,9 @@ const workspaceStatuses = {
   closed: { view: 'past', order: 4 },
 };
 const workspaceMessages = {
-  submit: 'Opportunity sent for review.',
-  close: 'Opportunity closed. Find it under Past.',
-  fulfill: 'Opportunity marked fulfilled. Find it under Past.',
+  submit: 'Ask sent for review.',
+  close: 'Ask closed. Find it under Past.',
+  fulfill: 'Ask marked fulfilled. Find it under Past.',
 };
 const timeZones = ['UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])];
 
@@ -79,7 +79,7 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
   const submitting = useRef(false);
   const heading = useRef(null);
   const profileId = details?.profile?.id ?? preferredProfile ?? (profiles.length === 1 ? profiles[0].id : '');
-  const title = project ? 'Edit draft' : copyFrom ? 'Reuse opportunity as a draft' : 'New service opportunity';
+  const title = project ? 'Edit draft' : copyFrom ? 'Reuse ask as a draft' : 'New ask';
   const hasVolunteerNeed = needs.some((need) => volunteerKinds.some(({ id }) => id === need.type));
 
   useEffect(() => { heading.current?.focus(); }, []);
@@ -125,7 +125,7 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
       {project?.reviewNote && <p className="notice"><strong>Reviewer note</strong><br />{project.reviewNote}</p>}
       {copyFrom && <p className="notice">Check the task details and how many people you need. Add the new dates and links.</p>}
       <form className="stack-form" onSubmit={save}>
-        <Field label="Opportunity title" required name="title" maxLength={96} defaultValue={details?.title} />
+        <Field label="Ask title" required name="title" maxLength={96} defaultValue={details?.title} />
         <div className="form-columns">
           <Field label="Organizer profile" as="select" required name="profileId" defaultValue={profileId}>
             <option value="" disabled>Choose a profile</option>
@@ -183,7 +183,7 @@ function ProjectEditor({ project, copyFrom, profiles, preferredProfile, onSaved,
           hint={scheduled ? 'Describe the task volunteers will do.' : undefined} />
         <Field label="What counts as complete?" as="textarea" optional name="completion" rows={2} maxLength={280}
           defaultValue={details?.completion} hint="For example, set out 12 mats and greet people before class." />
-        <Field label="Opportunity description" as="textarea" required name="story" rows={5} maxLength={4000} defaultValue={details?.story} />
+        <Field label="Ask description" as="textarea" required name="story" rows={5} maxLength={4000} defaultValue={details?.story} />
         <Field label="Who might enjoy this?" as="textarea" optional name="volunteerFit" rows={3} maxLength={400}
           defaultValue={details?.volunteerFit} hint="Say what people might enjoy, what helps, and whether beginners are welcome." />
         <ListingImageEditor editor={image} pending={pending} />
@@ -275,13 +275,13 @@ function WorkspaceCard({ project, projects, status, busy, profilesReady, onEdit,
         </>}
         {onBoard && <>
           <Button variant="outline" href={`/projects/${project.slug}`}>
-            View opportunity <ArrowUpRight size={16} aria-hidden="true" />
+            View ask <ArrowUpRight size={16} aria-hidden="true" />
           </Button>
           <Button variant="outline" disabled={busy || !profilesReady} onClick={onCopy}>Reuse as draft</Button>
         </>}
         {project.status === 'published' && <>
           <Button variant="plain" disabled={busy} onClick={() => onOutcome('fulfill')}>Mark fulfilled</Button>
-          <Button variant="plain" disabled={busy} onClick={() => onOutcome('close')}>Close opportunity</Button>
+          <Button variant="plain" disabled={busy} onClick={() => onOutcome('close')}>Close ask</Button>
         </>}
       </div>
       {!project.shift && project.offerCount > 0 && <details className="project-offers" onToggle={(event) => setOffersOpen(event.currentTarget.open)}>
@@ -313,7 +313,7 @@ function OutcomeDialog({ project, action, onCancel, onConfirm }) {
   return (
     <dialog ref={dialog} className="workspace-outcome" aria-labelledby="outcome-title" aria-describedby="outcome-description"
       onCancel={cancel}>
-      <h2 id="outcome-title">{fulfill ? 'Mark fulfilled' : 'Close opportunity'}</h2>
+      <h2 id="outcome-title">{fulfill ? 'Mark fulfilled' : 'Close ask'}</h2>
       <p><strong>{project.title}</strong></p>
       <p id="outcome-description">{fulfill
         ? 'Confirm after someone who saw the work verifies that it is complete.'
@@ -443,14 +443,14 @@ function WorkspaceProjects({ canReviewConcerns }) {
           {canReviewConcerns && <Button href="/concerns" variant="outline">Service concerns</Button>}
           <Button href="/onboarding?path=organize" variant="plain">Organizer setup</Button>
           <Button disabled={busy || !profileList.data} onClick={startProject}>
-            <Plus size={19} aria-hidden="true" /> Post a service opportunity
+            <Plus size={19} aria-hidden="true" /> Post an ask
           </Button>
         </div>}
       </div>
       {message && <Notice>{message}</Notice>}
       <ErrorNotice error={error} />
       {!editor && <div className="workspace-queue workspace-queue-heading">
-        <h2 id="workspace-opportunities" ref={queueHeading} tabIndex={-1}>Opportunities</h2>
+        <h2 id="workspace-opportunities" ref={queueHeading} tabIndex={-1}>Asks</h2>
         {profiles.length > 0 && <Button variant="plain" aria-expanded={manageProfiles} aria-controls="workspace-profile-manager"
           onClick={() => setManageProfiles((shown) => !shown)}>{manageProfiles ? 'Hide profiles' : 'Manage profiles'}</Button>}
       </div>}
@@ -492,8 +492,8 @@ function WorkspaceProjects({ canReviewConcerns }) {
               onCopy={() => openEditor({ type: 'project', copyFrom: project })}
               onSubmit={() => change(project, 'submit')}
               onOutcome={(action) => setOutcome({ project, action })} />)}
-          </div> : <p className="workspace-empty" role="status">No opportunities match these filters.</p>}
-        </> : <div className="empty-state"><FilePenLine size={30} strokeWidth={1.6} aria-hidden="true" /><h3>No service opportunities yet</h3></div>}
+          </div> : <p className="workspace-empty" role="status">No asks match these filters.</p>}
+        </> : <div className="empty-state"><FilePenLine size={30} strokeWidth={1.6} aria-hidden="true" /><h3>No asks yet</h3></div>}
       </section>}
       {!editor && projects.some(({ status }) => status === 'published' || status === 'closed') && <>
         <OrganizerConfirmations />
@@ -509,7 +509,7 @@ function WorkspaceProjects({ canReviewConcerns }) {
 
 export function Workspace({ user, sessionReady }) {
   if (!sessionReady) return <p className="loading container" role="status">Checking your session…</p>;
-  if (!user) return <SignedOut path="/workspace" title="Post a service opportunity" setupPath="/onboarding?path=organize">
+  if (!user) return <SignedOut path="/workspace" title="Post an ask" setupPath="/onboarding?path=organize">
     Sign in to draft a request for time, skills, supplies, or money.
   </SignedOut>;
   return <WorkspaceProjects key={user.id} canReviewConcerns={user.concernSteward} />;
