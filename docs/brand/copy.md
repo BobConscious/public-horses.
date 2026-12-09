@@ -1,0 +1,51 @@
+# Public Horses copy (December 2026)
+
+## Lines
+- Name: Public Horses
+- Tagline: Mobilizing compassion
+- Descriptor: The yogic volunteer platform
+- About line: Where service is a practice
+- Belief: Give the world you want to live in.
+- Belief, supporting line: Serve with a sincere heart and a clear view, and you'll watch that world take root, around you and in you.
+
+## Home hero
+- Eyebrow: Mobilizing compassion
+- Headline: Turn your group's practice into *service.*
+- Sub: Post one real ask. Your people show up, then grow a private garden from what they gave.
+- Buttons: Post an ask · Find a way to serve
+
+## Listing (front door)
+- Who: Community Yoga Crew asks:
+- Title: Help set up a free chair yoga class
+- Body: Our Saturday class is for neighbors who can't get down to the floor. We need three people to set out chairs and say hello at the door. Thirty minutes, and you can stay for class.
+- Label: A way to serve · 3 spots left
+- Facts: When · Where · Who · Done when · Seed
+- Button: Count me in
+- Under button: Your reply goes to Maya, the group's coordinator.
+- Garden glimpse: After you serve, a cut shape from this listing goes into your private garden.
+
+## Email
+- Eyebrow: One ask for Saturday
+- Headline: Hey Sam, three chairs short of a class.
+- Footer: Maya from Community Yoga Crew sent this through Public Horses. Mobilizing compassion.
+
+## Partner buttons
+- Sign up on Public Horses
+- Small button: Serve on Public Horses
+- Embed credit: via Public Horses
+
+## Social
+- Three chairs short of a class. Link in bio.
+
+## Garden
+- Your garden, so far.
+- Before you plant it, return to your intention. What did you hope to give?
+- Button: Plant this
+- Your garden is only yours. It never ranks you.
+
+## Product messages
+- You're in. Maya will see your name.
+- Your garden starts with your first yes.
+- That didn't send. Try again, or text Maya directly.
+- One moment.
+- Maya got your yes. She'll confirm by Friday.

@@ -4,7 +4,8 @@ Open `/design-system` in a running copy of Public Horses. The gallery uses the s
 
 ## Foundations
 
-- [Brand kit](brand-kit.md) covers the logo, voice, imagery, type, and color.
+- [Brand guidelines](brand-kit.md) cover the logo, voice, color, type, cut shapes, spacing, components, and behavior. They are locked.
+- [tokens.json](brand/tokens.json) is the design source. Keep [CSS tokens](../src/tokens.css) in step with it.
 - [CSS tokens](../src/tokens.css) define the shared color, type, spacing, controls, and motion values. The gallery offers the same file for download.
 - [Page styles](../src/styles.css) define the site shell and shared layout. Keep page-specific styles next to their components.
 
