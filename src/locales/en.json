@@ -362,5 +362,7 @@
   "setup.preferences": "Your preferences",
   "setup.record": "Find and record service",
   "setup.organizerProfile": "Your organizer profile",
-  "setup.firstListing": "Your first listing"
+  "setup.firstListing": "Your first listing",
+  "swipe.completeHintPhone": "Open Shortlist for what you saved, or try Map.",
+  "swipe.review": "Look at passes again"
 }

@@ -1,7 +1,7 @@
 import { CutScene } from './components/cut-paper.jsx';
 import { useTranslation } from 'react-i18next';
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpDown, ArrowUpRight, Bookmark, CircleCheck, List, MapPin } from 'lucide-react';
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { ArrowLeft, ArrowUpDown, ArrowUpRight, CircleCheck, List, MapPin } from 'lucide-react';
 import { fields } from '../shared/catalog.js';
 import { serviceModes, volunteerKinds } from '../shared/volunteering.js';
 import { useApi } from './http.js';
@@ -11,7 +11,7 @@ import { Button, Field, Notice } from './components/controls.jsx';
 import { FeaturedOpportunities, filterListings, initialListingFilters, ListingFilters, ProjectCards, ProjectOrganizer, ShortlistToggle, SwipeOpportunities } from './components/listings.jsx';
 import { SeedIcon } from './components/seed-icon.jsx';
 import { ShareShift, ShiftFacts } from './components/shift-details.jsx';
-import { ShortlistDialog, useOpportunityChoices } from './shortlist.jsx';
+import { useOpportunityChoices } from './shortlist.jsx';
 import { ServiceConfirmation } from './service-confirmation.jsx';
 import { OpportunityFeedback } from './service-feedback.jsx';
 import { applyVolunteerPreferences } from '../shared/volunteer-preferences.js';
@@ -25,6 +25,18 @@ const directoryViews = [
   { id: 'map', Icon: MapPin },
 ];
 const swipeLimit = 5;
+// Phones get swipe and map. Wider screens get list and map.
+const phoneViews = ['swipe', 'map'];
+const wideViews = ['list', 'map'];
+const phoneQuery = '(max-width: 770px)';
+function subscribePhone(onChange) {
+  const query = window.matchMedia(phoneQuery);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+function usePhone() {
+  return useSyncExternalStore(subscribePhone, () => window.matchMedia(phoneQuery).matches, () => false);
+}
 
 class MapBoundary extends Component {
   state = { failed: false };
@@ -87,18 +99,15 @@ export function HomePage({ user, sessionReady }) {
   const shiftStatuses = useMemo(() => new Map(user ? (saved.data?.offers ?? [])
     .filter(({ shift }) => shift).map(({ projectId, shift }) => [projectId, shift.status]) : []), [saved.data, user]);
   const [filters, setFilters] = useState(initialListingFilters);
-  const [view, setView] = useState(() => {
-    const requested = new URLSearchParams(window.location.search).get('view');
-    return directoryViews.some(({ id }) => id === requested) ? requested : 'list';
-  });
+  const phone = usePhone();
+  const allowedViews = phone ? phoneViews : wideViews;
+  const [requestedView, setView] = useState(() => new URLSearchParams(window.location.search).get('view'));
+  const view = allowedViews.includes(requestedView) ? requestedView : allowedViews[0];
   const [city, setCity] = useState(() => new URLSearchParams(window.location.search).get('city') ?? '');
   const directory = useRef(null);
-  const shortlistButton = useRef(null);
   const shortlist = useOpportunityChoices();
-  const [shortlistOpen, setShortlistOpen] = useState(() => new URLSearchParams(window.location.search).get('shortlist') === '1');
   const savedIds = new Set(shortlist.entries.map(({ id }) => id));
   const passedOrder = new Map(shortlist.passed.map((id, index) => [id, index]));
-  const savedCount = savedIds.size;
   const projects = load.data?.projects ?? [];
   const profile = personal && user ? saved.data?.profile : null;
   const needsPreferences = personal && (!sessionReady || (user && !saved.data));
@@ -112,6 +121,7 @@ export function HomePage({ user, sessionReady }) {
     || filters.help !== 'all' || filters.mode || filters.maxMinutes);
   const matches = filterListings(candidates, filters).filter(({ mapLocation }) => !selectedCity || mapLocation?.id === selectedCity);
   const pending = matches.filter(({ id }) => !savedIds.has(id) && !passedOrder.has(id));
+  const passedMatches = matches.filter(({ id }) => passedOrder.has(id)).map(({ id }) => id);
   const listProjects = [...matches].sort((a, b) => (passedOrder.get(a.id) ?? -1) - (passedOrder.get(b.id) ?? -1));
 
   useEffect(() => {
@@ -122,7 +132,7 @@ export function HomePage({ user, sessionReady }) {
     setView(nextView);
     setCity(nextCity);
     const url = new URL(window.location.href);
-    if (nextView === 'list') url.searchParams.delete('view');
+    if (nextView === allowedViews[0]) url.searchParams.delete('view');
     else url.searchParams.set('view', nextView);
     if (nextCity) url.searchParams.set('city', nextCity);
     else url.searchParams.delete('city');
@@ -137,21 +147,8 @@ export function HomePage({ user, sessionReady }) {
   }
 
   function browseAll() {
-    changeView('list');
+    changeView(allowedViews[0]);
     directory.current?.focus({ preventScroll: true });
-  }
-
-  function showShortlist(open) {
-    setShortlistOpen(open);
-    const url = new URL(window.location.href);
-    if (open) {
-      url.searchParams.set('shortlist', '1');
-      url.hash = 'projects';
-    } else {
-      url.searchParams.delete('shortlist');
-    }
-    window.history.replaceState(window.history.state, '', url);
-    if (!open) shortlistButton.current?.focus({ preventScroll: true });
   }
 
   function saveAction(project) {
@@ -177,7 +174,7 @@ export function HomePage({ user, sessionReady }) {
           </div>
         </div>
       </section>
-      <FeaturedOpportunities projects={candidates} />
+      {!phone && <FeaturedOpportunities projects={candidates} />}
       <section id="projects" ref={directory} className="catalog-section container" aria-label={t('catalog.label')} tabIndex={-1}>
         {giving && <div className="catalog-preferences">
           <div>
@@ -195,7 +192,7 @@ export function HomePage({ user, sessionReady }) {
         </div>}
         {load.data && !needsPreferences && <div className="catalog-toolbar">
           <div className="catalog-view" role="group" aria-label={t('catalog.view')}>
-            {directoryViews.map(({ id, Icon }) => (
+            {directoryViews.filter(({ id }) => allowedViews.includes(id)).map(({ id, Icon }) => (
               <Button key={id} variant="plain" aria-pressed={view === id} aria-controls="catalog-results"
                 onClick={() => changeView(id)}>
                 <Icon size={16} aria-hidden="true" /> {t('catalog.' + id)}
@@ -203,11 +200,6 @@ export function HomePage({ user, sessionReady }) {
             ))}
           </div>
           <p className="result-count" role="status">{t('catalog.count', { count: matches.length })}</p>
-          <Button ref={shortlistButton} variant="outline" className="catalog-shortlist" aria-haspopup="dialog"
-            aria-label={savedCount ? t('shortlist.withCount', { count: savedCount }) : t('shortlist.title')} onClick={() => showShortlist(true)}>
-            <Bookmark size={17} aria-hidden="true" /> <span className="catalog-shortlist-label">{t('shortlist.title')}</span>
-            {savedCount > 0 && <span className="shortlist-count">{savedCount}</span>}
-          </Button>
         </div>}
         <div className="catalog-layout">
           <ListingFilters filters={filters} onChange={setFilters} active={Boolean(selectedCity)}>
@@ -244,14 +236,14 @@ export function HomePage({ user, sessionReady }) {
                 setDirectoryView(view, '');
               }} />
             ) : view === 'map' ? <MapResults projects={matches} cardActions={saveAction} shiftStatuses={shiftStatuses} /> : view === 'swipe' ? (
-              <SwipeOpportunities key={matches.map(({ id }) => id).join(',')} projects={pending.slice(0, swipeLimit)}
-                remaining={pending.length} onSave={shortlist.save} onPass={shortlist.pass} onBrowseAll={browseAll} shiftStatuses={shiftStatuses} />
+              <SwipeOpportunities key={matches.map(({ id }) => id).join(',')} projects={phone ? pending : pending.slice(0, swipeLimit)}
+                remaining={pending.length} onSave={shortlist.save} onPass={shortlist.pass} shiftStatuses={shiftStatuses}
+                onBrowseAll={phone ? undefined : browseAll}
+                onReview={phone && passedMatches.length ? () => shortlist.undoPasses(passedMatches) : undefined} />
             ) : <ProjectCards projects={listProjects} cardActions={saveAction} shiftStatuses={shiftStatuses} />}
           </div>
         </div>
       </section>
-      {shortlistOpen && <ShortlistDialog entries={shortlist.entries} stored={shortlist.stored} load={load}
-        onRemove={shortlist.remove} onClose={() => showShortlist(false)} />}
     </>
   );
 }

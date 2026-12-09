@@ -20,3 +20,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cut-spark[data-play] .cut-shape { animation: none; }
 }
+
+.saved-icon { display: inline-block; flex: 0 0 auto; transform: rotate(-12deg); }
+.saved-icon--kept { color: var(--ph-ultramarine); }

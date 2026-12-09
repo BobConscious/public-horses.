@@ -362,5 +362,7 @@
   "setup.preferences": "Ваші налаштування",
   "setup.record": "Знайти й записати добру справу",
   "setup.organizerProfile": "Ваш профіль організатора",
-  "setup.firstListing": "Ваше перше оголошення"
+  "setup.firstListing": "Ваше перше оголошення",
+  "swipe.completeHintPhone": "Відкрий Збережене, щоб побачити збережене, або спробуй Мапу.",
+  "swipe.review": "Знову переглянути пропущене"
 }

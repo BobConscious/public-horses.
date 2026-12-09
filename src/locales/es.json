@@ -362,5 +362,7 @@
   "setup.preferences": "Tus preferencias",
   "setup.record": "Encuentra y registra tu servicio",
   "setup.organizerProfile": "Tu perfil de organizador",
-  "setup.firstListing": "Tu primer anuncio"
+  "setup.firstListing": "Tu primer anuncio",
+  "swipe.completeHintPhone": "Abre Guardadas para ver lo que guardaste, o prueba el Mapa.",
+  "swipe.review": "Ver de nuevo lo que pasaste"
 }

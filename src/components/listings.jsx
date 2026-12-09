@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, SlidersHorizontal, X } from 'lucide-react';
 import { fields, listingTypes, supportKinds } from '../../shared/catalog.js';
 import { opportunityMode } from '../../shared/volunteering.js';
 import { dateLabel, fieldName, kindName, listingTypeName } from '../ui.jsx';
 import { Button } from './controls.jsx';
 import { ShareShift, ShiftFacts, ShiftStatus } from './shift-details.jsx';
+import { SavedIcon, Spark } from './cut-paper.jsx';
 import { SeedIcon } from './seed-icon.jsx';
 import './listings.css';
 
@@ -153,14 +154,14 @@ export function ShortlistToggle({ project, saved, onToggle }) {
     <Button variant="outline" className="shortlist-save" data-saved={saved}
       aria-label={t(saved ? 'shortlist.unsaveNamed' : 'shortlist.saveNamed', { title: project.title })}
       onClick={onToggle}>
-      {saved ? <BookmarkCheck size={17} aria-hidden="true" /> : <Bookmark size={17} aria-hidden="true" />} {saved ? t('shortlist.saved') : t('shortlist.save')}
+      <SavedIcon size={18} className={saved ? 'saved-icon--kept' : ''} /> {saved ? t('shortlist.saved') : t('shortlist.save')}
     </Button>
   );
 }
 
 const decisionDistance = 62;
 
-export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrowseAll, shiftStatuses }) {
+export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrowseAll, onReview, shiftStatuses }) {
   const { t } = useTranslation();
   const list = useRef(null);
   const listId = useId();
@@ -169,6 +170,7 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
   const [position, setPosition] = useState(0);
   const [drag, setDrag] = useState(0);
   const [feedback, setFeedback] = useState(null);
+  const [sparkAt, setSparkAt] = useState(0);
   const active = position < projects.length ? position : 0;
   const activeProject = projects[active];
   const sequence = projects.map(({ id }) => id).join(',');
@@ -193,8 +195,16 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
     if (card) track.scrollTop = card.offsetTop;
   }
 
+  useEffect(() => {
+    if (!sparkAt) return undefined;
+    const done = setTimeout(() => setSparkAt(0), 900);
+    return () => clearTimeout(done);
+  }, [sparkAt]);
+
   function decide(saved) {
     setFeedback({ saved, title: activeProject.title });
+    // Saving is a real member action, so the spark plays once.
+    if (saved) setSparkAt(Date.now());
     if (active + 1 === remaining) setPosition(0);
     if (saved) onSave(activeProject);
     else onPass(activeProject.id);
@@ -236,6 +246,7 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
 
   return (
     <div className="swipe-deck">
+      {sparkAt > 0 && <Spark play={sparkAt} className="swipe-spark" />}
       {activeProject && <div className="swipe-navigation">
         <Button variant="outline" aria-label={t('swipe.passNamed', { title: activeProject.title })} onClick={() => decide(false)}>
           <ArrowLeft size={17} aria-hidden="true" /> {t('swipe.pass')}
@@ -254,7 +265,7 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
           </Button>}
         </div>
         <Button aria-label={t('shortlist.saveNamed', { title: activeProject.title })} onClick={() => decide(true)}>
-          <Bookmark size={17} aria-hidden="true" /> {t('shortlist.save')}
+          <SavedIcon size={18} /> {t('shortlist.save')}
         </Button>
       </div>}
       <div className="swipe-cue">
@@ -263,7 +274,7 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
         </p>}
         <p className={showFeedback ? 'swipe-feedback' : 'sr-only'} role="status" aria-atomic="true">
           {showFeedback && <>
-            {feedback.saved ? <BookmarkCheck size={16} aria-hidden="true" /> : <ArrowLeft size={16} aria-hidden="true" />}
+            {feedback.saved ? <SavedIcon size={16} /> : <ArrowLeft size={16} aria-hidden="true" />}
             {feedback.saved ? t('swipe.saved') : t('swipe.passed')}
             <span className="sr-only">, {feedback.title}</span>
           </>}
@@ -284,9 +295,10 @@ export function SwipeOpportunities({ projects, remaining, onSave, onPass, onBrow
         })}
       </ol> : <div className="empty-state swipe-complete">
         <h2 ref={finished} tabIndex={-1}>{t('swipe.complete')}</h2>
-        <p>{t('swipe.completeHint')}</p>
+        <p>{onBrowseAll ? t('swipe.completeHint') : t('swipe.completeHintPhone')}</p>
+        {onReview && <Button variant="outline" onClick={onReview}>{t('swipe.review')}</Button>}
       </div>}
-      {(!activeProject || remaining > projects.length) && <Button variant="plain" className="swipe-browse-all" onClick={onBrowseAll}>
+      {onBrowseAll && (!activeProject || remaining > projects.length) && <Button variant="plain" className="swipe-browse-all" onClick={onBrowseAll}>
         {t('swipe.browse')} <ArrowRight size={16} aria-hidden="true" />
       </Button>}
     </div>

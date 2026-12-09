@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { lazy, StrictMode, Suspense, useState } from 'react';
+import { lazy, StrictMode, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LogIn, LogOut, Menu, X } from 'lucide-react';
 import { api } from './http.js';
@@ -9,6 +9,7 @@ import { HomePage, ProjectPage, clearSupportAttempts } from './catalog.jsx';
 import { Button } from './components/controls.jsx';
 import { LanguageSwitcher } from './components/language-switcher.jsx';
 import { ProfilePage } from './profiles.jsx';
+import { SavedButton } from './shortlist.jsx';
 import { ConcernDesk } from './service-feedback.jsx';
 import { Onboarding } from './onboarding.jsx';
 import { Review, Workspace } from './workspace.jsx';
@@ -23,8 +24,26 @@ function Wordmark() {
   return (
     <a href="/" className="wordmark">
       <img className="wordmark-lockup" src="/brand/lockup-ink.svg" height="32" alt="Public Horses" />
+      <img className="wordmark-horse" src="/brand/horse-ink.svg" height="28" alt="Public Horses" />
     </a>
   );
+}
+
+// True once the page has scrolled past `offset`. Phones use it to shrink the sticky header.
+function useScrolledPast(offset) {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    function check() {
+      frame = 0;
+      setPast(window.scrollY > offset);
+    }
+    function schedule() { if (!frame) frame = requestAnimationFrame(check); }
+    check();
+    window.addEventListener('scroll', schedule, { passive: true });
+    return () => { window.removeEventListener('scroll', schedule); cancelAnimationFrame(frame); };
+  }, [offset]);
+  return past;
 }
 
 async function signOutLocal(user) {
@@ -38,6 +57,7 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
   const [expanded, setExpanded] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState(null);
+  const compact = useScrolledPast(24);
 
   async function signOut() {
     if (signingOut) return;
@@ -56,7 +76,7 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
   }
 
   return (
-    <header className="site-header">
+    <header className="site-header" data-compact={compact || undefined}>
       <a href="#main" className="skip-link">{t('nav.skip')}</a>
       <div className="header-inner container">
         <Wordmark />
@@ -89,6 +109,7 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
           </Button> : <Button href="/sign-in" variant="outline" aria-current={current('/sign-in')} title={t('auth.signIn')}>
             <LogIn className="account-icon" size={19} aria-hidden="true" /><span className="account-label">{t('auth.signIn')}</span>
           </Button>}
+          <SavedButton />
         </div>
       </div>
       {error && <div className="container"><ErrorNotice error={error} /></div>}
