@@ -2,7 +2,7 @@
 
 These rules are locked. Follow them for every screen, email, and piece of copy. To change a rule, get Bob's approval and update this file in the same change.
 
-The full designed guidelines are in [the guidelines PDF](brand/Public-Horses-Brand-Guidelines.pdf). [tokens.json](brand/tokens.json) is the source for every value. [copy.md](brand/copy.md) holds the approved copy. [marks/](brand/marks/) holds the logo files. [motion/](brand/motion/index.html) holds the motion prototype.
+The full designed guidelines are in [the guidelines PDF](brand/Public-Horses-Brand-Guidelines.pdf). [tokens.json](brand/tokens.json) is the source for every value. [copy.md](brand/copy.md) holds the approved copy. [marks/](brand/marks/) holds the logo files. [shapes/](brand/shapes/) holds the cut shapes as SVG: sun, frond, leaf, spark, and horse. Recolor shapes only within the palette. [motion/](brand/motion/index.html) holds the motion prototype.
 
 ## Who we are
 
@@ -151,7 +151,7 @@ Contrast: ink on paper is 13.82:1. Paper on ultramarine is 7.41:1. Muted on pape
 
 ### Cut shapes
 
-The shape library has the sun, frond, leaf, spark, and horse. Its paths are in `tokens.json`.
+The shape library has the sun, frond, leaf, spark, and horse. The files are in [brand/shapes/](brand/shapes/), and the same paths are in `tokens.json`. Build every composition, the garden, and the loader from these shapes.
 
 - Shapes are flat and matte, and slightly irregular, like scissors on paper.
 - No outlines, gradients, grain, or textures. Use at most one small, unblurred offset shadow.
