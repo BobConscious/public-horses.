@@ -10,9 +10,9 @@
 
 ## Home hero
 - Eyebrow: Mobilizing compassion
-- Headline: Turn your group's practice into *service.*
-- Sub: Post one real ask. Your people show up, then grow a private garden from what they gave.
-- Buttons: Post an ask · Find a way to serve
+- Headline: Where service is a practice
+- Sub: Find a way to help or post a request for your community. After you serve, plant a seed in your private garden.
+- Buttons: Find a way to serve · Post an ask
 
 ## Listing (front door)
 - Who: Community Yoga Crew asks:

@@ -150,7 +150,7 @@ function SavedDialog({ shortlist, onClose }) {
 }
 
 // Saved opportunities live in the header, top right, like a cart.
-export function SavedButton() {
+export function SavedButton({ dock = false }) {
   const { t } = useTranslation();
   const shortlist = useOpportunityChoices();
   const button = useRef(null);
@@ -166,12 +166,21 @@ export function SavedButton() {
     if (!next) button.current?.focus({ preventScroll: true });
   }
 
+  const label = count ? t('shortlist.withCount', { count }) : t('shortlist.title');
+  const badge = count > 0 && <span className="header-saved-count" aria-hidden="true">{count}</span>;
   return <>
-    <Button ref={button} variant="outline" className="header-saved" aria-haspopup="dialog"
-      aria-label={count ? t('shortlist.withCount', { count }) : t('shortlist.title')} onClick={() => show(true)}>
-      <SavedIcon size={22} />
-      {count > 0 && <span className="header-saved-count" aria-hidden="true">{count}</span>}
-    </Button>
+    {dock ? (
+      <button ref={button} type="button" className="dock-item" aria-haspopup="dialog" aria-label={label}
+        aria-current={open ? 'page' : undefined} onClick={() => show(true)}>
+        <span className="dock-icon"><SavedIcon size={22} />{badge}</span>
+        <span className="dock-label" aria-hidden="true">{t('shortlist.saved')}</span>
+      </button>
+    ) : (
+      <Button ref={button} variant="outline" className="header-saved" aria-haspopup="dialog" aria-label={label} onClick={() => show(true)}>
+        <SavedIcon size={22} />
+        {badge}
+      </Button>
+    )}
     {open && <SavedDialog shortlist={shortlist} onClose={() => show(false)} />}
   </>;
 }

@@ -364,5 +364,9 @@
   "setup.organizerProfile": "Your organizer profile",
   "setup.firstListing": "Your first listing",
   "swipe.completeHintPhone": "Open Shortlist for what you saved, or try Map.",
-  "swipe.review": "Look at passes again"
+  "swipe.review": "Look at passes again",
+  "dock.label": "App navigation",
+  "dock.serve": "Serve",
+  "dock.garden": "Garden",
+  "dock.more": "More"
 }

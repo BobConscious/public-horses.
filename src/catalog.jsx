@@ -1,6 +1,6 @@
 import { CutScene } from './components/cut-paper.jsx';
 import { useTranslation } from 'react-i18next';
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpDown, ArrowUpRight, CircleCheck, List, MapPin } from 'lucide-react';
 import { fields } from '../shared/catalog.js';
 import { serviceModes, volunteerKinds } from '../shared/volunteering.js';
@@ -12,6 +12,7 @@ import { FeaturedOpportunities, filterListings, initialListingFilters, ListingFi
 import { SeedIcon } from './components/seed-icon.jsx';
 import { ShareShift, ShiftFacts } from './components/shift-details.jsx';
 import { useOpportunityChoices } from './shortlist.jsx';
+import { usePhone, viewChanged, viewRequest } from './use-phone.js';
 import { ServiceConfirmation } from './service-confirmation.jsx';
 import { OpportunityFeedback } from './service-feedback.jsx';
 import { applyVolunteerPreferences } from '../shared/volunteer-preferences.js';
@@ -28,16 +29,6 @@ const swipeLimit = 5;
 // Phones get swipe and map. Wider screens get list and map.
 const phoneViews = ['swipe', 'map'];
 const wideViews = ['list', 'map'];
-const phoneQuery = '(max-width: 770px)';
-function subscribePhone(onChange) {
-  const query = window.matchMedia(phoneQuery);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-function usePhone() {
-  return useSyncExternalStore(subscribePhone, () => window.matchMedia(phoneQuery).matches, () => false);
-}
-
 class MapBoundary extends Component {
   state = { failed: false };
 
@@ -138,13 +129,22 @@ export function HomePage({ user, sessionReady }) {
     else url.searchParams.delete('city');
     url.hash = 'projects';
     window.history.replaceState(window.history.state, '', url);
+    window.dispatchEvent(new CustomEvent(viewChanged, { detail: nextView }));
   }
 
   function changeView(nextView) {
-    if (nextView === view) return;
-    setDirectoryView(nextView, selectedCity);
+    if (nextView !== view) setDirectoryView(nextView, selectedCity);
     directory.current?.scrollIntoView();
   }
+
+  // The phone dock asks for Swipe or Map.
+  const requestView = useRef(changeView);
+  requestView.current = changeView;
+  useEffect(() => {
+    const onRequest = (event) => requestView.current(event.detail);
+    window.addEventListener(viewRequest, onRequest);
+    return () => window.removeEventListener(viewRequest, onRequest);
+  }, []);
 
   function browseAll() {
     changeView(allowedViews[0]);

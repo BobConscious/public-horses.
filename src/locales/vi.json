@@ -364,5 +364,9 @@
   "setup.organizerProfile": "Hồ sơ người tổ chức của bạn",
   "setup.firstListing": "Tin đăng đầu tiên của bạn",
   "swipe.completeHintPhone": "Mở Đã lưu để xem những gì bạn đã lưu, hoặc thử Bản đồ.",
-  "swipe.review": "Xem lại những gì đã bỏ qua"
+  "swipe.review": "Xem lại những gì đã bỏ qua",
+  "dock.label": "Điều hướng ứng dụng",
+  "dock.serve": "Phục vụ",
+  "dock.garden": "Khu vườn",
+  "dock.more": "Thêm"
 }
