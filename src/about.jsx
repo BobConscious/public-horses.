@@ -30,7 +30,7 @@ export function AboutPage() {
           <p className="about-scene__lead">{t('about.mission')}</p>
           <p>{t('about.lead')}</p>
           <p>{t('about.definition')} {t('about.story')}</p>
-          <Button href="/#projects">{t('home.find')}</Button>
+          <Button href="/serve">{t('home.find')}</Button>
         </GardenScene>
         <GardenScene scene={scenes[1]} reverse>
           <h2 id="about-give">{t('about.help')}</h2>

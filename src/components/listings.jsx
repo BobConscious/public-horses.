@@ -7,6 +7,7 @@ import { dateLabel, fieldName, kindName, listingTypeName } from '../ui.jsx';
 import { Button } from './controls.jsx';
 import { ShareShift, ShiftFacts, ShiftStatus } from './shift-details.jsx';
 import { SavedIcon, Spark } from './cut-paper.jsx';
+import { CutFilterIcon, CutSearchIcon } from './cut-icons.jsx';
 import { SeedIcon } from './seed-icon.jsx';
 import './listings.css';
 
@@ -33,17 +34,87 @@ export function filterListings(projects, { query, type, field, help = 'all', mod
   });
 }
 
-export function ListingFilters({ filters, onChange, children, active = false }) {
+export function ListingFilters({ filters, onChange, children, active = false, immersive = false, lead = null }) {
   const { t } = useTranslation();
   const searchId = useId();
   const moreId = useId();
   const searchInput = useRef(null);
   const [expanded, setExpanded] = useState(false);
+  const [searching, setSearching] = useState(false);
   const refined = active || filters.type !== 'all' || (filters.help ?? 'all') !== 'all' || Boolean(filters.mode) || Boolean(filters.maxMinutes);
 
   function clearSearch() {
     searchInput.current?.focus();
     onChange({ ...filters, query: '' });
+  }
+
+  const flowers = (
+    <fieldset className="field-filters">
+      <legend>{t('catalog.filterFlower')}</legend>
+      <div className="field-options">
+        {fieldOptions.map(({ id }) => (
+          <button key={id} type="button" aria-pressed={filters.field === id}
+            onClick={() => onChange({ ...filters, field: id })}>
+            {id !== 'all' && <SeedIcon field={id} size={22} />}
+            {id === 'all' ? t('catalog.allFlowers') : fieldName(id)}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+
+  // Phones, full screen: a cut-out search icon that opens into a field, and a cut-out filter icon that opens a panel.
+  if (immersive) {
+    const searchOpen = searching || Boolean(filters.query);
+    return (
+      <div className="catalog-controls immersive-controls">
+        <div className="immersive-bar">
+          {lead}
+          <div className="immersive-tools">
+            {searchOpen ? (
+              <div className="search-box immersive-search">
+                <CutSearchIcon size={22} />
+                <label className="sr-only" htmlFor={searchId}>{t('catalog.search')}</label>
+                <input ref={searchInput} id={searchId} type="search" autoFocus value={filters.query}
+                  onChange={(event) => onChange({ ...filters, query: event.target.value })} placeholder={t('catalog.searchHint')} />
+                <button type="button" aria-label={t('catalog.clearSearch')} onClick={() => { onChange({ ...filters, query: '' }); setSearching(false); }}>
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="cut-button" aria-label={t('catalog.search')} onClick={() => setSearching(true)}>
+                <CutSearchIcon />
+              </button>
+            )}
+            <button type="button" className="cut-button" aria-label={t('catalog.filters')} aria-controls={moreId} aria-expanded={expanded}
+              data-refined={refined || filters.field !== 'all' || undefined} onClick={() => setExpanded(!expanded)}>
+              <CutFilterIcon />
+            </button>
+          </div>
+        </div>
+        <div id={moreId} className="immersive-panel" hidden={!expanded}>
+          {flowers}
+          <div className="catalog-filter-fields">
+            <label className="catalog-select-label">
+              {t('catalog.listingType')}
+              <select value={filters.type} onChange={(event) => onChange({ ...filters, type: event.target.value })}>
+                <option value="all">{t('catalog.allListings')}</option>
+                {listingTypes.map(({ id }) => <option key={id} value={id}>{listingTypeName(id)}</option>)}
+              </select>
+            </label>
+            <label className="catalog-select-label">
+              {t('catalog.ways')}
+              <select value={filters.help ?? 'all'} onChange={(event) => onChange({ ...filters, help: event.target.value })}>
+                <option value="all">{t('catalog.allWays')}</option>
+                {supportKinds.map(({ id }) => <option key={id} value={id}>{kindName(id)}</option>)}
+              </select>
+            </label>
+            {children}
+          </div>
+          <Button onClick={() => setExpanded(false)}>{t('action.done')}</Button>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -79,18 +150,7 @@ export function ListingFilters({ filters, onChange, children, active = false }) 
         </label>
         {children}
       </div>
-      <fieldset className="field-filters">
-        <legend>{t('catalog.filterFlower')}</legend>
-        <div className="field-options">
-          {fieldOptions.map(({ id }) => (
-            <button key={id} type="button" aria-pressed={filters.field === id}
-              onClick={() => onChange({ ...filters, field: id })}>
-              {id !== 'all' && <SeedIcon field={id} size={22} />}
-              {id === 'all' ? t('catalog.allFlowers') : fieldName(id)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      {flowers}
 
     </div>
   );

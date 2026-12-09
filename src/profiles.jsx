@@ -14,7 +14,7 @@ export function ProfilePage({ slug }) {
 
   return (
     <div className="profile-page container">
-      <a className="back-link" href="/#projects"><ArrowLeft size={17} aria-hidden="true" /> {t('profile.allProjects')}</a>
+      <a className="back-link" href="/serve"><ArrowLeft size={17} aria-hidden="true" /> {t('profile.allProjects')}</a>
       {!profile ? <LoadState state={load} /> : (
         <>
           <header className="profile-header">
@@ -34,7 +34,7 @@ export function ProfilePage({ slug }) {
             <h2 id="profile-projects-title">{t('profile.open')}</h2>
             {projects.length ? <ProjectCards projects={projects} heading="h3" /> : <div className="form-actions">
               <p>{t('profile.noOpen')}</p>
-              <Button href="/#projects" variant="outline">{t('board.browse')}</Button>
+              <Button href="/serve" variant="outline">{t('board.browse')}</Button>
             </div>}
           </section>
           {organization && <OrganizationGarden plots={garden} hasOpenListings={projects.length > 0} demo={profile.demo} />}

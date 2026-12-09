@@ -12,7 +12,3 @@ function subscribe(onChange) {
 export function usePhone() {
   return useSyncExternalStore(subscribe, () => window.matchMedia(phoneQuery).matches, () => false);
 }
-
-// The dock and the opportunities page share the directory view through these events.
-export const viewRequest = 'ph-directory-view';
-export const viewChanged = 'ph-directory-view-changed';

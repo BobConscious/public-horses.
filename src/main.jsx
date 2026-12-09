@@ -5,12 +5,12 @@ import { LogIn, LogOut, Menu, X } from 'lucide-react';
 import { api } from './http.js';
 import { AboutPage } from './about.jsx';
 import { AccountPage } from './auth.jsx';
-import { HomePage, ProjectPage, clearSupportAttempts } from './catalog.jsx';
+import { DirectoryPage, HomePage, ProjectPage, clearSupportAttempts } from './catalog.jsx';
 import { Button } from './components/controls.jsx';
 import { LanguageSwitcher } from './components/language-switcher.jsx';
 import { ProfilePage } from './profiles.jsx';
 import { SavedButton } from './shortlist.jsx';
-import { usePhone, viewChanged, viewRequest } from './use-phone.js';
+import { usePhone } from './use-phone.js';
 import { CutShape } from './components/cut-paper.jsx';
 import { palette } from './components/cut-shapes.js';
 import { ConcernDesk } from './service-feedback.jsx';
@@ -57,17 +57,18 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
   }
 
   function current(route) {
-    return path === route || route === '/' && /^\/(projects|profiles)\//.test(path) ? 'page' : undefined;
+    return path === route || route === '/serve' && /^\/(projects|profiles)\//.test(path) ? 'page' : undefined;
   }
 
-  return (
+  return (<>
     <header className="site-header">
       <a href="#main" className="skip-link">{t('nav.skip')}</a>
       <div className="header-inner container">
         <Wordmark />
         <nav className="site-navigation" id="site-navigation" data-expanded={expanded} aria-label={t('nav.main')}>
           <div className="nav-pages">
-            {!phone && <a href="/#projects" aria-current={current('/')}>{t('nav.projects')}</a>}
+            {phone ? <a href="/" aria-current={path === '/' ? 'page' : undefined}>{t('nav.home')}</a>
+              : <a href="/serve" aria-current={current('/serve')}>{t('nav.projects')}</a>}
             {user && <a href="/volunteer" aria-current={current('/volunteer')}>{t('nav.matches')}</a>}
             <a href="/about" aria-current={current('/about')}>{t('nav.about')}</a>
             <a href="/features" aria-current={current('/features')}>{t('nav.features')}</a>
@@ -82,7 +83,7 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
               : <a href="/sign-in" aria-current={current('/sign-in')}>{t('auth.signIn')}</a>)}
           </div>
           <div className="nav-actions">
-            <Button href="/?give=1#projects" variant="outline">{t('nav.donate')}</Button>
+            <Button href="/serve?give=1" variant="outline">{t('nav.donate')}</Button>
             {!user && <Button href="/onboarding">{t('nav.start')}</Button>}
           </div>
           <LanguageSwitcher className="site-language--menu" />
@@ -101,26 +102,14 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
         </div>}
       </div>
       {error && <div className="container"><ErrorNotice error={error} /></div>}
-      {phone && <Dock path={path} more={expanded} onMore={setExpanded} />}
     </header>
-  );
-}
-
-function readView() {
-  return new URLSearchParams(window.location.search).get('view') === 'map' ? 'map' : 'swipe';
+    {phone && <Dock path={path} more={expanded} onMore={setExpanded} />}
+  </>);
 }
 
 // Phones: the main places sit under the thumb, like an app's tab bar.
 function Dock({ path, more, onMore }) {
   const { t } = useTranslation();
-  const [view, setView] = useState(readView);
-  const home = path === '/';
-
-  useEffect(() => {
-    const onChange = (event) => setView(event.detail === 'map' ? 'map' : 'swipe');
-    window.addEventListener(viewChanged, onChange);
-    return () => window.removeEventListener(viewChanged, onChange);
-  }, []);
 
   useEffect(() => {
     if (!more) return undefined;
@@ -129,30 +118,19 @@ function Dock({ path, more, onMore }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [more, onMore]);
 
-  function openView(nextView) {
-    return (event) => {
-      onMore(false);
-      if (!home) return;
-      event.preventDefault();
-      window.dispatchEvent(new CustomEvent(viewRequest, { detail: nextView }));
-    };
-  }
-
-  const serveActive = home && view !== 'map' && !more;
-  const mapActive = home && view === 'map' && !more;
-  const gardenActive = path.startsWith('/garden') && !more;
+  const here = (route) => !more && (path === route || path.startsWith(route + '/')) ? 'page' : undefined;
   return <>
     {more && <button type="button" className="dock-scrim" aria-label={t('nav.menuClose')} onClick={() => onMore(false)} />}
     <nav className="dock" aria-label={t('dock.label')}>
-      <a className="dock-item" href="/#projects" aria-current={serveActive ? 'page' : undefined} onClick={openView('swipe')}>
+      <a className="dock-item" href="/serve" aria-current={here('/serve') ?? (!more && path.startsWith('/projects/') ? 'page' : undefined)}>
         <span className="dock-icon"><CutShape name="horse" color={palette.ink} /></span>
         <span className="dock-label">{t('dock.serve')}</span>
       </a>
-      <a className="dock-item" href="/?view=map#projects" aria-current={mapActive ? 'page' : undefined} onClick={openView('map')}>
+      <a className="dock-item" href="/map" aria-current={here('/map')}>
         <span className="dock-icon"><CutShape name="sun" color={palette.ochre} /></span>
         <span className="dock-label">{t('catalog.map')}</span>
       </a>
-      <a className="dock-item" href="/garden" aria-current={gardenActive ? 'page' : undefined}>
+      <a className="dock-item" href="/garden" aria-current={here('/garden')}>
         <span className="dock-icon dock-icon--leaf"><CutShape name="leaf" color={palette.olive} /></span>
         <span className="dock-label">{t('dock.garden')}</span>
       </a>
@@ -173,7 +151,7 @@ function Footer({ path }) {
       <div className="container footer-inner">
         <Wordmark />
         <nav aria-label={t('nav.footer')}>
-          <a href="/#projects">{t('nav.explore')}</a>
+          <a href="/serve">{t('nav.explore')}</a>
           <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>{t('nav.about')}</a>
           <a href="/features" aria-current={path === '/features' ? 'page' : undefined}>{t('nav.features')}</a>
           <a href="/garden">{t('nav.garden')}</a>
@@ -187,7 +165,7 @@ function Footer({ path }) {
 
 function NotFound() {
   const { t } = useTranslation();
-  return <section className="page-panel container"><h1>{t('site.missing')}</h1><p>{t('site.tryDirectory')}</p><a href="/#projects" className="button button-primary">{t('nav.explore')}</a></section>;
+  return <section className="page-panel container"><h1>{t('site.missing')}</h1><p>{t('site.tryDirectory')}</p><a href="/serve" className="button button-primary">{t('nav.explore')}</a></section>;
 }
 
 function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
@@ -205,7 +183,9 @@ function App({ AuthPage = AccountPage, onSignOut, clerkSessionId }) {
   const memberUnavailable = clerkSignedIn && sessionReady && !user;
   const loadingMember = !sessionReady && (path === '/garden' || isAuthPage && clerkSignedIn);
   let page;
-  if (path === '/') page = <HomePage user={user} sessionReady={sessionReady} />;
+  if (path === '/') page = <HomePage />;
+  else if (path === '/serve') page = <DirectoryPage user={user} sessionReady={sessionReady} mode="serve" />;
+  else if (path === '/map') page = <DirectoryPage user={user} sessionReady={sessionReady} mode="map" />;
   else if (path === '/about') page = <AboutPage />;
   else if (path === '/features') page = (
     <Suspense fallback={<p className="loading container" role="status">{t('site.loading')}</p>}>
@@ -270,6 +250,17 @@ function Root() {
     return <Suspense fallback={<p className="loading container" role="status">{t('site.openingDemo')}</p>}><DemoExperience /></Suspense>;
   }
   return <LiveRoot />;
+}
+
+// Old directory links (/#projects, /?view=map, /?give=1...) now live on /serve and /map.
+if (window.location.pathname === '/') {
+  const query = new URLSearchParams(window.location.search);
+  if (window.location.hash === '#projects' || ['view', 'give', 'for', 'city', 'shortlist', 'guide'].some((key) => query.has(key))) {
+    const target = query.get('view') === 'map' ? '/map' : '/serve';
+    query.delete('view');
+    const rest = query.toString();
+    window.history.replaceState(window.history.state, '', target + (rest ? '?' + rest : ''));
+  }
 }
 
 createRoot(document.getElementById('root')).render(<StrictMode><Root /></StrictMode>);

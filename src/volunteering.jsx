@@ -191,7 +191,7 @@ export function VolunteerPage({ user, sessionReady }) {
       {!sessionReady ? <p role="status">{t('site.checkSession')}</p> : !user ? (
         <div className="form-actions">
           <Button href={signInLink('/volunteer')}>{t('volunteer.signIn')}</Button>
-          <Button href="/#projects" variant="outline">{t('board.browse')}</Button>
+          <Button href="/serve" variant="outline">{t('board.browse')}</Button>
         </div>
       ) : !account.data ? <LoadState state={account} /> : (
         <>
@@ -201,7 +201,7 @@ export function VolunteerPage({ user, sessionReady }) {
           )}
           <SentOffers offers={account.data.offers.filter(({ id }) => !withdrawn.includes(id))}
             onWithdraw={(id) => setWithdrawn((ids) => [...ids, id])} />
-          <Button href="/#projects" variant="outline">{t('board.all')}</Button>
+          <Button href="/serve" variant="outline">{t('board.all')}</Button>
         </>
       )}
     </div>

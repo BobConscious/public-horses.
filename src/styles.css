@@ -280,3 +280,60 @@ p { line-height: var(--leading-ui); }
   .nav-account { justify-self: start; padding: var(--space-1) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 }
 
+
+/* Home: beliefs, then volunteers, then organizers. */
+.idea-section { padding-block: var(--gap-section); border-top: 1px solid var(--line); }
+.idea-section h2 { max-width: 20ch; margin: 0 0 var(--gap-group); font-size: clamp(32px, 5vw, 48px); line-height: var(--leading-heading); }
+.idea-eyebrow { margin: 0 0 var(--gap-related); color: var(--ph-terracotta-text); font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.idea-lede { max-width: 640px; margin: 0 0 var(--gap-group); font-size: 20px; line-height: var(--leading-reading); }
+.idea-purpose { margin: 0 0 var(--space-6); font-weight: 600; }
+.idea-lede + .idea-eyebrow { margin-top: var(--space-12); }
+.idea-belief-line { max-width: 24ch; margin: 0 0 var(--gap-related); font-family: var(--font-display); font-weight: 500; font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 48; font-size: 32px; line-height: var(--leading-heading); color: var(--ph-ultramarine); }
+.idea-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--gap-group) var(--space-6); max-width: 960px; margin: 0; padding: 0; list-style: none; }
+.idea-values li { line-height: var(--leading-ui); }
+.idea-values strong { display: block; font-family: var(--font-display); font-weight: 500; font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 48; font-size: 24px; line-height: var(--leading-heading); }
+.idea-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-6); margin: 0 0 var(--space-6); padding: 0; list-style: none; counter-reset: step; }
+.idea-steps li { display: flex; gap: var(--gap-group); align-items: flex-start; }
+.idea-steps h3 { margin: 0 0 var(--gap-inside); font-size: 24px; line-height: var(--leading-heading); }
+.idea-steps p { margin: 0; color: var(--muted); }
+.idea-step-shape { flex: 0 0 48px; width: 48px; height: 48px; }
+.idea-step-shape--sun { padding: 4px; box-sizing: border-box; }
+
+/* Phones: Serve and Map fill the screen above the dock. */
+.cut-button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--ph-ink); border-radius: var(--radius-control); background: var(--ph-card); box-shadow: 2px 2px 0 var(--ph-ink); cursor: pointer; }
+.cut-button[aria-expanded='true'] { background: var(--ph-sand); box-shadow: none; translate: 2px 2px; }
+.cut-button[data-refined]::after { content: ''; position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; background: var(--ph-terracotta); }
+@media (max-width: 770px) {
+  body.immersive .site-footer, body.immersive .demo-notice, body.immersive .header-inner > .wordmark { display: none; }
+  body.immersive .site-header { border: 0; }
+  body.immersive .header-inner { min-height: 0; }
+  body.immersive .site-main { padding: 0; }
+  body.immersive .catalog-section { width: 100%; height: calc(100dvh - var(--dock-height) - env(safe-area-inset-bottom)); display: flex; flex-direction: column; padding: var(--space-3) var(--space-3) 0; box-sizing: border-box; overflow: hidden; }
+  body.immersive .catalog-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap-related); }
+  body.immersive .catalog-results { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  body.immersive .catalog-match-link, body.immersive .catalog-preferences p { display: none; }
+  .immersive-controls { position: relative; }
+  .immersive-bar { display: flex; align-items: center; gap: var(--gap-related); min-height: 44px; }
+  .immersive-bar .help-guide-open { margin: 0; min-width: 0; font-size: 14px; }
+  .immersive-tools { position: relative; display: flex; gap: var(--gap-related); margin-inline-start: auto; }
+  .immersive-search { position: absolute; z-index: 5; right: 52px; width: calc(100vw - 24px - 52px); min-height: 44px; box-sizing: border-box; padding-inline-start: var(--gap-related); border: 1.5px solid var(--ph-ink); background: var(--ph-card); animation: immersive-open 180ms steps(3, end) both; }
+  .immersive-panel { position: absolute; z-index: 6; top: calc(100% + var(--gap-related)); left: 0; right: 0; max-height: calc(100dvh - var(--dock-height) - 96px); overflow-y: auto; display: grid; gap: var(--gap-group); padding: var(--space-4); border: 1.5px solid var(--ph-ink); border-radius: var(--radius-panel); background: var(--ph-card); box-shadow: 3px 3px 0 var(--ph-ink); }
+  .immersive-panel[hidden] { display: none; }
+  .immersive-panel .field-filters { margin: 0; }
+  .immersive-panel .field-options { flex-wrap: wrap; overflow: visible; padding: 0; }
+  .immersive-panel .catalog-filter-fields { margin: 0; padding: 0; border: 0; background: none; }
+  /* Swipe: one card fills the screen, Pass and Save under the thumb. */
+  body.immersive .swipe-deck { flex: 1; min-height: 0; width: 100%; max-width: none; display: flex; flex-direction: column; }
+  body.immersive .swipe-track { flex: 1; block-size: auto; min-height: 0; }
+  body.immersive .swipe-navigation { order: 3; margin: var(--gap-related) 0 var(--space-3); }
+  body.immersive .swipe-navigation > .button { flex: 1; min-height: 48px; justify-content: center; }
+  body.immersive .swipe-cue { position: absolute; z-index: 2; left: 0; right: 0; bottom: 72px; min-height: 0; margin: 0; pointer-events: none; }
+  body.immersive .swipe-hint { display: none; }
+  /* Map: the map fills the screen. */
+  body.immersive .catalog-results > .project-map, body.immersive .project-map { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; border: 0; background: none; }
+  body.immersive .project-map__bar { position: absolute; z-index: 3; right: var(--space-2); bottom: var(--space-2); }
+  body.immersive .project-map__bar > div, body.immersive .project-map > h3, body.immersive .project-map__places, body.immersive .unmapped-listings, body.immersive .project-map__credit { display: none; }
+  body.immersive .project-map__canvas { flex: 1; height: auto; min-height: 0; }
+}
+@keyframes immersive-open { from { clip-path: inset(0 0 0 100%); } 34% { clip-path: inset(0 0 0 66%); } 67% { clip-path: inset(0 0 0 33%); } to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) { .immersive-search { animation: none; } }
