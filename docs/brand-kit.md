@@ -173,6 +173,14 @@ Use cut-paper compositions first. Use real photos only of real service, supplied
 - **Lines:** use a 1 px Line rule to divide. Use a 2 px Ink rule only on the service label and table heads.
 - **Depth:** keep surfaces flat. The only shadow is `3px 3px 0 Ink`, and only on a lifted cut shape.
 - **Touch targets:** at least 44 by 44 px, with 8 px between them.
+- **Proximity:** space shows what belongs together. Use three steps and keep them distinct:
+  - Inside a group (a label and its value, a title and its byline): 4 to 8 px.
+  - Between groups in a component (header, summary, facts, actions): 16 px.
+  - Between sections of a page: 48 px or more.
+  - Never give every row the same gap. If two things belong together, the gap between them is smaller than the gap around them.
+- **One line, not three:** merge small labels into one line where you can. A card opens with one meta line, such as the seed icon, "Health · Volunteer opportunity", then the title.
+- **Line height:** headlines 1.08, interface text 1.5, long reading 1.6. Small captions never go above 1.5.
+- **Tokens:** use `--gap-inside`, `--gap-related`, `--gap-group`, and `--gap-section` in CSS, never raw pixel values.
 
 ## Components
 

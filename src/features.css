@@ -1,7 +1,7 @@
 .features-intro {
   background: var(--paper);
   border-bottom: 1px solid var(--line);
-  padding-block: clamp(28px, 4vw, 54px);
+  padding-block: clamp(24px, 4vw, 48px);
 }
 
 .features-intro h1 {
@@ -29,7 +29,7 @@
   grid-template-columns: minmax(160px, 210px) minmax(0, 1fr);
   align-items: start;
   gap: clamp(24px, 5vw, 72px);
-  padding-block: var(--space-8) clamp(46px, 6vw, 80px);
+  padding-block: var(--space-8) clamp(48px, 6vw, 72px);
   overflow-wrap: anywhere;
 }
 
@@ -68,7 +68,7 @@
 
 .features-sections {
   display: grid;
-  gap: clamp(28px, 4vw, 52px);
+  gap: clamp(24px, 4vw, 48px);
   min-width: 0;
 }
 

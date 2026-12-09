@@ -96,13 +96,11 @@
   background: var(--paper);
   overflow-wrap: anywhere;
 }
-.project-card-meta { display: flex; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); font-size: var(--text-caption); }
-.project-card-seed { color: var(--muted); }
-.project-card-seed span { display: block; }
-.project-card-seed strong { display: flex; align-items: center; gap: var(--space-1); color: var(--forest); font-size: var(--text-control); }
-.project-card-seed svg { flex: 0 0 auto; }
-.project-card-type { max-width: 52%; text-align: end; color: var(--forest); font-weight: 650; }
-.project-card :is(h2, h3) { font-size: clamp(25px, 2.35vw, 33px); letter-spacing: -.01em; }
+.project-card-meta { display: flex; align-items: center; gap: var(--gap-related); margin-bottom: var(--gap-related); color: var(--muted); font-size: var(--text-caption); line-height: var(--leading-ui); }
+.project-card-meta svg { flex: 0 0 auto; }
+.project-card-meta p { margin: 0; }
+.project-card-meta strong { color: var(--forest); font-weight: 650; }
+.project-card :is(h2, h3) { font-size: clamp(25px, 2.35vw, 33px); line-height: var(--leading-heading); letter-spacing: -.01em; text-wrap: balance; }
 .project-card-link {
   text-decoration: underline;
   text-decoration-color: var(--control-border);
@@ -122,10 +120,10 @@
   position: relative;
   z-index: 2;
 }
-.project-byline { margin-top: var(--space-2); color: var(--muted); font-size: var(--text-control); }
+.project-byline { margin-top: var(--gap-inside); line-height: var(--leading-ui); color: var(--muted); font-size: var(--text-control); }
 .profile-link { color: var(--ink); font-weight: 650; text-decoration: underline; text-decoration-color: var(--control-border); text-underline-offset: 3px; }
-.project-card-summary { display: flex; align-items: flex-start; gap: var(--space-3); margin-block: var(--space-3) var(--space-4); }
-.project-summary { flex: 1; max-width: 58ch; color: var(--muted); }
+.project-card-summary { display: flex; align-items: flex-start; gap: var(--space-3); margin-block: var(--space-3) var(--gap-group); }
+.project-summary { flex: 1; max-width: 58ch; color: var(--muted); line-height: var(--leading-ui); }
 .project-card-image {
   width: clamp(72px, 31%, 122px);
   aspect-ratio: 4 / 3;
@@ -134,11 +132,11 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
 }
-.project-facts { display: grid; gap: var(--space-1); margin: auto 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--text-caption); }
+.project-facts { display: grid; gap: 2px; margin: auto 0 0; padding-top: var(--space-3); line-height: var(--leading-ui); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--text-caption); }
 .project-facts div { display: grid; grid-template-columns: minmax(85px, .37fr) minmax(0, 1fr); gap: var(--space-2); }
 .project-facts dt { font-weight: 650; }
 .project-facts dd { margin: 0; }
-.project-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
+.project-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-related); margin-top: var(--gap-group); }
 .project-card-actions .button { padding-inline: var(--space-3); }
 .project-pass-status { padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--sage); color: var(--ink); font-size: var(--text-caption); }
 
@@ -181,7 +179,7 @@
 }
 
 .featured-opportunities {
-  padding-block: clamp(var(--space-4), 3.5vw, 42px) var(--space-6);
+  padding-block: clamp(var(--space-4), 3.5vw, 48px) var(--space-6);
   border-bottom: 1px solid var(--line);
 }
 .featured-opportunities-header, .featured-opportunities-actions {

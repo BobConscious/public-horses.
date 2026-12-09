@@ -48,6 +48,15 @@
   --space-8: 32px;
   --space-12: 48px;
   --space-18: 72px;
+  /* Proximity: space shows what belongs together. Inside a group is tight,
+     between groups is clearly bigger, between sections is biggest. */
+  --gap-inside: var(--space-1);
+  --gap-related: var(--space-2);
+  --gap-group: var(--space-4);
+  --gap-section: var(--space-12);
+  --leading-heading: 1.08;
+  --leading-ui: 1.5;
+  --leading-reading: 1.6;
   --radius-control: 4px;
   --radius-panel: 4px;
   --radius-label: 0;

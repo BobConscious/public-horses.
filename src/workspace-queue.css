@@ -5,30 +5,30 @@
   align-items: center;
   gap: 8px 16px;
 }
-.workspace-queue-heading { justify-content: space-between; margin-bottom: 14px; }
+.workspace-queue-heading { justify-content: space-between; margin-bottom: 12px; }
 .workspace-queue-heading h2, .workspace-outcome h2 { font-size: clamp(28px, 4vw, 36px); }
 .workspace-filters {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: end;
-  gap: 14px;
+  gap: 12px;
   margin-bottom: 16px;
 }
-.workspace-status-filter { display: flex; flex-wrap: wrap; gap: 6px; }
-.workspace-status-filter .button { padding-inline: 10px; }
+.workspace-status-filter { display: flex; flex-wrap: wrap; gap: 4px; }
+.workspace-status-filter .button { padding-inline: 8px; }
 .workspace-status-filter .button span { font-variant-numeric: tabular-nums; margin-left: 3px; }
 .workspace-card-status .record-status { margin-bottom: 0; }
 .record-status[data-status='fulfilled'] { color: var(--forest-dark); background: var(--sage); }
 .record-status:is([data-status='expired'], [data-status='closed']) { color: var(--muted); background: var(--cream); }
 .workspace-card > h3 { font-size: clamp(25px, 4vw, 34px); margin-top: 8px; }
 .workspace-card .form-actions { margin-top: 12px; }
-.workspace-response-links { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; }
+.workspace-response-links { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; margin: 0; padding: 0; }
 .workspace-response-links a { display: inline-flex; align-items: center; gap: 4px; min-height: var(--control-min); }
 .workspace-empty { color: var(--muted); padding-block: 12px; }
 .workspace-outcome {
   width: min(calc(100% - 36px), 470px);
-  padding: clamp(18px, 4vw, 30px);
+  padding: clamp(16px, 4vw, 32px);
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
   background: var(--paper);

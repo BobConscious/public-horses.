@@ -19,11 +19,11 @@
   flex-direction: column;
   align-items: start;
   justify-content: center;
-  gap: .7rem;
+  gap: var(--gap-related);
   min-height: clamp(218px, 26vw, 300px);
-  padding-block: 1.25rem;
+  padding-block: var(--space-6);
   border-bottom: 1px solid var(--garden-border);
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-8);
 }
 
 
@@ -37,7 +37,7 @@
 }
 
 @media (max-width: 720px) {
-  .garden-header__art { position: static; width: 100%; height: 180px; order: -1; }
+  .garden-header__art { position: relative; z-index: 0; inset: auto; width: 100%; height: auto; aspect-ratio: 16 / 9; overflow: hidden; order: -1; margin-bottom: var(--space-2); }
 }
 
 .garden-header h1 {
@@ -117,7 +117,7 @@
   width: min(530px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
   margin: auto;
-  padding: clamp(21px, 5vw, 34px);
+  padding: clamp(24px, 5vw, 32px);
   color: var(--garden-ink);
   background: var(--garden-paper);
   border: 1px solid #6B7A3A;
@@ -697,7 +697,7 @@
   .garden-page { width: calc(100% - 30px); }
   .garden-layout { grid-template-areas: 'beds' 'tools'; grid-template-columns: minmax(0, 1fr); }
   .garden-world canvas { aspect-ratio: 276 / 222; }
-  .garden-header { min-height: 204px; }
+  .garden-header { min-height: 0; }
   
 @media (max-width: 360px) {
   .garden-beds__plots { grid-template-columns: repeat(3, minmax(0, 1fr)); }

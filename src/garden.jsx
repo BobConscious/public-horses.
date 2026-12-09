@@ -558,7 +558,7 @@ export default function Garden({ user, boardHref = '/#projects', photosEnabled =
     <main className="garden-page" data-member={Boolean(user)} id="main" tabIndex={-1}>
       <header className="garden-header">
         <div>
-          <h1>{t('nav.garden')}</h1>
+          <h1>{t('garden.title')}</h1>
           <p>{t('garden.intro')}</p>
         </div>
         <span className="garden-privacy"><LockKeyhole size={15} aria-hidden="true" /> {t('garden.private')}</span>

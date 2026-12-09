@@ -8,6 +8,7 @@ Open `/design-system` in a running copy of Public Horses. The gallery uses the s
 - [tokens.json](brand/tokens.json) is the design source. Keep [CSS tokens](../src/tokens.css) in step with it.
 - [CSS tokens](../src/tokens.css) define the shared color, type, spacing, controls, and motion values. The gallery offers the same file for download.
 - [Page styles](../src/styles.css) define the site shell and shared layout. Keep page-specific styles next to their components.
+- Spacing follows proximity: `--gap-inside` (4 px) inside a group, `--gap-related` (8 px) between closely related items, `--gap-group` (16 px) between groups, and `--gap-section` (48 px) between sections. Every margin, padding, and gap uses a value from the 4 to 72 px scale. See [Space and layout](brand-kit.md#space-and-layout).
 
 ## Components
 

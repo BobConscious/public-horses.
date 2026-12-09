@@ -103,11 +103,9 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true, co
   return (
     <article className="project-card">
       <div className="project-card-meta">
-        <p className="project-card-seed">
-          <span>{t('card.seed')}</span>
-          <strong><SeedIcon field={project.field} size={20} /> {fieldName(project.field)}</strong>
-        </p>
-        <p className="project-card-type">{listingTypeName(project.listingType)}</p>
+        <SeedIcon field={project.field} size={18} />
+        <p><span className="sr-only">{t('card.seed')}: </span><strong>{fieldName(project.field)}</strong>
+          <span aria-hidden="true"> · </span>{listingTypeName(project.listingType)}</p>
       </div>
       <Heading>
         {links && !helpAction ? <a className="project-card-link project-card-open" href={`/projects/${encodeURIComponent(project.slug)}`}>

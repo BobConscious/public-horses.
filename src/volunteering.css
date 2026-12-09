@@ -3,19 +3,19 @@
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
-  padding: clamp(16px, 3vw, 26px);
+  padding: clamp(16px, 3vw, 24px);
 }
 .volunteer-profile-form h2, .volunteer-matches h2, .sent-offers h2 { font-size: clamp(26px, 4vw, 36px); }
-.volunteer-options { display: flex; flex-wrap: wrap; gap: 0 18px; }
-.volunteer-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-.volunteer-matches > p, .sent-offers > p { margin-block: 10px; color: var(--muted); }
-.sent-offers { margin-block: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
-.volunteer-offer-list { display: grid; gap: 8px; padding: 0; margin-block: 10px 0; list-style: none; }
+.volunteer-options { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.volunteer-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.volunteer-matches > p, .sent-offers > p { margin-block: 8px; color: var(--muted); }
+.sent-offers { margin-block: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.volunteer-offer-list { display: grid; gap: 8px; padding: 0; margin-block: 8px 0; list-style: none; }
 .volunteer-offer-list > li {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
-  padding: 10px 12px;
+  padding: 8px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -26,18 +26,18 @@
 .volunteer-offer-list p { margin: 3px 0; color: var(--muted); }
 .need-list .need-with-offer { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
 .volunteer-response { grid-column: 1 / -1; width: 100%; }
-.volunteer-response-form { margin-top: 10px; }
+.volunteer-response-form { margin-top: 8px; }
 .project-card .match-reasons {
-  margin-block: 10px 0;
-  padding: 6px 9px;
+  margin-block: 8px 0;
+  padding: 4px 8px;
   color: var(--forest-dark);
   background: var(--sage);
   border-radius: var(--radius-control);
   font-size: var(--text-control);
 }
 .project-card .match-reasons strong { display: block; }
-.project-offers { margin-top: 15px; }
-.project-offers summary { cursor: pointer; color: var(--forest-dark); min-height: var(--control-min); padding-block: 9px; font-weight: 600; }
+.project-offers { margin-top: 16px; }
+.project-offers summary { cursor: pointer; color: var(--forest-dark); min-height: var(--control-min); padding-block: 8px; font-weight: 600; }
 
 @media (max-width: 530px) {
   .need-list .need-with-offer { grid-template-columns: minmax(0, 1fr); }
