@@ -164,9 +164,9 @@ export function AboutPage() {
       <div className="about-chapters">
         <GardenScene scene={scenes[0]} first>
           <h1 id="about-heading">{t('nav.about')} <span>Public Horses</span></h1>
-          <p className="about-scene__lead">{t('about.lead')}</p>
-          <p>{t('about.story')}</p>
-          <p>{t('about.teaching')}</p>
+          <p className="about-scene__lead">{t('about.mission')}</p>
+          <p>{t('about.lead')}</p>
+          <p>{t('about.definition')} {t('about.story')}</p>
           <Button href="/#projects">{t('home.find')}</Button>
           <p className="about-scroll-hint"><ChevronDown size={17} aria-hidden="true" /> {t('about.scroll')}</p>
         </GardenScene>

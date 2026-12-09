@@ -1,0 +1,198 @@
+{
+  "title": "Funciones",
+  "intro": "Encuentra una forma de ayudar, organiza un turno o consulta lo que logró tu comunidad.",
+  "browse": "Explorar oportunidades",
+  "demo": "Probar la demostración",
+  "jump": "En esta página",
+  "pilotNote": "Estas herramientas funcionan en una versión piloto separada para voluntarios.",
+  "sections": {
+    "find": {
+      "title": "Buscar oportunidades",
+      "action": "Abrir el tablón de servicio",
+      "features": {
+        "featured": [
+          "Oportunidades destacadas",
+          "Consulta algunas publicaciones vigentes antes de explorar el tablón completo."
+        ],
+        "filters": [
+          "Búsqueda y filtros",
+          "Encuentra tareas por tema, tiempo disponible, tipo de ayuda o modalidad en línea."
+        ],
+        "views": [
+          "Lista, tarjetas y mapa",
+          "Revisa una lista, desliza las tarjetas o consulta qué ayuda se necesita en cada ciudad."
+        ],
+        "shortlist": [
+          "Lista de oportunidades guardadas",
+          "Guarda oportunidades en este navegador y vuelve cuando quieras decidir."
+        ],
+        "matching": [
+          "Oportunidades afines",
+          "Guarda tus preferencias y consulta por qué una publicación encaja con la forma en que quieres ayudar."
+        ],
+        "profiles": [
+          "Perfiles de organizadores",
+          "Consulta quién publicó la solicitud, qué oportunidades ofrece y qué resultados ha compartido."
+        ]
+      }
+    },
+    "take-part": {
+      "title": "Participar",
+      "action": "Empezar como voluntario",
+      "features": {
+        "details": [
+          "Detalles claros de cada tarea",
+          "Consulta el trabajo, el lugar, el horario y a quién le podría interesar antes de responder."
+        ],
+        "responses": [
+          "Formas de responder",
+          "Ofrece tiempo, habilidades o materiales cuando la publicación lo permita. También puedes usar el enlace del organizador."
+        ],
+        "shifts": [
+          "Turnos programados",
+          "Solicita una plaza a una hora concreta y comparte el enlace del turno con otra persona."
+        ],
+        "giving": [
+          "Donaciones directas",
+          "Abre la página de donaciones del organizador desde una solicitud de fondos y dona allí."
+        ]
+      }
+    },
+    "organize": {
+      "title": "Organizar y publicar",
+      "action": "Abrir el espacio de organización",
+      "features": {
+        "roles": [
+          "Una cuenta para ambos roles",
+          "Publica como persona u organización y participa como voluntario con la misma cuenta."
+        ],
+        "drafts": [
+          "Configuración guiada y borradores",
+          "Crea un perfil de organizador y prepara una solicitud antes de enviarla a revisión."
+        ],
+        "posting": [
+          "Solicitudes concretas",
+          "Explica qué necesitas y cómo sabrás que está hecho. Añade fechas, ciudad, foto y enlace para responder."
+        ],
+        "review": [
+          "Revisión de publicaciones",
+          "Una persona revisa las solicitudes estándar antes de publicarlas en el tablón."
+        ],
+        "manage": [
+          "Gestión de ofertas y cierre",
+          "Revisa las ofertas y cierra la solicitud cuando el trabajo cubra la necesidad."
+        ],
+        "roster": [
+          "Lista de asistentes y equipos",
+          "Confirma plazas y registra la asistencia en una lista. Vincula los turnos que comparte un equipo."
+        ]
+      }
+    },
+    "results": {
+      "title": "Registrar y compartir resultados",
+      "features": {
+        "confirmations": [
+          "Confirmación del servicio",
+          "Pide al organizador que confirme el trabajo que hiciste para contar con un registro de ambas partes."
+        ],
+        "receipts": [
+          "Comprobantes de horas",
+          "Descarga las horas de tu turno cuando el organizador registre tu asistencia."
+        ],
+        "reports": [
+          "Informes de impacto",
+          "Descarga los resultados del turno y el tiempo total de servicio del grupo."
+        ],
+        "organization": [
+          "Jardines públicos de organizaciones",
+          "Muestra las actividades completadas, cuántas personas ayudaron y la próxima oportunidad en el perfil del organizador."
+        ]
+      }
+    },
+    "garden": {
+      "title": "Cuidar tu jardín",
+      "action": "Abrir Mi jardín",
+      "features": {
+        "private": [
+          "Jardín privado de servicio",
+          "Registra la ayuda que diste y planta una semilla vinculada con esa acción."
+        ],
+        "explore": [
+          "Paseo por el jardín",
+          "Explora tus parcelas a tu ritmo o abre una semilla desde la lista."
+        ],
+        "growth": [
+          "Intención, riego y cosecha",
+          "Elige una cualidad que quieras cultivar. Recuerda tu intención y da las gracias al cuidar la semilla."
+        ],
+        "journal": [
+          "Diario privado",
+          "Anota lo que observas después de ayudar y vuelve a leer tus reflexiones con el tiempo."
+        ],
+        "photos": [
+          "Fotos de semillas",
+          "Añade una foto del trabajo o recibe una del organizador cuando confirme tu ayuda."
+        ]
+      }
+    },
+    "access": {
+      "title": "Acceso y apoyo",
+      "features": {
+        "feedback": [
+          "Comentarios privados",
+          "Voluntarios y organizadores pueden enviar cada uno una nota privada sobre su experiencia."
+        ],
+        "concerns": [
+          "Avisos a una persona independiente",
+          "Comunica un problema a una persona responsable de Public Horses. Lee su respuesta en la página de la oportunidad."
+        ],
+        "languages": [
+          "Cinco idiomas",
+          "Usa inglés, ruso, ucraniano, español o vietnamita en las páginas públicas y al solicitar un turno."
+        ],
+        "sample": [
+          "Demostración interactiva",
+          "Prueba las publicaciones, los jardines y las herramientas de organización con datos ficticios."
+        ]
+      }
+    },
+    "volunteer-pilot": {
+      "title": "Programa piloto de voluntariado",
+      "action": "Abrir Mis turnos",
+      "features": {
+        "venues": [
+          "Lugares guardados",
+          "Reutiliza el punto de entrada, la foto, las indicaciones de ropa y el saludo al publicar un turno."
+        ],
+        "quick": [
+          "Turno rápido y dictado",
+          "Dicta o escribe los datos para crear un borrador. Revísalo antes de publicar."
+        ],
+        "welcome": [
+          "Guía para el primer turno",
+          "Consulta dónde quedar, qué llevar puesto, quién te recibirá y a qué hora termina el turno."
+        ],
+        "pass": [
+          "Inscripción de invitados y pase de turno",
+          "Solicita una plaza con tu nombre y teléfono. Vuelve a Mis turnos para ver la confirmación y las indicaciones."
+        ],
+        "buddy": [
+          "Presentarse en compañía y avisar al llegar",
+          "Invita a alguien, pide que te acompañe un voluntario con experiencia o avisa al anfitrión cuando llegues."
+        ],
+        "checkout": [
+          "Confirmación por teléfono o por el anfitrión",
+          "Confirma desde ambos teléfonos si el navegador admite la detección de movimiento. El anfitrión también puede hacerlo desde la lista."
+        ],
+        "practice": [
+          "Prácticas breves y grupos locales",
+          "Escucha un audio breve antes o después del turno. En Comunidad encontrarás actividades locales y jardines públicos."
+        ],
+        "reminders": [
+          "Recordatorios del jardín e invitaciones",
+          "Consulta cuándo puedes regar una semilla verificada. Al avanzar en tu servicio puedes recibir una invitación privada a una actividad local."
+        ]
+      }
+    }
+  }
+}

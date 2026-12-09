@@ -1,0 +1,198 @@
+{
+  "title": "Features",
+  "intro": "Find a way to help, organize a shift, or see what your community accomplished.",
+  "browse": "Browse opportunities",
+  "demo": "Try the demo",
+  "jump": "On this page",
+  "pilotNote": "These tools run in the separate volunteer pilot build.",
+  "sections": {
+    "find": {
+      "title": "Find opportunities",
+      "action": "Open the service board",
+      "features": {
+        "featured": [
+          "Featured opportunities",
+          "See a few current listings before you browse the full board."
+        ],
+        "filters": [
+          "Search and filters",
+          "Find tasks by topic, time, type of help, or whether you can help online."
+        ],
+        "views": [
+          "List, swipe, and map",
+          "Scan a list, swipe through opportunities, or see what’s available by city."
+        ],
+        "shortlist": [
+          "Shortlist",
+          "Save opportunities in this browser and return when you’re ready to decide."
+        ],
+        "matching": [
+          "Volunteer matches",
+          "Save your preferences and see why a listing fits how you want to help."
+        ],
+        "profiles": [
+          "Organizer profiles",
+          "See who posted a request, their current listings, and any public service results."
+        ]
+      }
+    },
+    "take-part": {
+      "title": "Take part",
+      "action": "Get started as a volunteer",
+      "features": {
+        "details": [
+          "Clear task details",
+          "See the work, place, schedule, and who might enjoy it before you respond."
+        ],
+        "responses": [
+          "Ways to respond",
+          "Offer time, skills, or supplies on supported listings or follow the organizer’s response link."
+        ],
+        "shifts": [
+          "Scheduled shifts",
+          "Request a place at a specific time and share the shift link with someone else."
+        ],
+        "giving": [
+          "Give directly",
+          "Open the organizer’s donation page from a funding listing and give there."
+        ]
+      }
+    },
+    "organize": {
+      "title": "Organize and publish",
+      "action": "Open the organizer workspace",
+      "features": {
+        "roles": [
+          "One account for both roles",
+          "Post as a person or an organization and volunteer from the same account."
+        ],
+        "drafts": [
+          "Guided setup and drafts",
+          "Create an organizer profile and prepare a request before you submit it for review."
+        ],
+        "posting": [
+          "Specific requests",
+          "Say what you need and what counts as done. Add dates, a city, a photo, and a response link."
+        ],
+        "review": [
+          "Listing review",
+          "A reviewer checks a standard request before it appears on the public board."
+        ],
+        "manage": [
+          "Manage offers and close requests",
+          "Review offers and mark the request complete when the work meets the need."
+        ],
+        "roster": [
+          "Shift roster and crews",
+          "Confirm places and record attendance from one roster. Link repeat shifts by crew."
+        ]
+      }
+    },
+    "results": {
+      "title": "Record and share results",
+      "features": {
+        "confirmations": [
+          "Service confirmation",
+          "Ask the organizer to confirm work you already did so you have a record from both sides."
+        ],
+        "receipts": [
+          "Verified hours receipts",
+          "Download your shift hours after the organizer records your attendance."
+        ],
+        "reports": [
+          "Impact reports",
+          "Download the group’s shift results and total time served."
+        ],
+        "organization": [
+          "Public organization gardens",
+          "Show completed events, volunteer counts, and the next opportunity on the organizer’s profile."
+        ]
+      }
+    },
+    "garden": {
+      "title": "Tend your garden",
+      "action": "Open My garden",
+      "features": {
+        "private": [
+          "Private service garden",
+          "Record the help you gave and plant a seed tied to that act."
+        ],
+        "explore": [
+          "Walk through the garden",
+          "Explore your plots at your own pace or open a seed directly from the plot list."
+        ],
+        "growth": [
+          "Intention, watering, and harvest",
+          "Choose a quality to cultivate. Return to your intention and give thanks as you tend the seed."
+        ],
+        "journal": [
+          "Private journal",
+          "Note what you notice after serving and return to your reflections over time."
+        ],
+        "photos": [
+          "Seed photos",
+          "Add a photo from the work or receive one from the organizer after they confirm your service."
+        ]
+      }
+    },
+    "access": {
+      "title": "Access and support",
+      "features": {
+        "feedback": [
+          "Private feedback",
+          "Volunteers and organizers can each share a private note about the experience."
+        ],
+        "concerns": [
+          "Independent concern reports",
+          "Send a concern to a Public Horses steward and read their reply on the opportunity page."
+        ],
+        "languages": [
+          "Five languages",
+          "Use English, Russian, Ukrainian, Spanish, or Vietnamese on public pages and when requesting a shift."
+        ],
+        "sample": [
+          "Interactive demo",
+          "Try sample listings, gardens, and organizer tools with fictional records."
+        ]
+      }
+    },
+    "volunteer-pilot": {
+      "title": "Volunteer pilot",
+      "action": "Open My shifts",
+      "features": {
+        "venues": [
+          "Saved venues",
+          "Reuse the entrance pin, entrance photo, clothing notes, and greeting when you post a shift."
+        ],
+        "quick": [
+          "Quick shift and dictation",
+          "Speak or type the details to fill out a shift draft. Check it before you publish."
+        ],
+        "welcome": [
+          "First-shift guide",
+          "See where to meet, what to wear, who will greet you, and when the shift ends."
+        ],
+        "pass": [
+          "Guest signup and shift pass",
+          "Request a place with a name and phone number. Return to My shifts for confirmation and arrival details."
+        ],
+        "buddy": [
+          "Buddy signup and arrival check-in",
+          "Invite a friend, ask to meet a returning volunteer, or tell the host you’ve arrived."
+        ],
+        "checkout": [
+          "Phone checkout and host confirmation",
+          "Confirm from two phones when both browsers support motion. The host can also confirm from the roster."
+        ],
+        "practice": [
+          "Brief practices and local groups",
+          "Play a short audio practice before or after a shift. In Community, find local events and public gardens."
+        ],
+        "reminders": [
+          "Garden reminders and invitations",
+          "See when a verified seed is ready to water. Service milestones can show a private invitation to a local event."
+        ]
+      }
+    }
+  }
+}

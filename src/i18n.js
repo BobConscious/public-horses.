@@ -30,8 +30,11 @@ siteI18n.init({
 
 function updatePageLanguage(language) {
   document.documentElement.lang = language;
-  const about = /^\/about\/?$/.test(window.location.pathname);
-  document.title = siteI18n.t(about ? 'about.documentTitle' : 'site.title');
+  const path = window.location.pathname.replace(/\/$/, '');
+  const defaultTitle = path === '/about' ? 'about.documentTitle' : 'site.title';
+  document.title = path === '/features'
+    ? `${siteI18n.t('nav.features')} | Public Horses`
+    : siteI18n.t(defaultTitle);
 }
 
 updatePageLanguage(siteI18n.resolvedLanguage);

@@ -4,7 +4,9 @@ Use this brief to make project decisions within Bob’s authority. It is an oper
 
 ## Mission and vision
 
-**Mission.** Keep the team focused on helping people post and fulfill acts of service. Give each role a clear result to deliver.
+**Purpose.** Create a culture of compassion.
+
+**Mission.** Keep the team focused on mobilizing compassion. Help people find real needs and organize to meet them. Give each role a clear result to deliver.
 
 **Vision.** People make service a lifelong practice. The board helps them act. The garden helps them reflect on the world they want to create.
 
