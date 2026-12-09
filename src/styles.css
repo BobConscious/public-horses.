@@ -71,7 +71,7 @@ p { line-height: 1.62; }
 
 .catalog-section { padding-block: clamp(29px, 4vw, 55px) 69px; scroll-margin-top: 12px; }
 .catalog-layout { display: grid; grid-template-columns: minmax(180px, .33fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 76px); }
-.catalog-fit-filters { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+.catalog-fit-filters { display: grid; gap: var(--space-3); }
 .catalog-match-link { margin-bottom: var(--space-3); font-size: var(--text-control); }
 .catalog-toolbar {
   position: sticky;
@@ -97,7 +97,7 @@ p { line-height: 1.62; }
 .unmapped-listings h2 { margin-bottom: var(--space-3); font-size: clamp(24px, 3vw, 34px); }
 .result-count { padding-bottom: 8px; color: var(--muted); font-size: 14px; }
 .detail-bylines { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 13px; color: var(--muted); font-size: var(--text-control); }
-.field-label { color: var(--forest); font-weight: 700; }
+.field-label { display: inline-flex; align-items: center; gap: 6px; color: var(--forest); font-weight: 700; }
 
 .site-footer { padding: 31px 0; border-top: 1px solid var(--line); }
 .footer-inner, .footer-inner nav { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
@@ -221,7 +221,7 @@ p { line-height: 1.62; }
   .garden-entrance-copy { padding-block: calc(clamp(200px, 56vw, 280px) + 24px) 32px; }
   .garden-entrance h1 { max-width: 16ch; font-size: clamp(43px, 9vw, 65px); }
   .garden-entrance p { margin-block: 13px 16px; }
-  .catalog-layout { grid-template-columns: 1fr; gap: 20px; }
+  .catalog-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .project-body { grid-template-columns: 1fr; }
 }
 
