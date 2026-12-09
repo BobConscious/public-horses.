@@ -235,7 +235,12 @@ p { line-height: var(--leading-ui); }
   .catalog-section { padding-block: 24px 48px; }
   .catalog-toolbar .result-count { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .catalog-view svg { display: none; }
-  .catalog-shortlist { margin-inline-start: auto; padding-inline: var(--space-2); }
+  .catalog-view .button { min-height: 36px; padding-block: 0; }
+  .catalog-shortlist { margin-inline-start: auto; min-height: 44px; padding-inline: var(--space-3); }
+  .catalog-shortlist .catalog-shortlist-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .catalog-toolbar { margin-bottom: var(--space-3); }
+  .catalog-layout { gap: var(--space-3); }
+  .catalog-match-link { margin-bottom: var(--gap-related); }
   .form-columns { grid-template-columns: 1fr; }
   .footer-inner, .workspace-title { align-items: start; flex-direction: column; }
   .detail-page, .workspace-page, .profile-page { padding-top: 24px; padding-bottom: 32px; }

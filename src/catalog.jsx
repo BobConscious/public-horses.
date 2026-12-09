@@ -205,7 +205,7 @@ export function HomePage({ user, sessionReady }) {
           <p className="result-count" role="status">{t('catalog.count', { count: matches.length })}</p>
           <Button ref={shortlistButton} variant="outline" className="catalog-shortlist" aria-haspopup="dialog"
             aria-label={savedCount ? t('shortlist.withCount', { count: savedCount }) : t('shortlist.title')} onClick={() => showShortlist(true)}>
-            <Bookmark size={17} aria-hidden="true" /> {t('shortlist.title')}
+            <Bookmark size={17} aria-hidden="true" /> <span className="catalog-shortlist-label">{t('shortlist.title')}</span>
             {savedCount > 0 && <span className="shortlist-count">{savedCount}</span>}
           </Button>
         </div>}

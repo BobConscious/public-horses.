@@ -48,29 +48,19 @@ export function ListingFilters({ filters, onChange, children, active = false }) 
   return (
     <div className="catalog-controls">
       <label className="search-label" htmlFor={searchId}>{t('catalog.search')}</label>
+      <div className="catalog-search-row">
       <div className="search-box">
         <Search size={17} strokeWidth={1.8} aria-hidden="true" />
         <input ref={searchInput} id={searchId} type="search" value={filters.query}
           onChange={(event) => onChange({ ...filters, query: event.target.value })} placeholder={t('catalog.searchHint')} />
         {filters.query && <button type="button" aria-label={t('catalog.clearSearch')} onClick={clearSearch}><X size={16} aria-hidden="true" /></button>}
       </div>
-      <fieldset className="field-filters">
-        <legend>{t('catalog.filterFlower')}</legend>
-        <div className="field-options">
-          {fieldOptions.map(({ id }) => (
-            <button key={id} type="button" aria-pressed={filters.field === id}
-              onClick={() => onChange({ ...filters, field: id })}>
-              {id !== 'all' && <SeedIcon field={id} size={22} />}
-              {id === 'all' ? t('catalog.allFlowers') : fieldName(id)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
       <button type="button" className="catalog-more-filters" aria-controls={moreId} aria-expanded={expanded}
         data-refined={refined || undefined} onClick={() => setExpanded(!expanded)}>
-        <SlidersHorizontal size={16} aria-hidden="true" /> {t('catalog.filters')}
-        {expanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+        <SlidersHorizontal size={16} aria-hidden="true" /> <span className="catalog-more-label">{t('catalog.filters')}</span>
+        {expanded ? <ChevronUp className="catalog-more-chevron" size={16} aria-hidden="true" /> : <ChevronDown className="catalog-more-chevron" size={16} aria-hidden="true" />}
       </button>
+      </div>
       <div id={moreId} className="catalog-filter-fields" hidden={!expanded}>
         <label className="catalog-select-label">
           {t('catalog.listingType')}
@@ -88,6 +78,19 @@ export function ListingFilters({ filters, onChange, children, active = false }) 
         </label>
         {children}
       </div>
+      <fieldset className="field-filters">
+        <legend>{t('catalog.filterFlower')}</legend>
+        <div className="field-options">
+          {fieldOptions.map(({ id }) => (
+            <button key={id} type="button" aria-pressed={filters.field === id}
+              onClick={() => onChange({ ...filters, field: id })}>
+              {id !== 'all' && <SeedIcon field={id} size={22} />}
+              {id === 'all' ? t('catalog.allFlowers') : fieldName(id)}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
     </div>
   );
 }
