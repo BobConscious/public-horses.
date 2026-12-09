@@ -77,9 +77,9 @@ function Header({ path, user, signedIn = Boolean(user), onSignOut = signOutLocal
             <Button href="/?give=1#projects" variant="outline">{t('nav.donate')}</Button>
             {!user && <Button href="/onboarding">{t('nav.start')}</Button>}
           </div>
+          <LanguageSwitcher className="site-language--menu" />
         </nav>
         <div className="header-account">
-          <LanguageSwitcher />
           <button type="button" className="mobile-menu" aria-controls="site-navigation" aria-expanded={expanded}
             aria-label={t(expanded ? 'nav.menuClose' : 'nav.menuOpen')} onClick={() => setExpanded(!expanded)}>
             {expanded ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
@@ -109,6 +109,7 @@ function Footer({ path }) {
           <a href="/garden">{t('nav.garden')}</a>
           <a href="/workspace">{t('nav.post')}</a>
         </nav>
+        <LanguageSwitcher />
       </div>
     </footer>
   );
