@@ -1,97 +1,215 @@
-# Public Horses brand kit
+# Public Horses brand guidelines
 
-Public Horses is a yogic volunteer platform. Where service is a practice.
+These rules are locked. Follow them for every screen, email, and piece of copy. To change a rule, get Bob's approval and update this file in the same change.
 
-Individuals and organizations post specific ways to help. Supporters fulfill opportunities through the organizer.
+The full designed guidelines are in [the guidelines PDF](brand/Public-Horses-Brand-Guidelines.pdf). [tokens.json](brand/tokens.json) is the source for every value. [copy.md](brand/copy.md) holds the approved copy. [marks/](brand/marks/) holds the logo files. [shapes/](brand/shapes/) holds the cut shapes as SVG: sun, frond, leaf, spark, and horse. Recolor shapes only within the palette. [motion/](brand/motion/index.html) holds the motion prototype.
 
-- **Name.** Use **Public Horses** in public copy. A public horse is someone who works for the benefit of their community.
-- **Purpose.** Create a culture of compassion.
-- **Mission.** Mobilizing compassion. Help people find real needs and organize to meet them.
-- **Slogan.** Where service is a practice.
-- **Short description.** Find a volunteer opportunity or post one for your community.
-- **Supporter path.** Find an opportunity. Help through the organizer. Record what you did and reflect on it.
-- **Organizer path.** Make a specific request. Submit it for review. Mark it fulfilled when the help meets the need.
-- **Private garden.** Each recorded act gives the supporter a seed. The journal lets them reflect on what they want to cultivate and what they notice later.
+## Who we are
 
-## Voice
-
-Pair the slogan with a concrete invitation to serve or post an opportunity. Use plain verbs and specific needs. On listings, lead with the work, who is doing it, and how to help.
-
-| Situation | Example |
+| Part | Text |
 | --- | --- |
-| Listing title | Help digitize media archives |
-| Specific request | Help prepare and label scanned files. |
-| Primary actions | Find a way to serve, Post a service opportunity, Visit organizer |
-| Service record | Record service you already gave. |
-| Review | Draft, Under review, Needs changes, Published, Closed, Fulfilled |
+| Name | Public Horses |
+| Tagline | Mobilizing compassion |
+| Descriptor | The yogic volunteer platform |
+| About line | Where service is a practice |
+| Purpose | Create a culture of compassion. |
+| Belief | Give the world you want to live in. |
+| Belief, supporting line | Serve with a sincere heart and a clear view, and you'll watch that world take root, around you and in you. |
+| Vision | Needs met before they have to be asked. People make service a lifelong practice. |
 
-Use the organizer’s name when available. Use “recorded help” for self-reported acts. Use exact figures when the source supports them.
+The tagline leads. The descriptor explains the platform. The About line appears on the About page.
 
-## Visual direction
+### Values
 
-Use the paper tones, restrained color, and close observation of historic botanical studies. Give artwork room on the home page, About page, and garden.
+The values describe members, the people who serve. They do not describe the team.
 
-Use 8 px corners on controls and 14 px corners on cards and panels. Keep the horse mark square and full-width artwork straight at the edges.
+- **Proactive.** Notice what's needed before anyone asks. Act from clear perception, not ego.
+- **Courageous.** Step toward the need, even when it's unfamiliar.
+- **Joyful.** Serve with energy, not obligation. Good work should feel good.
+- **Sincere.** Do it for them, not for the post. No scores, no showing off.
 
-Keep search, listings, and forms direct. Kiva provides a reference for searchable results, useful filters, concrete asks, and clear next steps. Public Horses uses these patterns for direct community support. [Kiva’s directory](https://www.kiva.org/lend/filter) · [How Kiva works](https://www.kiva.org/about/how)
+### Service as a practice
 
-Show the listing type, title, organizer, and specific request first. Include available facts such as place, schedule, and ways to help. Use a compact card with or without an image.
+Every ask moves through five steps: **Ask**, **Review**, **Serve**, **Confirm**, **Cultivate**. The first four steps make sure the help arrives. In the fifth step the member returns to their intention, gives thanks, and plants one cut shape in their private garden. Cultivation is the platform's idea. It is not a value.
 
-## Logo
+## Never build
 
-The horse outline and square form the mark. The horizontal lockup pairs the mark with the Public Horses name.
+- Points, streaks, totals, counts, badges, rankings, or leaderboards. The garden is seen, never counted.
+- Advertising, gimmicks, or inflated numbers.
+- Virtue signaling or public displays of anyone's private reflection.
+- Tradition-specific words or images in public copy: no lotus, om, mandalas, or chakra colors.
+- Names of individual teachers or lineages in public copy.
 
-| Download | Use |
+## How we sound
+
+We are part friend, part field guide. We sound like the friend who already knows where the chairs go. We are fun, but we are never silly. Legacy volunteer systems sound like forms, and we are the opposite.
+
+| Principle | Value | Write | Avoid |
+| --- | --- | --- | --- |
+| Specific, not inspirational | Proactive | Set out 20 chairs before the 9 AM class. | Make a difference today! |
+| Earnest, not preachy | Sincere | Before you plant it, return to your intention. | True compassion means giving selflessly. |
+| Warm, not cute | Joyful | Three chairs short of a class. | OMG you're a hero!! |
+| Brave, not pushy | Courageous | New to this? Maya will show you where things go. | They're counting on you. |
+
+Tone has three dials. Every channel stays inside the same voice.
+
+- Friend to field guide.
+- Playful to earnest.
+- Lively to calm.
+
+Listings lean field guide and earnest. Social posts lean friend and playful. The garden leans calm.
+
+### Writing rules
+
+Do:
+
+- Lead with the task, then the feeling.
+- Name the organizer every time.
+- Give the time, the place, and the time needed.
+- Say what counts as done.
+- Give one action per message.
+- Use sentence case for headlines and buttons.
+- Write for translation. We publish in five languages.
+
+Don't:
+
+- Use guilt or pressure.
+- Promise outcomes such as "change lives".
+- Call people "users".
+- Use em dashes. Use a period or a colon.
+- Describe the people helped as "the needy".
+- Stack exclamation points or emoji.
+
+### Say this, not that
+
+| Instead of | Say |
 | --- | --- |
-| [Primary mark](../public/brand/mark.svg) | Small brand placements on light surfaces |
-| [Reverse mark](../public/brand/mark-reverse.svg) | Small brand placements on dark surfaces |
-| [Primary lockup](../public/brand/lockup.svg) | Light paper, cream, or a similarly light surface |
-| [Reverse lockup](../public/brand/lockup-reverse.svg) | Forest, dark ink, or a similarly dark surface |
+| register, sign up as a volunteer | Count me in |
+| volunteer opportunity, posting | a way to serve (public), ask (organizers) |
+| users | members, organizers, reviewers |
+| impact | what got done |
+| karma points, rewards, badges | a shape in your garden |
+| log your hours | record what you did |
+| place it in the garden | plant it |
+| the needy, beneficiaries | name the group and the need |
 
-Leave clear space of at least one quarter of the square’s width around the artwork. Use a square at least 24 CSS pixels wide or a lockup at least 150 CSS pixels wide. Use the mark for a favicon. Put the logo on a quiet surface with good contrast. Scale both dimensions together and use the supplied colors.
+### Names and terms
 
-The lockups contain outlined lettering. They open without a font file. Export to PNG at the size the destination requires.
+- **Public Horses.** Two words, title case, plural. Never "PH".
+- **Count me in.** The one primary button on every listing.
+- **Sign up on Public Horses.** The partner button. Never shorten it to "Sign up". The small version is "Serve on Public Horses".
+- **My garden.** The member's private garden.
+- **Yogic.** An official word. Pair it with plain words on listings.
 
-## Color and type
+## How we look
 
-Use [the CSS tokens](../src/tokens.css) as the source for web values. The component gallery at `/design-system` shows the palette in context.
+The direction is grown-up cut paper: flat, hand-cut shapes in the spirit of mid-century paper cut-outs. Deep matte color sits on warm paper. Headlines are wonky and joyful, but never juvenile.
 
-| Token | Value | Role |
+### Logo
+
+- **The lockup** is the cut horse and the drawn name. Use it in site headers, email headers, partner buttons, and slides. It must be at least 140 px wide.
+- **The horse alone** is for favicons, avatars, and any space under 140 px wide. It must be at least 16 px.
+- **The tile** is the horse and the sun. Use it for the app icon and social profile pictures.
+
+Clear space around the logo equals the horse's ear-to-chin height. Use ink or ultramarine on paper, paper on ultramarine, or black for one-color print. Never stretch, recolor, tilt, or outline the horse. Never set the logo on terracotta or ochre. The files in `brand/marks/symbols/` are starting points for a future symbol. They are not logos.
+
+### Color
+
+| Name | Hex | Role |
 | --- | --- | --- |
-| `--cream` | `#F6F1E5` | Main background |
-| `--paper` | `#FFFCF3` | Cards, panels, and forms |
-| `--ink` | `#21392D` | Headings and strong text |
-| `--forest` | `#224733` | Horse mark and primary actions |
-| `--on-forest` | `#FFFDF4` | Text on primary actions |
-| `--forest-dark` | `#173523` | Primary action hover and dark surfaces |
-| `--muted` | `#556358` | Supporting text |
-| `--accent` | `#9A4838` | Keyboard focus and a warm accent |
-| `--sage` | `#E6EBD8` | Selected and calm support surfaces |
-| `--line` | `#D9D6C7` | Dividers and card rules |
-| `--control-border` | `#758371` | Boundaries that identify controls |
+| Paper | `#F3EDE2` | Page ground |
+| Card | `#FBF7EF` | Cards and fields |
+| Sand | `#EADFCB` | Garden ground, loading blocks, disabled fill |
+| Ink | `#1B1F3A` | Text |
+| Muted | `#4A4E66` | Supporting text |
+| Line | `#D8CFBF` | Dividers |
+| Ultramarine | `#2340B0` | Buttons, links, the horse |
+| Terracotta | `#C8553D` | Fronds, sparks, large display accents |
+| Terracotta text | `#A9432E` | Small warm text and errors |
+| Ochre | `#E0A43A` | The sun and highlights. Never text. |
+| Olive | `#6B7A3A` | Leaves, the garden, seed tags |
 
-Use Georgia for page and section headings. Use the body font stack for controls, listing facts, and body copy. It starts with Inter when installed and falls back to Segoe UI or the system sans serif. Use sentence case. Keep field labels and status labels easy to scan.
+Proportion: about 58% paper and sand, 22% ink, 10% ultramarine, and the rest split between terracotta, ochre, and olive.
 
-Ink on paper measures 12.13:1. Muted text on cream measures 5.63:1. Primary button text on forest measures 10.22:1. The control border on paper measures 3.91:1. Aim for at least 4.5:1 for ordinary text and 3:1 for required control boundaries and focus indicators. Reserve the light divider color for decoration. [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [WCAG control contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+Contrast: ink on paper is 13.82:1. Paper on ultramarine is 7.41:1. Muted on paper is 7.01:1. Terracotta text on paper is 5.11:1. Paper on terracotta is only 3.74:1, so buttons are never terracotta. Ochre on paper is 1.89:1, so ochre is never text.
 
-## Artwork
+### Type
 
-Use a whole botanical plate where the specimen matters. Crop scenery around its main subject. Keep text on a solid, quiet surface. For a real listing, prefer an organizer-supplied photo with permission. Give meaningful images short descriptions. Set empty alternative text when the same information is already present in text or the image is decorative.
+- **Headlines:** Fraunces 500 with `font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 48`. The CSS `font` shorthand resets these axes, so set them after any shorthand. Use Literata for Russian and Ukrainian headlines, because Fraunces has no Cyrillic.
+- **Interface and body:** Inter Tight 400, 500, and 600.
+- Both fonts are SIL OFL from Google Fonts.
 
-| Artwork | Source and use |
+| Role | Size and leading |
 | --- | --- |
-| [Swamp Azalea](../public/art/swamp-azalea.jpg) | Mary Vaux Walcott, 1918. Smithsonian American Art Museum, CC0. Garden detail. [Collection record](https://www.si.edu/es/object/swamp-azalea-azalea-viscosa%3Asaam_1970.355.257) |
-| [Swamp Magnolia](../public/brand/botanical-swamp-magnolia.webp) | Mary Vaux Walcott, 1918. Smithsonian American Art Museum, CC0. Botanical plate. [Collection record](https://www.si.edu/object/swamp-magnolia-magnolia-virginiana%3Asaam_1970.355.18) |
-| [Wake-Robin](../public/brand/botanical-wake-robin.webp) | Mary Vaux Walcott, 1918. Smithsonian American Art Museum, CC0. Botanical plate. [Collection record](https://www.si.edu/object/wake-robin-trillium-grandiflorum%3Asaam_1970.355.17) |
-| [Flower Garden and Bungalow, Bermuda](../public/art/flower-garden.jpg) | Winslow Homer, 1899. The Metropolitan Museum of Art, public domain. Home page garden. [Collection record](https://www.metmuseum.org/art/collection/search/11121) |
-| [City and Sunset](../server/fixtures/city-sunset.webp) | Henry Farrer. The Metropolitan Museum of Art, public domain. Sample event illustration. [Collection record](https://www.metmuseum.org/art/collection/search/10872) |
-| [Flower path](../public/art/about-flower-path.webp), [garden pond](../public/art/about-garden-pond.webp), [horse meadow](../public/art/about-horse-meadow.webp) | Generated illustrations for the About page. |
-| [Watercolor meadow](../public/art/garden/watercolor-meadow.webp) | Generated grass and paper texture for the walkable garden. |
+| Display | 84/88 |
+| Headline | 56/56 |
+| Listing title | 40/42 |
+| Body | 17/27 |
+| Fact | 15/22, semibold |
+| Label | 12, semibold, uppercase, +0.16em tracking |
+| Button | 16, semibold |
 
-Keep the artist, institution, credit, and source link with each archival image. Label illustrations as illustrations when readers could mistake them for project photos.
+### Cut shapes
+
+The shape library has the sun, frond, leaf, spark, and horse. The files are in [brand/shapes/](brand/shapes/), and the same paths are in `tokens.json`. Build every composition, the garden, and the loader from these shapes.
+
+- Shapes are flat and matte, and slightly irregular, like scissors on paper.
+- No outlines, gradients, grain, or textures. Use at most one small, unblurred offset shadow.
+- Overlap shapes like layered paper. Never crop the horse with another shape.
+- **The spark** is a sparing accent: at most one per layout. In the app it animates only after a real member action, such as confirming attendance.
+- Do not use cartoon flowers.
+
+### Imagery
+
+Use cut-paper compositions first. Use real photos only of real service, supplied by the organizer with consent. Avoid generated scenery, sunset silhouettes, cupped hands holding sprouts, staged volunteering, and people in need as the subject.
+
+## Space and layout
+
+- **Spacing scale:** 4, 8, 12, 16, 24, 32, 48, and 72 px. Every gap uses one of these values.
+- **Mobile:** 4 columns with 16 px margins and gutters. Design for mobile first, because most members arrive from a text.
+- **Desktop:** 12 columns with 24 px gutters. Content is at most 1120 px wide.
+- **Reading width:** at most 640 px for body text and listings.
+- **Corners:** 4 px on buttons, inputs, and cards. 0 px on the service label. Never use pills.
+- **Lines:** use a 1 px Line rule to divide. Use a 2 px Ink rule only on the service label and table heads.
+- **Depth:** keep surfaces flat. The only shadow is `3px 3px 0 Ink`, and only on a lifted cut shape.
+- **Touch targets:** at least 44 by 44 px, with 8 px between them.
+
+## Components
+
+- **Buttons:** one primary button per screen.
+  - Primary: ultramarine fill, paper text, 12 by 20 px padding.
+  - Secondary: paper with a 1.5 px ink border.
+  - Quiet: ultramarine text only.
+- **Button states:**
+  - Hover darkens the button by 8%.
+  - Pressed moves it 1 px down.
+  - Focus is a 2 px ink outline with a 2 px offset.
+  - Disabled is a sand fill with muted text, plus a written reason.
+- **Fields:** the label sits above the field and is always visible. Fields have a card fill and a 1 px Line border that turns ink on focus. An error is written in terracotta text and says how to fix the problem.
+- **Cards:**
+  - Card fill, a 1 px Line border, 4 px corners, and 24 px padding.
+  - The group's name and the task come first.
+  - The only count on a card is the number of spots left.
+- **Tags:** square uppercase labels. Ink on sand by default. The seed quality tag uses olive.
+
+## Behavior
+
+The interface stays still and calm. Motion answers a member's action and never asks for attention.
+
+| Moment | What happens | What it says |
+| --- | --- | --- |
+| Loading | After 400 ms, the cut-paper loader cycles the sun, frond, leaf, and horse at 8 fps. Lists show sand blocks, not spinners. | One moment. |
+| Saying yes | The spark cuts in once, at 12 fps. | You're in. Maya will see your name. |
+| Planting | After the organizer confirms, the member chooses where the shape goes. | Before you plant it, return to your intention. |
+| Empty | Show one small composition and one action. | Your garden starts with your first yes. |
+| Errors | Say what happened and what to do next. Never blame the member. | That didn't send. Try again. |
+| Reduced motion | Pieces don't boil and the spark doesn't animate. The spark appears still. | |
+
+Motion uses held frames, in the style of layered stop-motion paper. Loaders run at 8 fps and reactions at 12 fps. Each piece boils by up to 1.5 px and 1.5 degrees.
 
 ## Before publishing
 
-- Check the copy against the listing or the organizer’s source.
-- Check keyboard focus, contrast, and the narrow layout. Use text labels to communicate status.
-- Keep motion optional. Honor the browser’s reduced-motion setting.
+- Check the copy against the listing or the organizer's source.
+- Check keyboard focus, contrast, and the narrow layout.
+- Check that no screen counts, ranks, or scores the garden.
+- Run `npm test` and `npm run build`.
