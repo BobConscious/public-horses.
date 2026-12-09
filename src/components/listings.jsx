@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, Sprout, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, SlidersHorizontal, X } from 'lucide-react';
 import { fields, listingTypes, supportKinds } from '../../shared/catalog.js';
 import { opportunityMode } from '../../shared/volunteering.js';
 import { dateLabel, fieldName, kindName, listingTypeName } from '../ui.jsx';
 import { Button } from './controls.jsx';
 import { ShareShift, ShiftFacts, ShiftStatus } from './shift-details.jsx';
+import { SeedIcon } from './seed-icon.jsx';
 import './listings.css';
 
 const fieldOptions = [{ id: 'all' }, ...fields];
@@ -31,12 +32,13 @@ export function filterListings(projects, { query, type, field, help = 'all', mod
   });
 }
 
-export function ListingFilters({ filters, onChange, children, compact = false }) {
+export function ListingFilters({ filters, onChange, children, active = false }) {
   const { t } = useTranslation();
   const searchId = useId();
   const moreId = useId();
   const searchInput = useRef(null);
   const [expanded, setExpanded] = useState(false);
+  const refined = active || filters.type !== 'all' || (filters.help ?? 'all') !== 'all' || Boolean(filters.mode) || Boolean(filters.maxMinutes);
 
   function clearSearch() {
     searchInput.current?.focus();
@@ -44,7 +46,7 @@ export function ListingFilters({ filters, onChange, children, compact = false })
   }
 
   return (
-    <div className={compact ? 'catalog-controls catalog-controls-compact' : 'catalog-controls'}>
+    <div className="catalog-controls">
       <label className="search-label" htmlFor={searchId}>{t('catalog.search')}</label>
       <div className="search-box">
         <Search size={17} strokeWidth={1.8} aria-hidden="true" />
@@ -52,11 +54,24 @@ export function ListingFilters({ filters, onChange, children, compact = false })
           onChange={(event) => onChange({ ...filters, query: event.target.value })} placeholder={t('catalog.searchHint')} />
         {filters.query && <button type="button" aria-label={t('catalog.clearSearch')} onClick={clearSearch}><X size={16} aria-hidden="true" /></button>}
       </div>
-      {compact && <Button variant="outline" className="catalog-more-filters" aria-controls={moreId}
-        aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {t('catalog.filters')} {expanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
-      </Button>}
-      <div id={moreId} className="catalog-filter-fields" data-expanded={expanded}>
+      <fieldset className="field-filters">
+        <legend>{t('catalog.filterFlower')}</legend>
+        <div className="field-options">
+          {fieldOptions.map(({ id }) => (
+            <button key={id} type="button" aria-pressed={filters.field === id}
+              onClick={() => onChange({ ...filters, field: id })}>
+              {id !== 'all' && <SeedIcon field={id} size={22} />}
+              {id === 'all' ? t('catalog.allFlowers') : fieldName(id)}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <button type="button" className="catalog-more-filters" aria-controls={moreId} aria-expanded={expanded}
+        data-refined={refined || undefined} onClick={() => setExpanded(!expanded)}>
+        <SlidersHorizontal size={16} aria-hidden="true" /> {t('catalog.filters')}
+        {expanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+      </button>
+      <div id={moreId} className="catalog-filter-fields" hidden={!expanded}>
         <label className="catalog-select-label">
           {t('catalog.listingType')}
           <select value={filters.type} onChange={(event) => onChange({ ...filters, type: event.target.value })}>
@@ -72,15 +87,6 @@ export function ListingFilters({ filters, onChange, children, compact = false })
           </select>
         </label>
         {children}
-        <fieldset className="field-filters">
-          <legend>{t('catalog.filterFlower')}</legend>
-          <div className="field-options">
-            {fieldOptions.map(({ id }) => (
-              <button key={id} type="button" aria-pressed={filters.field === id}
-                onClick={() => onChange({ ...filters, field: id })}>{id === 'all' ? t('catalog.allFlowers') : fieldName(id)}</button>
-            ))}
-          </div>
-        </fieldset>
       </div>
     </div>
   );
@@ -99,7 +105,7 @@ export function ProjectCard({ project, heading: Heading = 'h2', links = true, co
       <div className="project-card-meta">
         <p className="project-card-seed">
           <span>{t('card.seed')}</span>
-          <strong><Sprout size={15} aria-hidden="true" /> {fieldName(project.field)}</strong>
+          <strong><SeedIcon field={project.field} size={20} /> {fieldName(project.field)}</strong>
         </p>
         <p className="project-card-type">{listingTypeName(project.listingType)}</p>
       </div>

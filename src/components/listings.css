@@ -22,14 +22,11 @@
 .search-box input:focus-visible { outline: 0; }
 .search-box button { display: grid; min-width: var(--control-min); min-height: var(--control-min); place-items: center; background: none; border: 0; }
 .search-box input::-webkit-search-cancel-button { display: none; }
-.catalog-controls .catalog-more-filters { display: none; }
-
 .catalog-select-label {
   display: grid;
   gap: var(--space-2);
-  margin-top: var(--space-6);
   font-size: var(--text-control);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .catalog-select-label select {
@@ -44,26 +41,47 @@
 }
 
 .field-filters { margin: var(--space-6) 0 0; padding: 0; border: 0; min-width: 0; }
-.field-options { display: grid; }
+.field-options { display: grid; gap: var(--space-1); }
 .field-filters button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   min-height: var(--control-min);
   padding: var(--space-2) var(--space-3);
   background: transparent;
-  border: 0;
-  border-left: 2px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-control);
   text-align: left;
-  color: var(--muted);
-  font-weight: 590;
-  font-size: var(--text-control);
-}
-.field-filters button:hover { background: var(--sage); }
-.field-filters button[aria-pressed='true'] {
-  background: var(--sage);
-  border-color: var(--forest);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
+  font-size: 15px;
+  white-space: nowrap;
 }
+.field-filters button:hover { background: var(--ph-card); border-color: var(--line); }
+.field-filters button[aria-pressed='true'] {
+  background: var(--ph-card);
+  border: 1.5px solid var(--ph-ink);
+  font-weight: 600;
+}
+.seed-icon { flex: 0 0 auto; display: inline-block; vertical-align: middle; }
+
+.catalog-more-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-min);
+  margin-top: var(--space-6);
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--ph-ink);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+.catalog-more-filters[data-refined]::after { content: ''; width: 8px; height: 8px; background: var(--ph-terracotta); }
+.catalog-filter-fields { display: grid; gap: var(--space-4); margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--ph-card); }
+.catalog-filter-fields[hidden] { display: none; }
+.catalog-filter-fields .catalog-fit-filters { display: grid; gap: var(--space-4); }
 
 .project-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 282px), 1fr)); gap: var(--space-4); }
 .project-card {
@@ -205,19 +223,15 @@
 }
 
 @media (max-width: 770px) {
-  .catalog-controls-compact { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); }
-  .catalog-controls-compact .search-label { grid-column: 1 / -1; margin-bottom: 0; }
-  .catalog-controls-compact .catalog-more-filters { display: inline-flex; }
-  .catalog-controls-compact .catalog-filter-fields { grid-column: 1 / -1; }
-  .catalog-controls-compact .catalog-filter-fields[data-expanded='false'] { display: none; }
-  .field-filters { margin-top: var(--space-4); }
-  .field-options { display: flex; flex-wrap: wrap; column-gap: var(--space-2); }
-  .field-filters button { border-left: 0; border-bottom: 2px solid transparent; }
+  .field-filters { margin-top: var(--space-4); margin-inline: -16px; min-width: 0; }
+  .field-filters legend { padding-inline: 16px; }
+  .field-options { display: flex; gap: var(--space-2); overflow-x: auto; padding: 2px 16px 4px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .field-options::-webkit-scrollbar { display: none; }
+  .field-filters button { flex: 0 0 auto; scroll-snap-align: start; border-color: var(--line); background: var(--ph-card); }
+  .catalog-more-filters { margin-top: var(--space-3); }
 }
 
 @media (max-width: 530px) {
-  .field-options { column-gap: var(--space-1); }
-  .field-filters button { padding-inline: var(--space-2); }
   .featured-opportunities-actions { flex: 1; }
   .featured-opportunities-strip { grid-auto-columns: 87%; }
 }

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Droplet, Leaf, LockKeyhole, Plus, Sprout } from 'lucide-react';
+import { SeedIcon } from './components/seed-icon.jsx';
 import { fields } from '../shared/catalog.js';
 import { useApi } from './http.js';
 import { Button, Field } from './components/controls.jsx';
@@ -219,7 +220,7 @@ function SeedPouch({ seeds, selectedId, full, busy, headingRef, onPick }) {
                   disabled={busy || full}
                   onClick={() => onPick(seed.id)}
                 >
-                  <span className="garden-seed__mark" aria-hidden="true"><Sprout size={17} strokeWidth={1.7} /></span>
+                  <span className="garden-seed__mark" aria-hidden="true"><SeedIcon field={seed.intention} size={20} /></span>
                   <span className="garden-seed__label">
                     <strong>{seed.projectTitle}</strong>
                     <small>{fieldLabel(seed.intention)}{seed.confirmation?.status === 'confirmed' && ' · Organizer confirmed'}</small>

@@ -9,6 +9,7 @@ import { formError } from './i18n.js';
 import { signInLink } from './auth.jsx';
 import { Button, Field, Notice } from './components/controls.jsx';
 import { FeaturedOpportunities, filterListings, initialListingFilters, ListingFilters, ProjectCards, ProjectOrganizer, ShortlistToggle, SwipeOpportunities } from './components/listings.jsx';
+import { SeedIcon } from './components/seed-icon.jsx';
 import { ShareShift, ShiftFacts } from './components/shift-details.jsx';
 import { ShortlistDialog, useOpportunityChoices } from './shortlist.jsx';
 import { ServiceConfirmation } from './service-confirmation.jsx';
@@ -209,7 +210,7 @@ export function HomePage({ user, sessionReady }) {
           </Button>
         </div>}
         <div className="catalog-layout">
-          <ListingFilters filters={filters} onChange={setFilters} compact={view === 'swipe'}>
+          <ListingFilters filters={filters} onChange={setFilters} active={Boolean(selectedCity)}>
             <div className="catalog-fit-filters">
               <Field as="select" label={t('catalog.whereHelp')} value={filters.mode} onChange={(event) => {
                 const mode = event.target.value;
@@ -408,7 +409,7 @@ export function ProjectPage({ slug, user, sessionReady }) {
               <span>{project.location.toLowerCase() === 'online' ? t('mode.online') : project.location}</span>
               {serviceMode && serviceMode.label.toLowerCase() !== project.location.toLowerCase() && <span>{t('mode.' + serviceMode.id)}</span>}
               <span>{listingTypeName(project.listingType)}</span>
-              <span className="field-label">{fieldName(project.field)}</span>
+              <span className="field-label"><SeedIcon field={project.field} size={18} /> {fieldName(project.field)}</span>
               {!project.demo && !project.shift && <Deadline date={project.endsAt} />}
             </div>
             {project.schedule && <p className="project-schedule">{project.schedule}</p>}
